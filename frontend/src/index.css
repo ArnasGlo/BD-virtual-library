@@ -1,16 +1,8 @@
-/* Design tokens for CSS modules. Mantine components take theirs from theme.ts: keep the two in sync.
-   Tints are derived with color-mix(), so changing a base color updates them all. */
+/* Design tokens for CSS modules. Colors come from theme.ts through Mantine's CSS variables,
+   so theme.ts stays the only place a color is defined. */
 :root {
   --app-bg: #f4f6f9;
-  --app-surface: #ffffff;
-
-  --app-text: #1f2933;
-  --app-text-muted: color-mix(in srgb, var(--app-text) 60%, transparent);
-  --app-border: color-mix(in srgb, var(--app-text) 10%, transparent);
-
-  --app-brand: #005baa;
-  --app-brand-tint: color-mix(in srgb, var(--app-brand) 6%, transparent);
-  --app-accent: #00b260;
+  --app-text: var(--mantine-color-black);
 }
 
 body {

@@ -8,8 +8,10 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 
-builder.Services.AddDbContext<LibraryDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("Library")));
+// Fail at startup, not on the first request, when the connection string is missing.
+var connectionString = builder.Configuration.GetConnectionString("Library")
+    ?? throw new InvalidOperationException("Connection string 'Library' is not set (user-secrets locally, env var when deployed).");
+builder.Services.AddDbContext<LibraryDbContext>(options => options.UseNpgsql(connectionString));
 
 builder.Services.AddHealthChecks().AddDbContextCheck<LibraryDbContext>();
 
@@ -25,7 +27,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseAuthorization();
 
 app.MapControllers();
 app.MapHealthChecks("/health");
