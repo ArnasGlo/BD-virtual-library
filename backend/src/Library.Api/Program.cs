@@ -1,0 +1,34 @@
+using Library.Api.Data;
+using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddOpenApi();
+builder.Services.AddProblemDetails();
+
+// Fail at startup, not on the first request, when the connection string is missing.
+var connectionString = builder.Configuration.GetConnectionString("Library")
+    ?? throw new InvalidOperationException("Connection string 'Library' is not set (user-secrets locally, env var when deployed).");
+builder.Services.AddDbContext<LibraryDbContext>(options => options.UseNpgsql(connectionString));
+
+builder.Services.AddHealthChecks().AddDbContextCheck<LibraryDbContext>();
+
+var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
+
+app.UseHttpsRedirection();
+
+app.MapControllers();
+app.MapHealthChecks("/health");
+
+app.Run();

@@ -1,0 +1,11 @@
+/* Design tokens for CSS modules. Colors come from theme.ts through Mantine's CSS variables,
+   so theme.ts stays the only place a color is defined. */
+:root {
+  --app-bg: #f4f6f9;
+  --app-text: var(--mantine-color-black);
+}
+
+body {
+  background: var(--app-bg);
+  color: var(--app-text);
+}
