@@ -2,7 +2,7 @@ import { createTheme } from '@mantine/core'
 import type { MantineColorsTuple } from '@mantine/core'
 
 // Shade 6 of each ramp is the exact color sampled from the VIKO logo; the other shades
-// are tints and shades of it. Keep in sync with the --app-* tokens in index.css.
+// are tints and shades of it. index.css reads these through Mantine's CSS variables.
 const brand: MantineColorsTuple = [
   '#f2f7fb',
   '#dbe8f3',
