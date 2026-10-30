@@ -1,0 +1,21 @@
+# Local development database. Tests don't use it: they start their own container (Testcontainers).
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: library
+      POSTGRES_USER: library
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set POSTGRES_PASSWORD}
+    ports:
+      # 5433 on the host so it doesn't clash with a natively installed Postgres on 5432.
+      - '5433:5432'
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U library -d library']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  db-data:
