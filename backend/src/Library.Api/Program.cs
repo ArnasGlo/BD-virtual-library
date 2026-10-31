@@ -24,8 +24,9 @@ if (app.Environment.IsDevelopment())
 {
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
-    await db.Database.MigrateAsync();
-    await DevSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<TimeProvider>(), CancellationToken.None);
+    var stopping = app.Lifetime.ApplicationStopping;
+    await db.Database.MigrateAsync(stopping);
+    await DevSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<TimeProvider>(), stopping);
 }
 
 app.UseExceptionHandler();

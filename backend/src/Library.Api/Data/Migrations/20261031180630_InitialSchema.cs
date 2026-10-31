@@ -408,6 +408,11 @@ namespace Library.Api.Data.Migrations
             migrationBuilder.CreateIndex(
                 name: "IX_Loans_CopyId",
                 table: "Loans",
+                column: "CopyId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Loans_CopyId_Open",
+                table: "Loans",
                 column: "CopyId",
                 unique: true,
                 filter: "\"Status\" IN ('Active', 'ReturnPending')");
@@ -429,9 +434,14 @@ namespace Library.Api.Data.Migrations
                 columns: new[] { "UserId", "CreatedAt" });
 
             migrationBuilder.CreateIndex(
-                name: "IX_QueueEntries_BookId_BranchId_UserId",
+                name: "IX_QueueEntries_BookId_BranchId_CreatedAt",
                 table: "QueueEntries",
-                columns: new[] { "BookId", "BranchId", "UserId" },
+                columns: new[] { "BookId", "BranchId", "CreatedAt" });
+
+            migrationBuilder.CreateIndex(
+                name: "IX_QueueEntries_BookId_UserId",
+                table: "QueueEntries",
+                columns: new[] { "BookId", "UserId" },
                 unique: true);
 
             migrationBuilder.CreateIndex(
@@ -446,6 +456,11 @@ namespace Library.Api.Data.Migrations
 
             migrationBuilder.CreateIndex(
                 name: "IX_Reservations_CopyId",
+                table: "Reservations",
+                column: "CopyId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Reservations_CopyId_Active",
                 table: "Reservations",
                 column: "CopyId",
                 unique: true,

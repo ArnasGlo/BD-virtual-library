@@ -2,7 +2,7 @@ namespace Library.Api.Data.Models;
 
 public class User
 {
-    public Guid Id { get; set; } = Guid.CreateVersion7();
+    public Guid Id { get; set; }
 
     // Entra ID object id; the profile is created on first sign-in.
     public required string ExternalId { get; set; }

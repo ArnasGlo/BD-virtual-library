@@ -10,8 +10,10 @@ namespace Library.Api.Tests;
 [Collection(ApiCollection.Name)]
 public class DatabaseGuardTests(LibraryApiFactory factory)
 {
-    [Fact]
-    public async Task SecondOpenLoanForSameCopy_IsRejected()
+    [Theory]
+    [InlineData(LoanStatus.Active)]
+    [InlineData(LoanStatus.ReturnPending)]
+    public async Task NewLoan_WhileCopyHasOpenLoan_IsRejected(LoanStatus openStatus)
     {
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
@@ -19,9 +21,63 @@ public class DatabaseGuardTests(LibraryApiFactory factory)
         var copy = await db.Copies.FirstAsync(c => c.State == CopyState.Available);
         var user = await db.Users.FirstAsync();
 
-        db.Loans.Add(NewLoan(copy.Id, user.Id));
+        db.Loans.Add(NewLoan(copy.Id, user.Id, openStatus));
         await db.SaveChangesAsync();
-        db.Loans.Add(NewLoan(copy.Id, user.Id));
+        db.Loans.Add(NewLoan(copy.Id, user.Id, LoanStatus.Active));
+
+        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+    }
+
+    [Fact]
+    public async Task NewLoan_AfterClosedLoan_IsAllowed()
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var copy = await db.Copies.FirstAsync(c => c.State == CopyState.Available);
+        var user = await db.Users.FirstAsync();
+
+        db.Loans.Add(NewLoan(copy.Id, user.Id, LoanStatus.Closed));
+        db.Loans.Add(NewLoan(copy.Id, user.Id, LoanStatus.Active));
+
+        Assert.Equal(2, await db.SaveChangesAsync());
+    }
+
+    [Fact]
+    public async Task SecondActiveReservationForSameCopy_IsRejected()
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var existing = await db.Reservations.FirstAsync(r => r.Status == ReservationStatus.Active);
+
+        db.Reservations.Add(new Reservation
+        {
+            CopyId = existing.CopyId,
+            UserId = existing.UserId,
+            CreatedAt = DateTimeOffset.UtcNow,
+            ExpiresAt = DateTimeOffset.UtcNow.AddDays(3),
+        });
+
+        await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+    }
+
+    [Fact]
+    public async Task SecondQueueEntryForSameTitle_AtAnotherBranch_IsRejected()
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        var existing = await db.QueueEntries.FirstAsync();
+        var otherBranch = await db.Branches.FirstAsync(b => b.Id != existing.BranchId);
+
+        db.QueueEntries.Add(new QueueEntry
+        {
+            BookId = existing.BookId,
+            BranchId = otherBranch.Id,
+            UserId = existing.UserId,
+            CreatedAt = DateTimeOffset.UtcNow,
+        });
 
         await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
     }
@@ -84,12 +140,17 @@ public class DatabaseGuardTests(LibraryApiFactory factory)
         copyB.State = CopyState.Reserved;
 
         await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => dbB.SaveChangesAsync());
+
+        // Two contexts can't share one transaction, so remove the test copy by hand.
+        dbA.Copies.Remove(copyA);
+        await dbA.SaveChangesAsync();
     }
 
-    private static Loan NewLoan(int copyId, Guid userId) => new()
+    private static Loan NewLoan(int copyId, Guid userId, LoanStatus status) => new()
     {
         CopyId = copyId,
         UserId = userId,
+        Status = status,
         BorrowedAt = DateTimeOffset.UtcNow,
         DueAt = DateTimeOffset.UtcNow.AddDays(30),
     };

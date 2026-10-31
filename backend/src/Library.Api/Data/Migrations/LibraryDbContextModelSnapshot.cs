@@ -262,11 +262,13 @@ namespace Library.Api.Data.Migrations
 
                     b.HasIndex("ConfirmedById");
 
-                    b.HasIndex("CopyId")
-                        .IsUnique()
-                        .HasFilter("\"Status\" IN ('Active', 'ReturnPending')");
+                    b.HasIndex("CopyId");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex(new[] { "CopyId" }, "IX_Loans_CopyId_Open")
+                        .IsUnique()
+                        .HasFilter("\"Status\" IN ('Active', 'ReturnPending')");
 
                     b.ToTable("Loans");
                 });
@@ -341,8 +343,10 @@ namespace Library.Api.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.HasIndex("BookId", "BranchId", "UserId")
+                    b.HasIndex("BookId", "UserId")
                         .IsUnique();
+
+                    b.HasIndex("BookId", "BranchId", "CreatedAt");
 
                     b.ToTable("QueueEntries");
                 });
@@ -374,11 +378,13 @@ namespace Library.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("CopyId")
-                        .IsUnique()
-                        .HasFilter("\"Status\" = 'Active'");
+                    b.HasIndex("CopyId");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex(new[] { "CopyId" }, "IX_Reservations_CopyId_Active")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 'Active'");
 
                     b.ToTable("Reservations");
                 });

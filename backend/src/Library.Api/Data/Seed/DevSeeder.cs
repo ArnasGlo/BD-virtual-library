@@ -9,7 +9,7 @@ namespace Library.Api.Data.Seed;
 // Development data: real books, fake people, and a little activity so every screen has something to show.
 public static class DevSeeder
 {
-    // Fixed so every fresh database gets the same copies.
+    // Fixed so every fresh database gets the same number of copies per branch (codes stay random).
     private const int RandomSeed = 2026;
     private const int MaxCopiesPerBranch = 5;
 
@@ -82,13 +82,15 @@ public static class DevSeeder
         var queueEntry = new QueueEntry { Book = onlyCopy.Book, Branch = onlyCopy.Branch, User = lukas, CreatedAt = now.AddDays(-2) };
 
         var wishlist = WishlistItems(now);
-        var round = new VotingRound { Month = new DateOnly(now.Year, now.Month, 1) };
+        // Rounds follow the Vilnius calendar month; votes are minutes old so they fall inside it on any seed date.
+        var vilnius = TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById("Europe/Vilnius"));
+        var round = new VotingRound { Month = new DateOnly(vilnius.Year, vilnius.Month, 1) };
         var votes = new List<Vote>
         {
-            new() { Round = round, User = ieva, WishlistItem = wishlist[0], CastAt = now.AddDays(-4) },
-            new() { Round = round, User = mantas, WishlistItem = wishlist[0], CastAt = now.AddDays(-3) },
-            new() { Round = round, User = lukas, WishlistItem = wishlist[1], CastAt = now.AddDays(-2) },
-            new() { Round = round, User = librarian, WishlistItem = wishlist[2], CastAt = now.AddDays(-1) },
+            new() { Round = round, User = ieva, WishlistItem = wishlist[0], CastAt = now.AddMinutes(-4) },
+            new() { Round = round, User = mantas, WishlistItem = wishlist[0], CastAt = now.AddMinutes(-3) },
+            new() { Round = round, User = lukas, WishlistItem = wishlist[1], CastAt = now.AddMinutes(-2) },
+            new() { Round = round, User = librarian, WishlistItem = wishlist[2], CastAt = now.AddMinutes(-1) },
         };
 
         var suggestions = new List<BookSuggestion>
