@@ -1,0 +1,893 @@
+[
+  {
+    "title": "Altorių šešėly",
+    "author": "Vincas Mykolaitis-Putinas",
+    "year": 1933,
+    "isbn": "9789955089803",
+    "language": "Lt",
+    "category": "lithuanian",
+    "coverUrl": "https://covers.openlibrary.org/b/id/10847086-L.jpg"
+  },
+  {
+    "title": "Balta drobulė",
+    "author": "Antanas Škėma",
+    "year": 1958,
+    "isbn": "9789986026976",
+    "language": "Lt",
+    "category": "lithuanian",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6873831-L.jpg"
+  },
+  {
+    "title": "Dievų miškas",
+    "author": "Balys Sruoga",
+    "year": 1957,
+    "isbn": "9788498196702",
+    "language": "Lt",
+    "category": "lithuanian",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6767898-L.jpg"
+  },
+  {
+    "title": "Ragana ir lietus",
+    "author": "Jurga Ivanauskaitė",
+    "year": 1992,
+    "isbn": "9789986162735",
+    "language": "Lt",
+    "category": "lithuanian",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11384859-L.jpg"
+  },
+  {
+    "title": "Silva rerum",
+    "author": "Kristina Sabaliauskaitė",
+    "year": 2008,
+    "isbn": "9789955232254",
+    "language": "Lt",
+    "category": "lithuanian",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8719676-L.jpg"
+  },
+  {
+    "title": "Tūla",
+    "author": "Jurgis Kunčinas",
+    "year": 1993,
+    "isbn": "9789986413035",
+    "language": "Lt",
+    "category": "lithuanian",
+    "coverUrl": "https://covers.openlibrary.org/b/id/5352881-L.jpg"
+  },
+  {
+    "title": "Vilniaus pokeris",
+    "author": "Ričardas Gavelis",
+    "year": 1989,
+    "isbn": "9785415008230",
+    "language": "Lt",
+    "category": "lithuanian",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6294277-L.jpg"
+  },
+  {
+    "title": "1984",
+    "author": "George Orwell",
+    "year": 1949,
+    "isbn": "9780582777316",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8745958-L.jpg"
+  },
+  {
+    "title": "Animal Farm",
+    "author": "George Orwell",
+    "year": 1945,
+    "isbn": "9780452284241",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11261770-L.jpg"
+  },
+  {
+    "title": "Between Shades of Gray",
+    "author": "Ruta Sepetys",
+    "year": 2011,
+    "isbn": "9781410440839",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6686921-L.jpg"
+  },
+  {
+    "title": "Brave New World",
+    "author": "Aldous Huxley",
+    "year": 1932,
+    "isbn": "9781537207445",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8231823-L.jpg"
+  },
+  {
+    "title": "Crime and Punishment",
+    "author": "Fyodor Dostoevsky",
+    "year": 1866,
+    "isbn": "9798352867082",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/13116014-L.jpg"
+  },
+  {
+    "title": "Norwegian Wood",
+    "author": "Haruki Murakami",
+    "year": 1987,
+    "isbn": "9789571340067",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/2237620-L.jpg"
+  },
+  {
+    "title": "One Hundred Years of Solitude",
+    "author": "Gabriel García Márquez",
+    "year": 1967,
+    "isbn": "9781481518468",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/10666982-L.jpg"
+  },
+  {
+    "title": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "year": 1813,
+    "isbn": "9798589915815",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14348537-L.jpg"
+  },
+  {
+    "title": "The Alchemist",
+    "author": "Paulo Coelho",
+    "year": 1988,
+    "isbn": "9780062024329",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11556106-L.jpg"
+  },
+  {
+    "title": "The Book Thief",
+    "author": "Markus Zusak",
+    "year": 2005,
+    "isbn": "9780375831003",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/15267110-L.jpg"
+  },
+  {
+    "title": "The Catcher in the Rye",
+    "author": "J. D. Salinger",
+    "year": 1951,
+    "isbn": "9780850466195",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/9273490-L.jpg"
+  },
+  {
+    "title": "The Great Gatsby",
+    "author": "F. Scott Fitzgerald",
+    "year": 1925,
+    "isbn": "9780743246392",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/10590366-L.jpg"
+  },
+  {
+    "title": "The Little Prince",
+    "author": "Antoine de Saint-Exupéry",
+    "year": 1943,
+    "isbn": "9780544699588",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/10746692-L.jpg"
+  },
+  {
+    "title": "To Kill a Mockingbird",
+    "author": "Harper Lee",
+    "year": 1960,
+    "isbn": "9780060173227",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14351077-L.jpg"
+  },
+  {
+    "title": "And Then There Were None",
+    "author": "Agatha Christie",
+    "year": 1939,
+    "isbn": "9781987524338",
+    "language": "En",
+    "category": "crime",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11172296-L.jpg"
+  },
+  {
+    "title": "Gone Girl",
+    "author": "Gillian Flynn",
+    "year": 2012,
+    "isbn": "9780297859383",
+    "language": "En",
+    "category": "crime",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8368314-L.jpg"
+  },
+  {
+    "title": "Murder on the Orient Express",
+    "author": "Agatha Christie",
+    "year": 1934,
+    "isbn": "9780008268879",
+    "language": "En",
+    "category": "crime",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11100465-L.jpg"
+  },
+  {
+    "title": "The Da Vinci Code",
+    "author": "Dan Brown",
+    "year": 2003,
+    "isbn": "9788580416251",
+    "language": "En",
+    "category": "crime",
+    "coverUrl": "https://covers.openlibrary.org/b/id/9255229-L.jpg"
+  },
+  {
+    "title": "The Girl with the Dragon Tattoo",
+    "author": "Stieg Larsson",
+    "year": 2005,
+    "isbn": "9780307989543",
+    "language": "En",
+    "category": "crime",
+    "coverUrl": "https://covers.openlibrary.org/b/id/9274740-L.jpg"
+  },
+  {
+    "title": "The Hound of the Baskervilles",
+    "author": "Arthur Conan Doyle",
+    "year": 1902,
+    "isbn": "9781092383813",
+    "language": "En",
+    "category": "crime",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8063264-L.jpg"
+  },
+  {
+    "title": "The Silence of the Lambs",
+    "author": "Thomas Harris",
+    "year": 1988,
+    "isbn": "9780099532927",
+    "language": "En",
+    "category": "crime",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8580475-L.jpg"
+  },
+  {
+    "title": "The Snowman",
+    "author": "Jo Nesbø",
+    "year": 2007,
+    "isbn": "9781409089650",
+    "language": "En",
+    "category": "crime",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6737927-L.jpg"
+  },
+  {
+    "title": "A Game of Thrones",
+    "author": "George R. R. Martin",
+    "year": 1996,
+    "isbn": "9781415900642",
+    "language": "En",
+    "category": "fantasy",
+    "coverUrl": "https://covers.openlibrary.org/b/id/9269962-L.jpg"
+  },
+  {
+    "title": "Dune",
+    "author": "Frank Herbert",
+    "year": 1965,
+    "isbn": "9781402553240",
+    "language": "En",
+    "category": "fantasy",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11481354-L.jpg"
+  },
+  {
+    "title": "Foundation",
+    "author": "Isaac Asimov",
+    "year": 1951,
+    "isbn": "9780380380756",
+    "language": "En",
+    "category": "fantasy",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14612610-L.jpg"
+  },
+  {
+    "title": "Harry Potter and the Philosopher's Stone",
+    "author": "J. K. Rowling",
+    "year": 1997,
+    "isbn": "9788498387094",
+    "language": "En",
+    "category": "fantasy",
+    "coverUrl": "https://covers.openlibrary.org/b/id/15155833-L.jpg"
+  },
+  {
+    "title": "Solaris",
+    "author": "Stanisław Lem",
+    "year": 1961,
+    "isbn": "9782070422395",
+    "language": "En",
+    "category": "fantasy",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12313764-L.jpg"
+  },
+  {
+    "title": "The Fellowship of the Ring",
+    "author": "J. R. R. Tolkien",
+    "year": 1954,
+    "isbn": "9781500410223",
+    "language": "En",
+    "category": "fantasy",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14627060-L.jpg"
+  },
+  {
+    "title": "The Hitchhiker's Guide to the Galaxy",
+    "author": "Douglas Adams",
+    "year": 1979,
+    "isbn": "9780575074842",
+    "language": "En",
+    "category": "fantasy",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12986869-L.jpg"
+  },
+  {
+    "title": "The Hobbit",
+    "author": "J. R. R. Tolkien",
+    "year": 1937,
+    "isbn": "9782253049418",
+    "language": "En",
+    "category": "fantasy",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14627509-L.jpg"
+  },
+  {
+    "title": "The Last Wish",
+    "author": "Andrzej Sapkowski",
+    "year": 1993,
+    "isbn": "9780316452465",
+    "language": "En",
+    "category": "fantasy",
+    "coverUrl": "https://covers.openlibrary.org/b/id/7360819-L.jpg"
+  },
+  {
+    "title": "The Martian",
+    "author": "Andy Weir",
+    "year": 2011,
+    "isbn": "9789045210841",
+    "language": "En",
+    "category": "fantasy",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11447888-L.jpg"
+  },
+  {
+    "title": "Becoming",
+    "author": "Michelle Obama",
+    "year": 2018,
+    "isbn": "9780241982976",
+    "language": "En",
+    "category": "biography",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8824664-L.jpg"
+  },
+  {
+    "title": "Educated",
+    "author": "Tara Westover",
+    "year": 2018,
+    "isbn": "9780525510673",
+    "language": "En",
+    "category": "biography",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8314077-L.jpg"
+  },
+  {
+    "title": "Elon Musk",
+    "author": "Ashlee Vance",
+    "year": 2015,
+    "isbn": "9783898799065",
+    "language": "En",
+    "category": "biography",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8463846-L.jpg"
+  },
+  {
+    "title": "I Am Malala",
+    "author": "Malala Yousafzai",
+    "year": 2013,
+    "isbn": "9783596812530",
+    "language": "En",
+    "category": "biography",
+    "coverUrl": "https://covers.openlibrary.org/b/id/9358664-L.jpg"
+  },
+  {
+    "title": "Long Walk to Freedom",
+    "author": "Nelson Mandela",
+    "year": 1994,
+    "isbn": "9780316323543",
+    "language": "En",
+    "category": "biography",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12702407-L.jpg"
+  },
+  {
+    "title": "Steve Jobs",
+    "author": "Walter Isaacson",
+    "year": 2011,
+    "isbn": "9788804680246",
+    "language": "En",
+    "category": "biography",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12374726-L.jpg"
+  },
+  {
+    "title": "The Diary of a Young Girl",
+    "author": "Anne Frank",
+    "year": 1947,
+    "isbn": "9789352782772",
+    "language": "En",
+    "category": "biography",
+    "coverUrl": "https://covers.openlibrary.org/b/id/13526331-L.jpg"
+  },
+  {
+    "title": "Bloodlands",
+    "author": "Timothy Snyder",
+    "year": 2010,
+    "isbn": "9789635309801",
+    "language": "En",
+    "category": "history",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6713085-L.jpg"
+  },
+  {
+    "title": "Guns, Germs, and Steel",
+    "author": "Jared Diamond",
+    "year": 1997,
+    "isbn": "9783596145393",
+    "language": "En",
+    "category": "history",
+    "coverUrl": "https://covers.openlibrary.org/b/id/7884018-L.jpg"
+  },
+  {
+    "title": "Homo Deus: A Brief History of Tomorrow",
+    "author": "Yuval Noah Harari",
+    "year": 2015,
+    "isbn": "9780062834317",
+    "language": "En",
+    "category": "history",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8846275-L.jpg"
+  },
+  {
+    "title": "Sapiens: A Brief History of Humankind",
+    "author": "Yuval Noah Harari",
+    "year": 2011,
+    "isbn": "9781716994982",
+    "language": "En",
+    "category": "history",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8634250-L.jpg"
+  },
+  {
+    "title": "The Reconstruction of Nations",
+    "author": "Timothy Snyder",
+    "year": 2003,
+    "isbn": "9781281721761",
+    "language": "En",
+    "category": "history",
+    "coverUrl": "https://covers.openlibrary.org/b/id/161904-L.jpg"
+  },
+  {
+    "title": "The Second World War",
+    "author": "Antony Beevor",
+    "year": 2012,
+    "isbn": "9782253176459",
+    "language": "En",
+    "category": "history",
+    "coverUrl": "https://covers.openlibrary.org/b/id/7239351-L.jpg"
+  },
+  {
+    "title": "Atomic Habits",
+    "author": "James Clear",
+    "year": 2018,
+    "isbn": "9781804225783",
+    "language": "En",
+    "category": "psychology",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12539702-L.jpg"
+  },
+  {
+    "title": "Deep Work",
+    "author": "Cal Newport",
+    "year": 2016,
+    "isbn": "9781455586677",
+    "language": "En",
+    "category": "psychology",
+    "coverUrl": "https://covers.openlibrary.org/b/id/7988607-L.jpg"
+  },
+  {
+    "title": "Emotional Intelligence",
+    "author": "Daniel Goleman",
+    "year": 1995,
+    "isbn": "9780747529279",
+    "language": "En",
+    "category": "psychology",
+    "coverUrl": "https://covers.openlibrary.org/b/id/1359485-L.jpg"
+  },
+  {
+    "title": "How to Win Friends and Influence People",
+    "author": "Dale Carnegie",
+    "year": 1936,
+    "isbn": "9782764010310",
+    "language": "En",
+    "category": "psychology",
+    "coverUrl": "https://covers.openlibrary.org/b/id/13314878-L.jpg"
+  },
+  {
+    "title": "Man's Search for Meaning",
+    "author": "Viktor Frankl",
+    "year": 1946,
+    "isbn": "9780807067994",
+    "language": "En",
+    "category": "psychology",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11203708-L.jpg"
+  },
+  {
+    "title": "Mindset",
+    "author": "Carol S. Dweck",
+    "year": 2006,
+    "isbn": "9781472139955",
+    "language": "En",
+    "category": "psychology",
+    "coverUrl": "https://covers.openlibrary.org/b/id/746414-L.jpg"
+  },
+  {
+    "title": "The 7 Habits of Highly Effective People",
+    "author": "Stephen R. Covey",
+    "year": 1989,
+    "isbn": "9781471195204",
+    "language": "En",
+    "category": "psychology",
+    "coverUrl": "https://covers.openlibrary.org/b/id/10079937-L.jpg"
+  },
+  {
+    "title": "The Power of Habit",
+    "author": "Charles Duhigg",
+    "year": 2012,
+    "isbn": "9783492304078",
+    "language": "En",
+    "category": "psychology",
+    "coverUrl": "https://covers.openlibrary.org/b/id/9078085-L.jpg"
+  },
+  {
+    "title": "Thinking, Fast and Slow",
+    "author": "Daniel Kahneman",
+    "year": 2011,
+    "isbn": "9780385676519",
+    "language": "En",
+    "category": "psychology",
+    "coverUrl": "https://covers.openlibrary.org/b/id/13290711-L.jpg"
+  },
+  {
+    "title": "Freakonomics",
+    "author": "Steven D. Levitt",
+    "year": 2005,
+    "isbn": "9780061234002",
+    "language": "En",
+    "category": "business",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11172914-L.jpg"
+  },
+  {
+    "title": "Good to Great",
+    "author": "Jim Collins",
+    "year": 2001,
+    "isbn": "9780712676090",
+    "language": "En",
+    "category": "business",
+    "coverUrl": "https://covers.openlibrary.org/b/id/7431270-L.jpg"
+  },
+  {
+    "title": "Marketing Management",
+    "author": "Philip Kotler",
+    "year": 1967,
+    "isbn": "9780130156846",
+    "language": "En",
+    "category": "business",
+    "coverUrl": "https://covers.openlibrary.org/b/id/13673341-L.jpg"
+  },
+  {
+    "title": "Principles of Economics",
+    "author": "N. Gregory Mankiw",
+    "year": 1997,
+    "isbn": "9780538453059",
+    "language": "En",
+    "category": "business",
+    "coverUrl": "https://covers.openlibrary.org/b/id/19884-L.jpg"
+  },
+  {
+    "title": "Rich Dad Poor Dad",
+    "author": "Robert T. Kiyosaki",
+    "year": 1997,
+    "isbn": "9787506246743",
+    "language": "En",
+    "category": "business",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8315603-L.jpg"
+  },
+  {
+    "title": "Start with Why",
+    "author": "Simon Sinek",
+    "year": 2009,
+    "isbn": "9780241958230",
+    "language": "En",
+    "category": "business",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6395237-L.jpg"
+  },
+  {
+    "title": "The Intelligent Investor",
+    "author": "Benjamin Graham",
+    "year": 1949,
+    "isbn": "9783932114076",
+    "language": "En",
+    "category": "business",
+    "coverUrl": "https://covers.openlibrary.org/b/id/36434-L.jpg"
+  },
+  {
+    "title": "The Lean Startup",
+    "author": "Eric Ries",
+    "year": 2011,
+    "isbn": "9783868815672",
+    "language": "En",
+    "category": "business",
+    "coverUrl": "https://covers.openlibrary.org/b/id/7104760-L.jpg"
+  },
+  {
+    "title": "Zero to One",
+    "author": "Peter Thiel",
+    "year": 2014,
+    "isbn": "9780804165259",
+    "language": "En",
+    "category": "business",
+    "coverUrl": "https://covers.openlibrary.org/b/id/9002334-L.jpg"
+  },
+  {
+    "title": "Clean Code",
+    "author": "Robert C. Martin",
+    "year": 2008,
+    "isbn": "9780136083221",
+    "language": "En",
+    "category": "it",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8065615-L.jpg"
+  },
+  {
+    "title": "Code: The Hidden Language of Computer Hardware and Software",
+    "author": "Charles Petzold",
+    "year": 1999,
+    "isbn": "9780735605053",
+    "language": "En",
+    "category": "it",
+    "coverUrl": "https://covers.openlibrary.org/b/id/460968-L.jpg"
+  },
+  {
+    "title": "Computer Networks",
+    "author": "Andrew S. Tanenbaum",
+    "year": 1981,
+    "isbn": "9789702601623",
+    "language": "En",
+    "category": "it",
+    "coverUrl": "https://covers.openlibrary.org/b/id/9378629-L.jpg"
+  },
+  {
+    "title": "Design Patterns",
+    "author": "Erich Gamma",
+    "year": 1994,
+    "isbn": "9780133052664",
+    "language": "En",
+    "category": "it",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6601119-L.jpg"
+  },
+  {
+    "title": "Domain-Driven Design",
+    "author": "Eric Evans",
+    "year": 2003,
+    "isbn": "9780321125217",
+    "language": "En",
+    "category": "it",
+    "coverUrl": "https://covers.openlibrary.org/b/id/5548424-L.jpg"
+  },
+  {
+    "title": "Eloquent JavaScript",
+    "author": "Marijn Haverbeke",
+    "year": 2011,
+    "isbn": "9781593279509",
+    "language": "En",
+    "category": "it",
+    "coverUrl": "https://covers.openlibrary.org/b/id/7082166-L.jpg"
+  },
+  {
+    "title": "Head First Design Patterns",
+    "author": "Eric Freeman",
+    "year": 2004,
+    "isbn": "9789867794529",
+    "language": "En",
+    "category": "it",
+    "coverUrl": "https://covers.openlibrary.org/b/id/388950-L.jpg"
+  },
+  {
+    "title": "Introduction to Algorithms",
+    "author": "Thomas H. Cormen",
+    "year": 1990,
+    "isbn": "9780070131514",
+    "language": "En",
+    "category": "it",
+    "coverUrl": "https://covers.openlibrary.org/b/id/2341462-L.jpg"
+  },
+  {
+    "title": "Refactoring",
+    "author": "Martin Fowler",
+    "year": 1999,
+    "isbn": "9780201485677",
+    "language": "En",
+    "category": "it",
+    "coverUrl": "https://covers.openlibrary.org/b/id/134964-L.jpg"
+  },
+  {
+    "title": "The Mythical Man-Month",
+    "author": "Frederick P. Brooks",
+    "year": 1975,
+    "isbn": "9780201006506",
+    "language": "En",
+    "category": "it",
+    "coverUrl": "https://covers.openlibrary.org/b/id/6915361-L.jpg"
+  },
+  {
+    "title": "The Pragmatic Programmer",
+    "author": "Andrew Hunt",
+    "year": 1999,
+    "isbn": "9788131722428",
+    "language": "En",
+    "category": "it",
+    "coverUrl": "https://covers.openlibrary.org/b/id/10143650-L.jpg"
+  },
+  {
+    "title": "Being Mortal",
+    "author": "Atul Gawande",
+    "year": 2014,
+    "isbn": "9781627790550",
+    "language": "En",
+    "category": "health",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8477368-L.jpg"
+  },
+  {
+    "title": "Gray's Anatomy",
+    "author": "Henry Gray",
+    "year": 1858,
+    "isbn": "9781782124269",
+    "language": "En",
+    "category": "health",
+    "coverUrl": "https://covers.openlibrary.org/b/id/13218100-L.jpg"
+  },
+  {
+    "title": "The Body: A Guide for Occupants",
+    "author": "Bill Bryson",
+    "year": 2019,
+    "isbn": "9788491875949",
+    "language": "En",
+    "category": "health",
+    "coverUrl": "https://covers.openlibrary.org/b/id/12722746-L.jpg"
+  },
+  {
+    "title": "The Emperor of All Maladies",
+    "author": "Siddhartha Mukherjee",
+    "year": 2010,
+    "isbn": "9781439170915",
+    "language": "En",
+    "category": "health",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11320203-L.jpg"
+  },
+  {
+    "title": "The Immortal Life of Henrietta Lacks",
+    "author": "Rebecca Skloot",
+    "year": 2010,
+    "isbn": "9780330426237",
+    "language": "En",
+    "category": "health",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8364866-L.jpg"
+  },
+  {
+    "title": "Why We Sleep",
+    "author": "Matthew Walker",
+    "year": 2017,
+    "isbn": "9781508240020",
+    "language": "En",
+    "category": "health",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8814155-L.jpg"
+  },
+  {
+    "title": "A Brief History of Time",
+    "author": "Stephen Hawking",
+    "year": 1988,
+    "isbn": "9789879317679",
+    "language": "En",
+    "category": "science",
+    "coverUrl": "https://covers.openlibrary.org/b/id/10432365-L.jpg"
+  },
+  {
+    "title": "Astrophysics for People in a Hurry",
+    "author": "Neil deGrasse Tyson",
+    "year": 2017,
+    "isbn": "9788449333934",
+    "language": "En",
+    "category": "science",
+    "coverUrl": "https://covers.openlibrary.org/b/id/7984709-L.jpg"
+  },
+  {
+    "title": "Cosmos",
+    "author": "Carl Sagan",
+    "year": 1980,
+    "isbn": "9784444412193",
+    "language": "En",
+    "category": "science",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8283901-L.jpg"
+  },
+  {
+    "title": "Silent Spring",
+    "author": "Rachel Carson",
+    "year": 1962,
+    "isbn": "9780395166116",
+    "language": "En",
+    "category": "science",
+    "coverUrl": "https://covers.openlibrary.org/b/id/3825693-L.jpg"
+  },
+  {
+    "title": "The Gene: An Intimate History",
+    "author": "Siddhartha Mukherjee",
+    "year": 2016,
+    "isbn": "9781501150128",
+    "language": "En",
+    "category": "science",
+    "coverUrl": "https://covers.openlibrary.org/b/id/11320163-L.jpg"
+  },
+  {
+    "title": "The Selfish Gene",
+    "author": "Richard Dawkins",
+    "year": 1976,
+    "isbn": "9782738112439",
+    "language": "En",
+    "category": "science",
+    "coverUrl": "https://covers.openlibrary.org/b/id/133936-L.jpg"
+  },
+  {
+    "title": "Grid Systems in Graphic Design",
+    "author": "Josef Müller-Brockmann",
+    "year": 1981,
+    "isbn": "9780803827110",
+    "language": "En",
+    "category": "art",
+    "coverUrl": "https://covers.openlibrary.org/b/id/5402100-L.jpg"
+  },
+  {
+    "title": "Interaction of Color",
+    "author": "Josef Albers",
+    "year": 1963,
+    "isbn": "9780300146936",
+    "language": "En",
+    "category": "art",
+    "coverUrl": "https://covers.openlibrary.org/b/id/13011097-L.jpg"
+  },
+  {
+    "title": "Steal Like an Artist",
+    "author": "Austin Kleon",
+    "year": 2012,
+    "isbn": "9780761169253",
+    "language": "En",
+    "category": "art",
+    "coverUrl": "https://covers.openlibrary.org/b/id/7244512-L.jpg"
+  },
+  {
+    "title": "The Design of Everyday Things",
+    "author": "Donald Norman",
+    "year": 1988,
+    "isbn": "9780465072996",
+    "language": "En",
+    "category": "art",
+    "coverUrl": "https://covers.openlibrary.org/b/id/10007224-L.jpg"
+  },
+  {
+    "title": "The Story of Art",
+    "author": "E. H. Gombrich",
+    "year": 1950,
+    "isbn": "9780714822761",
+    "language": "En",
+    "category": "art",
+    "coverUrl": "https://covers.openlibrary.org/b/id/538390-L.jpg"
+  },
+  {
+    "title": "Ways of Seeing",
+    "author": "John Berger",
+    "year": 1972,
+    "isbn": "9780141917986",
+    "language": "En",
+    "category": "art",
+    "coverUrl": "https://covers.openlibrary.org/b/id/95272-L.jpg"
+  }
+]

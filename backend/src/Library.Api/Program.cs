@@ -1,4 +1,5 @@
 using Library.Api.Data;
+using Library.Api.Data.Seed;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
@@ -14,8 +15,18 @@ var connectionString = builder.Configuration.GetConnectionString("Library")
 builder.Services.AddDbContext<LibraryDbContext>(options => options.UseNpgsql(connectionString));
 
 builder.Services.AddHealthChecks().AddDbContextCheck<LibraryDbContext>();
+builder.Services.AddSingleton(TimeProvider.System);
 
 var app = builder.Build();
+
+// Production applies migrations in a deliberate deploy step, never on startup.
+if (app.Environment.IsDevelopment())
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
+    await db.Database.MigrateAsync();
+    await DevSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<TimeProvider>(), CancellationToken.None);
+}
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
