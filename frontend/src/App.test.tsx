@@ -22,14 +22,14 @@ function renderApp() {
   )
 }
 
-test('shows the sign-in page when signed out', () => {
+test('shows the sign-in page when signed out', async () => {
   renderApp()
 
   expect(
-    screen.getByRole('img', { name: 'Vilniaus kolegija' }),
+    await screen.findByRole('button', { name: /Ieva Kazlauskaitė/ }),
   ).toBeInTheDocument()
   expect(
-    screen.getByRole('button', { name: /Ieva Kazlauskaitė/ }),
+    screen.getByRole('img', { name: 'Vilniaus kolegija' }),
   ).toBeInTheDocument()
   expect(getMe).not.toHaveBeenCalled()
 })
@@ -43,7 +43,7 @@ test('signing in as a dev user shows their name and role', async () => {
   })
   renderApp()
 
-  fireEvent.click(screen.getByRole('button', { name: /Rasa Vaitkienė/ }))
+  fireEvent.click(await screen.findByRole('button', { name: /Rasa Vaitkienė/ }))
 
   expect(await screen.findByText('Bibliotekininkas')).toBeInTheDocument()
   expect(screen.getByText('Rasa Vaitkienė')).toBeInTheDocument()
@@ -65,7 +65,7 @@ test('signing out returns to the sign-in page', async () => {
   fireEvent.click(await screen.findByRole('button', { name: 'Atsijungti' }))
 
   expect(
-    screen.getByRole('button', { name: /Tomas Stankevičius/ }),
+    await screen.findByRole('button', { name: /Tomas Stankevičius/ }),
   ).toBeInTheDocument()
 })
 

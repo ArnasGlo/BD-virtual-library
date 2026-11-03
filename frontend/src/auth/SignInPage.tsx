@@ -9,16 +9,19 @@ import {
   Title,
 } from '@mantine/core'
 import logo from '../assets/viko-logo.png'
+import { config } from '../config.ts'
 import { devUsers } from './devUsers.ts'
 import { roleLabels } from './roleLabels.ts'
 
 const text = {
   title: 'VIKO biblioteka',
+  signIn: 'Prisijungti su Microsoft',
+  signInHint: 'Prisijunkite su VIKO Microsoft 365 paskyra.',
   devHint: 'Kūrimo režimas: pasirinkite naudotoją.',
 }
 
 type SignInPageProps = {
-  onSignIn: (externalId: string) => void
+  onSignIn: (devExternalId?: string) => void
   error?: string
 }
 
@@ -32,24 +35,35 @@ function SignInPage({ onSignIn, error }: SignInPageProps) {
             {text.title}
           </Title>
           {error && <Alert color="red">{error}</Alert>}
-          <Text c="dimmed" size="sm">
-            {text.devHint}
-          </Text>
-          {devUsers.map((user) => (
-            <Button
-              key={user.externalId}
-              variant="default"
-              justify="space-between"
-              rightSection={
-                <Text span size="xs" c="dimmed">
-                  {roleLabels[user.role]}
-                </Text>
-              }
-              onClick={() => onSignIn(user.externalId)}
-            >
-              {user.name}
-            </Button>
-          ))}
+          {config.authMode === 'entra' ? (
+            <>
+              <Text c="dimmed" size="sm">
+                {text.signInHint}
+              </Text>
+              <Button onClick={() => onSignIn()}>{text.signIn}</Button>
+            </>
+          ) : (
+            <>
+              <Text c="dimmed" size="sm">
+                {text.devHint}
+              </Text>
+              {devUsers.map((user) => (
+                <Button
+                  key={user.externalId}
+                  variant="default"
+                  justify="space-between"
+                  rightSection={
+                    <Text span size="xs" c="dimmed">
+                      {roleLabels[user.role]}
+                    </Text>
+                  }
+                  onClick={() => onSignIn(user.externalId)}
+                >
+                  {user.name}
+                </Button>
+              ))}
+            </>
+          )}
         </Stack>
       </Paper>
     </Center>

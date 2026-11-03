@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { getMe } from '../api/users.ts'
 import { useApiData } from '../hooks/useApiData.ts'
-import { getDevUser, setDevUser } from './session.ts'
+import { isSignedIn, signIn, signOut } from './session.ts'
 import SignInPage from './SignInPage.tsx'
 import { AuthContext } from './useAuth.ts'
 
@@ -13,32 +13,41 @@ type AuthProviderProps = {
 
 // Renders the app only for a signed-in user whose profile has loaded; the first /api/me call creates the profile.
 function AuthProvider({ children }: AuthProviderProps) {
-  const [externalId, setExternalId] = useState(getDevUser)
-  const { data: user, error } = useApiData(
-    (signal) => (externalId ? getMe(signal) : Promise.resolve(null)),
-    [externalId],
+  // Bumped after a dev sign-in or sign-out so the profile reloads (Entra navigates away instead).
+  const [sessionVersion, setSessionVersion] = useState(0)
+  const {
+    data: user,
+    error,
+    loading,
+  } = useApiData(
+    async (signal) => ((await isSignedIn()) ? getMe(signal) : null),
+    [sessionVersion],
   )
 
-  const signIn = (id: string) => {
-    setDevUser(id)
-    setExternalId(id)
+  const handleSignIn = async (devExternalId?: string) => {
+    await signIn(devExternalId)
+    setSessionVersion((v) => v + 1)
   }
-  const signOut = () => {
-    setDevUser(null)
-    setExternalId(null)
+  const handleSignOut = async () => {
+    await signOut()
+    setSessionVersion((v) => v + 1)
   }
 
-  if (!externalId || error) {
-    return <SignInPage onSignIn={signIn} error={error?.message} />
-  }
-  if (!user) {
+  if (loading) {
     return (
       <Center mih="100vh">
         <Loader />
       </Center>
     )
   }
-  return <AuthContext value={{ user, signOut }}>{children}</AuthContext>
+  if (!user) {
+    return <SignInPage onSignIn={handleSignIn} error={error?.message} />
+  }
+  return (
+    <AuthContext value={{ user, signOut: handleSignOut }}>
+      {children}
+    </AuthContext>
+  )
 }
 
 export default AuthProvider
