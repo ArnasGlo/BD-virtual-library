@@ -10,6 +10,6 @@ namespace Library.Api.Controllers;
 public class MeController(IUserService users) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<MeDto>> GetAsync(CancellationToken ct) =>
+    public async Task<ActionResult<UserDto>> GetAsync(CancellationToken ct) =>
         Ok(await users.GetMeAsync(User.GetUserId(), ct));
 }

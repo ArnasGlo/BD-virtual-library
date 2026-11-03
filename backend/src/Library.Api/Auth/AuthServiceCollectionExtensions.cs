@@ -1,3 +1,4 @@
+using Library.Api.Data.Models;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 
@@ -20,7 +21,8 @@ public static class AuthServiceCollectionExtensions
         var signedIn = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().RequireClaim(AuthClaims.UserId).Build();
         services.AddAuthorizationBuilder()
             .SetDefaultPolicy(signedIn)
-            .SetFallbackPolicy(signedIn);
+            .SetFallbackPolicy(signedIn)
+            .AddPolicy(Policies.Admin, policy => policy.RequireRole(nameof(UserRole.Admin)));
 
         return services;
     }
