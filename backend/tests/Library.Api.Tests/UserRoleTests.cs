@@ -48,6 +48,7 @@ public class UserRoleTests(LibraryApiFactory factory)
     [Theory]
     [InlineData("pageSize=101")]
     [InlineData("page=0")]
+    [InlineData("page=2147483647")]
     public async Task ListUsers_WithBadPaging_Returns400(string query)
     {
         var response = await factory.CreateClientAs(Admin).GetAsync($"/api/users?{query}");
@@ -105,6 +106,7 @@ public class UserRoleTests(LibraryApiFactory factory)
     [Theory]
     [InlineData("""{ "role": "Boss" }""")]
     [InlineData("""{ "role": 7 }""")]
+    [InlineData("""{ "role": "Librarian, Admin" }""")]
     [InlineData("{}")]
     public async Task UpdateRole_WithInvalidRole_Returns400(string body)
     {

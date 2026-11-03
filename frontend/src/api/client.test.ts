@@ -48,3 +48,23 @@ test('falls back to the given message when the error has no body', async () => {
     'Nepavyko.',
   )
 })
+
+test('returns null for 204 No Content', async () => {
+  stubFetch(new Response(null, { status: 204 }))
+
+  await expect(
+    apiFetch('/api/users/1/role', { method: 'PUT', body: '{}' }, 'failed'),
+  ).resolves.toBeNull()
+})
+
+test('sets the JSON content type only for JSON bodies', async () => {
+  const fetchMock = stubFetch(new Response(null, { status: 204 }))
+
+  await apiFetch('/api/a', { method: 'PUT', body: '{}' }, 'failed')
+  await apiFetch('/api/b', { method: 'POST', body: new FormData() }, 'failed')
+
+  const jsonHeaders: Headers = fetchMock.mock.calls[0][1].headers
+  const formHeaders: Headers = fetchMock.mock.calls[1][1].headers
+  expect(jsonHeaders.get('Content-Type')).toBe('application/json')
+  expect(formHeaders.has('Content-Type')).toBe(false)
+})

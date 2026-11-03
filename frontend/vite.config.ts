@@ -19,5 +19,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
+    // Tests use the dev sign-in even when .env.local switches `npm run dev` to Entra.
+    env: { VITE_AUTH_MODE: 'dev' },
   },
 })

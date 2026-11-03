@@ -60,6 +60,24 @@ public class EntraTokenTests(LibraryApiFactory factory)
     }
 
     [Fact]
+    public async Task Token_CarryingAppClaims_GetsOnlyItsOwnProfile()
+    {
+        var admin = await factory.CreateClientAs("dev-admin-1").GetMeAsync();
+        var client = CreateClientWithToken(NewToken(extraClaims: new()
+        {
+            [AuthClaims.UserId] = admin.Id.ToString(),
+            [AuthClaims.Role] = "Admin",
+        }));
+
+        var me = await client.GetMeAsync();
+        var users = await client.GetAsync("/api/users");
+
+        Assert.NotEqual(admin.Id, me.Id);
+        Assert.Equal(UserRole.Student, me.Role);
+        Assert.Equal(HttpStatusCode.Forbidden, users.StatusCode);
+    }
+
+    [Fact]
     public async Task DevHeader_InProduction_IsIgnored()
     {
         var client = factory.WithWebHostBuilder(builder => builder.UseEnvironment("Production")).CreateClient();
@@ -84,7 +102,11 @@ public class EntraTokenTests(LibraryApiFactory factory)
         return client;
     }
 
-    private static string NewToken(string tenantId = VikoTenantId, string? scope = EntraOptions.RequiredScope, string audience = ApiClientId)
+    private static string NewToken(
+        string tenantId = VikoTenantId,
+        string? scope = EntraOptions.RequiredScope,
+        string audience = ApiClientId,
+        Dictionary<string, object>? extraClaims = null)
     {
         var claims = new Dictionary<string, object>
         {
@@ -96,6 +118,11 @@ public class EntraTokenTests(LibraryApiFactory factory)
         if (scope is not null)
         {
             claims["scp"] = scope;
+        }
+
+        foreach (var (type, value) in extraClaims ?? [])
+        {
+            claims[type] = value;
         }
 
         return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor

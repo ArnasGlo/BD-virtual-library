@@ -7,29 +7,40 @@ namespace Library.Api.Auth;
 // After sign-in: creates the profile on the first request and adds the role from the DB, because roles are managed in the app, not in Entra (D-005).
 public class ProfileClaimsTransformation(IUserService users, IHttpContextAccessor httpContext) : IClaimsTransformation
 {
+    private const string ProfileAuthenticationType = "Profile";
+
     public async Task<ClaimsPrincipal> TransformAsync(ClaimsPrincipal principal)
     {
         // ASP.NET Core may call this more than once per request.
-        if (principal.HasClaim(c => c.Type == AuthClaims.UserId))
+        if (principal.Identities.Any(i => i.AuthenticationType == ProfileAuthenticationType))
         {
             return principal;
         }
 
-        var externalId = principal.FindFirstValue(AuthClaims.ObjectId);
+        // Only the profile identity added below may carry the user id and role, never the incoming token.
+        var result = principal.Clone();
+        foreach (var identity in result.Identities)
+        {
+            foreach (var claim in identity.FindAll(c => c.Type is AuthClaims.UserId or AuthClaims.Role).ToList())
+            {
+                identity.RemoveClaim(claim);
+            }
+        }
+
+        var externalId = result.FindFirstValue(AuthClaims.ObjectId);
         if (externalId is null)
         {
-            return principal;
+            return result;
         }
 
-        var email = principal.FindFirstValue(AuthClaims.Email) ?? principal.FindFirstValue(AuthClaims.PreferredUsername) ?? "";
-        var displayName = principal.FindFirstValue(AuthClaims.Name) ?? email;
+        var email = result.FindFirstValue(AuthClaims.Email) ?? result.FindFirstValue(AuthClaims.PreferredUsername) ?? "";
+        var displayName = result.FindFirstValue(AuthClaims.Name) ?? email;
         var ct = httpContext.HttpContext?.RequestAborted ?? CancellationToken.None;
         var profile = await users.GetOrCreateAsync(externalId, email, displayName, ct);
 
-        var result = principal.Clone();
         result.AddIdentity(new ClaimsIdentity(
             [new(AuthClaims.UserId, profile.Id.ToString()), new(AuthClaims.Role, profile.Role.ToString())],
-            authenticationType: "Profile"));
+            ProfileAuthenticationType));
         return result;
     }
 }

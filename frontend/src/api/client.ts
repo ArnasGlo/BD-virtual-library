@@ -31,7 +31,8 @@ export async function apiFetch<T>(
   for (const [name, value] of Object.entries(await getAuthHeaders())) {
     headers.set(name, value)
   }
-  if (init.body) {
+  // JSON bodies only: FormData needs the multipart header the browser sets.
+  if (typeof init.body === 'string' && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json')
   }
 
@@ -44,7 +45,8 @@ export async function apiFetch<T>(
       problem?.errors,
     )
   }
-  return response.json()
+  // 204 No Content has no body; callers of such endpoints get null.
+  return JSON.parse((await response.text()) || 'null')
 }
 
 async function readProblem(response: Response): Promise<ProblemDetails | null> {

@@ -15,6 +15,7 @@ type AuthProviderProps = {
 function AuthProvider({ children }: AuthProviderProps) {
   // Bumped after a dev sign-in or sign-out so the profile reloads (Entra navigates away instead).
   const [sessionVersion, setSessionVersion] = useState(0)
+  const [actionError, setActionError] = useState<string>()
   const {
     data: user,
     error,
@@ -24,14 +25,17 @@ function AuthProvider({ children }: AuthProviderProps) {
     [sessionVersion],
   )
 
-  const handleSignIn = async (devExternalId?: string) => {
-    await signIn(devExternalId)
-    setSessionVersion((v) => v + 1)
+  // A failed redirect start (e.g. a double click while one is in progress) is shown, not swallowed.
+  const run = (action: () => Promise<void>) => {
+    setActionError(undefined)
+    action().then(
+      () => setSessionVersion((v) => v + 1),
+      (err) => setActionError((err as Error).message),
+    )
   }
-  const handleSignOut = async () => {
-    await signOut()
-    setSessionVersion((v) => v + 1)
-  }
+  const handleSignIn = (devExternalId?: string) =>
+    run(() => signIn(devExternalId))
+  const handleSignOut = () => run(signOut)
 
   if (loading) {
     return (
@@ -41,7 +45,12 @@ function AuthProvider({ children }: AuthProviderProps) {
     )
   }
   if (!user) {
-    return <SignInPage onSignIn={handleSignIn} error={error?.message} />
+    return (
+      <SignInPage
+        onSignIn={handleSignIn}
+        error={actionError ?? error?.message}
+      />
+    )
   }
   return (
     <AuthContext value={{ user, signOut: handleSignOut }}>

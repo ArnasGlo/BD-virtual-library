@@ -1,3 +1,4 @@
+using System.Linq.Expressions;
 using Library.Api.Data;
 using Library.Api.Data.Models;
 using Library.Api.Dtos;
@@ -8,6 +9,8 @@ namespace Library.Api.Services;
 
 public class UserService(LibraryDbContext db, TimeProvider time) : IUserService
 {
+    private static readonly Expression<Func<User, UserDto>> _toDto = u => new UserDto(u.Id, u.Email, u.DisplayName, u.Role);
+
     public async Task<UserDto> GetOrCreateAsync(string externalId, string email, string displayName, CancellationToken ct)
     {
         var existing = await FindAsync(externalId, ct);
@@ -33,7 +36,7 @@ public class UserService(LibraryDbContext db, TimeProvider time) : IUserService
     public Task<UserDto> GetMeAsync(Guid userId, CancellationToken ct) =>
         db.Users.AsNoTracking()
             .Where(u => u.Id == userId)
-            .Select(u => new UserDto(u.Id, u.Email, u.DisplayName, u.Role))
+            .Select(_toDto)
             .SingleAsync(ct);
 
     public Task<PagedResultDto<UserDto>> ListAsync(UserQuery query, CancellationToken ct)
@@ -47,13 +50,14 @@ public class UserService(LibraryDbContext db, TimeProvider time) : IUserService
 
         return users
             .OrderBy(u => u.DisplayName).ThenBy(u => u.Id)
-            .Select(u => new UserDto(u.Id, u.Email, u.DisplayName, u.Role))
+            .Select(_toDto)
             .ToPageAsync(query, ct);
     }
 
     public async Task<Result> UpdateRoleAsync(Guid userId, UserRole role, Guid actingUserId, CancellationToken ct)
     {
-        // An admin can't demote themself, so the system always keeps at least one admin.
+        // An admin can't demote themself, so the last admin can't lock everyone out by mistake.
+        // (Two admins demoting each other at the same moment is not guarded; the deploy-step SQL restores an admin.)
         if (userId == actingUserId)
         {
             return new ServiceError(ErrorKind.Conflict, MessageKeys.CannotChangeOwnRole);
@@ -73,6 +77,6 @@ public class UserService(LibraryDbContext db, TimeProvider time) : IUserService
     private Task<UserDto?> FindAsync(string externalId, CancellationToken ct) =>
         db.Users.AsNoTracking()
             .Where(u => u.ExternalId == externalId)
-            .Select(u => new UserDto(u.Id, u.Email, u.DisplayName, u.Role))
+            .Select(_toDto)
             .SingleOrDefaultAsync(ct);
 }
