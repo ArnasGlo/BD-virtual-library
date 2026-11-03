@@ -3,3 +3,9 @@
 GET {{Library.Api_HostAddress}}/health
 
 ###
+
+# Dev sign-in (Development only): any seeded dev-<role>-<n> user, or a new id to create a Student profile.
+GET {{Library.Api_HostAddress}}/api/me
+X-Dev-User: dev-student-1
+
+###

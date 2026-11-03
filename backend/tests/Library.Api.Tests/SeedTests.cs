@@ -18,7 +18,7 @@ public class SeedTests(LibraryApiFactory factory)
         Assert.Equal(8, await db.Branches.CountAsync());
         Assert.Equal(12, await db.Categories.CountAsync());
         Assert.Equal(99, await db.Books.CountAsync());
-        Assert.Equal(5, await db.Users.CountAsync());
+        Assert.Equal(5, await db.Users.CountAsync(u => u.ExternalId.StartsWith("dev-")));
     }
 
     [Fact]
