@@ -55,7 +55,12 @@ compose.yaml                local Postgres
 
 ## Authentication
 
-To be added: Microsoft Entra ID sign-in, roles stored in the app database.
+Sign-in is Microsoft Entra ID (multi-tenant app; the API accepts only the project's own tenant and VIKO's, see `Entra` in `appsettings.json`). The first sign-in creates the profile as Student; roles (Student, Librarian, Admin) live in the app database and admins change them through `PUT /api/users/{id}/role`.
+
+- **Dev sign-in (default for `npm run dev`):** pick one of the seeded users. The browser sends `X-Dev-User: <externalId>`, which the API accepts only in Development.
+- **Entra locally:** copy `frontend/.env.example` to `frontend/.env.local`. Personal Microsoft accounts can't sign in; use a work account from an allowed tenant.
+- **First admin on a new database:** there is no seeded admin outside Development. After the person has signed in once, run
+  `UPDATE "Users" SET "Role" = 'Admin' WHERE "Email" = '<their email>';`
 
 ## Deployment
 

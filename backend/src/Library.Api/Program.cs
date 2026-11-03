@@ -1,11 +1,16 @@
+using System.Text.Json.Serialization;
+using Library.Api.Auth;
 using Library.Api.Data;
 using Library.Api.Data.Seed;
+using Library.Api.Services;
 using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    // Enums by name only: a number like 7 would bind to an undefined enum value.
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false)));
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
 
@@ -16,6 +21,8 @@ builder.Services.AddDbContext<LibraryDbContext>(options => options.UseNpgsql(con
 
 builder.Services.AddHealthChecks().AddDbContextCheck<LibraryDbContext>();
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddLibraryAuth(builder.Environment);
+builder.Services.AddApplicationServices();
 
 var app = builder.Build();
 
@@ -34,13 +41,15 @@ app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapOpenApi().AllowAnonymous();
+    app.MapScalarApiReference().AllowAnonymous();
 }
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapControllers();
-app.MapHealthChecks("/health");
+app.MapHealthChecks("/health").AllowAnonymous();
 
 app.Run();
