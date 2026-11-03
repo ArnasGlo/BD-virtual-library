@@ -1,0 +1,56 @@
+import { getAuthHeaders } from '../auth/session.ts'
+
+// The error body ASP.NET Core sends for every non-2xx response.
+type ProblemDetails = {
+  detail?: string
+  errors?: Record<string, string[]>
+}
+
+export class ApiError extends Error {
+  readonly status: number
+  readonly errors: Record<string, string[]>
+
+  constructor(
+    status: number,
+    message: string,
+    errors: Record<string, string[]> = {},
+  ) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.errors = errors
+  }
+}
+
+export async function apiFetch<T>(
+  path: string,
+  init: RequestInit,
+  failMessage: string,
+): Promise<T> {
+  const headers = new Headers(init.headers)
+  for (const [name, value] of Object.entries(await getAuthHeaders())) {
+    headers.set(name, value)
+  }
+  if (init.body) {
+    headers.set('Content-Type', 'application/json')
+  }
+
+  const response = await fetch(path, { ...init, headers })
+  if (!response.ok) {
+    const problem = await readProblem(response)
+    throw new ApiError(
+      response.status,
+      problem?.detail ?? failMessage,
+      problem?.errors,
+    )
+  }
+  return response.json()
+}
+
+async function readProblem(response: Response): Promise<ProblemDetails | null> {
+  try {
+    return await response.json()
+  } catch {
+    return null
+  }
+}
