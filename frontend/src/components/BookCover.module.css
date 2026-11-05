@@ -1,0 +1,6 @@
+.cover {
+  object-fit: cover;
+  filter: drop-shadow(
+    0 4px 16px color-mix(in srgb, var(--app-text) 10%, transparent)
+  );
+}

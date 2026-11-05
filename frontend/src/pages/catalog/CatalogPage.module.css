@@ -1,0 +1,23 @@
+.filters {
+  margin: 24px 0 32px;
+}
+
+.select {
+  width: 200px;
+}
+
+/* The sort box sits on the right, as in the design. */
+.sort {
+  margin-left: auto;
+}
+
+@media (width < $mantine-breakpoint-sm) {
+  .select {
+    width: 100%;
+  }
+}
+
+.stale {
+  opacity: 0.5;
+  transition: opacity 150ms;
+}

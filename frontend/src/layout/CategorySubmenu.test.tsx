@@ -1,0 +1,26 @@
+import { screen } from '@testing-library/react'
+import { expect, test, vi } from 'vitest'
+import { getCategories } from '../api/categories.ts'
+import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import CategorySubmenu from './CategorySubmenu.tsx'
+import classes from './Sidebar.module.css'
+
+vi.mock('../api/categories.ts')
+
+test('links each category to the filtered catalog and marks the selected one', async () => {
+  vi.mocked(getCategories).mockResolvedValue([
+    { id: 5, nameLt: 'Istorija', nameEn: 'History' },
+    { id: 6, nameLt: 'Mokslas', nameEn: 'Science' },
+  ])
+
+  renderWithRouter(<CategorySubmenu />, '/?category=6')
+
+  const history = await screen.findByRole('link', { name: 'Istorija' })
+  expect(history).toHaveAttribute('href', '/?category=5')
+  expect(screen.getByRole('link', { name: 'Mokslas' })).toHaveClass(
+    classes.submenuItemActive,
+  )
+  expect(screen.getByRole('link', { name: 'Visos knygos' })).not.toHaveClass(
+    classes.submenuItemActive,
+  )
+})

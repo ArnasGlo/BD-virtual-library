@@ -1,14 +1,27 @@
+import { lazy } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import AuthProvider from './auth/AuthProvider.tsx'
 import AppLayout from './layout/AppLayout.tsx'
-import HomePage from './pages/home/HomePage.tsx'
+
+// Each page is its own chunk, loaded when first opened.
+const CatalogPage = lazy(() => import('./pages/catalog/CatalogPage.tsx'))
+const BookDetailsPage = lazy(
+  () => import('./pages/book-details/BookDetailsPage.tsx'),
+)
 
 function App() {
   return (
-    <AuthProvider>
-      <AppLayout>
-        <HomePage />
-      </AppLayout>
-    </AuthProvider>
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route element={<AppLayout />}>
+            <Route index element={<CatalogPage />} />
+            <Route path="books/:id" element={<BookDetailsPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
   )
 }
 

@@ -1,0 +1,23 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--app-topbar-height);
+  padding: 0 var(--app-gutter);
+}
+
+.search {
+  flex: 0 1 400px;
+  min-width: 0;
+}
+
+.searchInput {
+  background: var(--app-fill-subtle);
+  border: none;
+}
+
+.branch {
+  flex: 0 1 300px;
+  min-width: 120px;
+  margin-left: auto;
+}

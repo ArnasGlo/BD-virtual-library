@@ -2,7 +2,28 @@
    so theme.ts stays the only place a color is defined. */
 :root {
   --app-bg: #f4f6f9;
+  --app-surface: #ffffff;
   --app-text: var(--mantine-color-black);
+  --app-text-muted: color-mix(in srgb, var(--app-text) 60%, transparent);
+  --app-brand: var(--mantine-color-brand-6);
+  --app-brand-tint: var(--mantine-color-brand-0);
+  --app-border: color-mix(in srgb, var(--app-text) 10%, transparent);
+  --app-border-strong: color-mix(in srgb, var(--app-text) 18%, transparent);
+  --app-fill-subtle: color-mix(in srgb, var(--app-text) 5%, transparent);
+  --app-success: var(--mantine-color-accent-8);
+  --app-danger: var(--mantine-color-red-8);
+
+  --app-sidebar-width: 260px;
+  --app-topbar-height: 64px;
+  --app-nav-row-height: 44px;
+  --app-gutter: 40px;
+}
+
+/* Phones: tighter side padding for the top bar and page content. */
+@media (width < $mantine-breakpoint-sm) {
+  :root {
+    --app-gutter: 16px;
+  }
 }
 
 body {

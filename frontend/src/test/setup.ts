@@ -26,3 +26,6 @@ class ResizeObserverStub {
   disconnect() {}
 }
 window.ResizeObserver = ResizeObserverStub
+
+// Select's dropdown scrolls the selected option into view.
+Element.prototype.scrollIntoView = vi.fn()

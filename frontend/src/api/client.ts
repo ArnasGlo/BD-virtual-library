@@ -56,3 +56,11 @@ async function readProblem(response: Response): Promise<ProblemDetails | null> {
     return null
   }
 }
+
+// Mirrors PagedResultDto in the backend.
+export type PagedResult<T> = {
+  items: T[]
+  page: number
+  pageSize: number
+  totalCount: number
+}

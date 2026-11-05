@@ -16,6 +16,23 @@ export default defineConfig({
       },
     },
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        // Libraries change less often than app code, so their chunks stay cached across deploys.
+        codeSplitting: {
+          groups: [
+            { name: 'msal', test: /node_modules[\\/]@azure/ },
+            { name: 'mantine', test: /node_modules[\\/]@mantine/ },
+            {
+              name: 'react',
+              test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/,
+            },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
