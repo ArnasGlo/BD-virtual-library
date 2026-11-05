@@ -15,3 +15,10 @@ public readonly record struct Result(ServiceError? Error)
 
     public static implicit operator Result(ServiceError error) => new(error);
 }
+
+public readonly record struct Result<T>(T? Value, ServiceError? Error)
+{
+    public static implicit operator Result<T>(T value) => new(value, null);
+
+    public static implicit operator Result<T>(ServiceError error) => new(default, error);
+}

@@ -54,4 +54,26 @@ public class BookService(LibraryDbContext db) : IBookService
                 b.Copies.Count(c => c.State == CopyState.Available && (branchId == null || c.BranchId == branchId))))
             .ToPageAsync(query, ct);
     }
+
+    public async Task<Result<BookDetailsDto>> GetAsync(int id, CancellationToken ct)
+    {
+        var branches = await db.Copies.AsNoTracking()
+            .Where(c => c.BookId == id)
+            .GroupBy(c => new { c.Branch.Id, c.Branch.NameLt, c.Branch.NameEn, c.Branch.Address })
+            .OrderBy(g => g.Key.NameLt)
+            .Select(g => new BranchCopiesDto(
+                g.Key.Id, g.Key.NameLt, g.Key.NameEn, g.Key.Address,
+                g.Count(c => c.State == CopyState.Available), g.Count()))
+            .ToListAsync(ct);
+
+        var book = await db.Books.AsNoTracking()
+            .Where(b => b.Id == id)
+            .Select(b => new BookDetailsDto(
+                b.Id, b.Title, b.Author, b.Isbn, b.Year, b.Language, b.Description, b.CoverUrl,
+                new CategoryDto(b.Category.Id, b.Category.NameLt, b.Category.NameEn),
+                branches))
+            .SingleOrDefaultAsync(ct);
+
+        return book is null ? new ServiceError(ErrorKind.NotFound, MessageKeys.BookNotFound) : book;
+    }
 }

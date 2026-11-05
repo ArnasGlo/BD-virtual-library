@@ -4,6 +4,7 @@ using Library.Api.Data;
 using Library.Api.Data.Models;
 using Library.Api.Dtos;
 using Library.Api.Services;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -157,6 +158,43 @@ public class CatalogTests(LibraryApiFactory factory)
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
+    [Fact]
+    public async Task GetBook_ReturnsDetailsWithFreeAndTotalCopiesPerBranch()
+    {
+        var data = await AddBooksAsync();
+
+        var book = await _client.GetFromJsonAsync<BookDetailsDto>($"/api/books/{data.Lithuanian}", LibraryApiFactory.Json);
+
+        Assert.Equal($"Altorių šešėly {data.Tag}", book!.Title);
+        Assert.Equal(1933, book.Year);
+        Assert.Equal(data.Category, book.Category.Id);
+        var branches = book.Branches.ToDictionary(b => b.BranchId);
+        Assert.Equal([data.North, data.South], branches.Keys.Order());
+        Assert.Equal((2, 3), (branches[data.North].FreeCopies, branches[data.North].TotalCopies));
+        Assert.Equal((0, 1), (branches[data.South].FreeCopies, branches[data.South].TotalCopies));
+    }
+
+    [Fact]
+    public async Task GetBook_WithoutCopies_HasNoBranches()
+    {
+        var data = await AddBooksAsync();
+        var undated = await AddUndatedBookAsync(data.Tag);
+
+        var book = await _client.GetFromJsonAsync<BookDetailsDto>($"/api/books/{undated}", LibraryApiFactory.Json);
+
+        Assert.Empty(book!.Branches);
+    }
+
+    [Fact]
+    public async Task GetBook_Unknown_Returns404()
+    {
+        var response = await _client.GetAsync("/api/books/999999");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.Equal(MessageKeys.BookNotFound, problem!.Detail);
+    }
+
     private async Task<PagedResultDto<BookListItemDto>> ListAsync(string query) =>
         (await _client.GetFromJsonAsync<PagedResultDto<BookListItemDto>>($"/api/books?{query}", LibraryApiFactory.Json))!;
 
@@ -192,13 +230,14 @@ public class CatalogTests(LibraryApiFactory factory)
         return new TestBooks(tag, category.Id, north.Id, south.Id, lithuanian.Id, english.Id, noFree.Id);
     }
 
-    private async Task AddUndatedBookAsync(string tag)
+    private async Task<int> AddUndatedBookAsync(string tag)
     {
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
-        var category = await db.Categories.FirstAsync();
-        db.Books.Add(Book($"Undated {tag}", "Anonymous", null, BookLanguage.Other, category));
+        var book = Book($"Undated {tag}", "Anonymous", null, BookLanguage.Other, await db.Categories.FirstAsync());
+        db.Books.Add(book);
         await db.SaveChangesAsync();
+        return book.Id;
     }
 
     private static Book Book(string title, string author, int? year, BookLanguage language, Category category) =>
