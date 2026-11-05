@@ -7,6 +7,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IUserService, UserService>();
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IBranchService, BranchService>();
+        services.AddScoped<IBookService, BookService>();
         return services;
     }
 }

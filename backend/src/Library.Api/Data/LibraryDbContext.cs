@@ -25,6 +25,8 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options) : DbCo
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        // Catalog search ignores Lithuanian letters, so "sesely" finds "šešėly".
+        modelBuilder.HasPostgresExtension("unaccent");
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(LibraryDbContext).Assembly);
 
         // Loans, votes and reservations are history: deleting a parent must never take them with it.
