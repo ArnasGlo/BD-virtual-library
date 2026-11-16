@@ -64,4 +64,16 @@ Sign-in is Microsoft Entra ID (multi-tenant app; the API accepts only the projec
 
 ## Deployment
 
-To be added: hosting over HTTPS.
+Live at https://viko-library.azurewebsites.net (Azure, free tier).
+
+- **Hosting:** one Azure App Service (F1, Linux) runs the API and serves the built React app from `wwwroot`, so both share one HTTPS origin. Database: [Neon](https://neon.com) serverless Postgres 18 (free plan).
+- **Continuous deployment:** every merge to `main` runs the CI checks, then the `deploy` job in `.github/workflows/ci.yml`: builds the React app, publishes the API, applies EF Core migrations (a migrations bundle), seeds an empty database, deploys the zip and checks `/health`. GitHub signs in to Azure with OIDC, so no Azure password is stored.
+- **Configuration:** the connection string is an App Service setting and a GitHub Actions secret, never in git. Production runs with `ASPNETCORE_ENVIRONMENT=Production`: HTTPS only with HSTS, no API reference page, no dev sign-in, no fake users. After the migrations, the deploy job runs `dotnet Library.Api.dll seed-catalog`, which fills an empty database with the branches, categories, books and copies (no users) and does nothing later.
+- **First admin:** sign in once on the live site, then run the SQL from [Authentication](#authentication) in the Neon SQL editor or with `psql`.
+
+Setting up a new environment (once):
+1. A Neon project (Postgres 18, Europe region). Its direct (non-pooled) connection string, in .NET format with `SSL Mode=Require`, is used in steps 2 and 5.
+2. Azure: resource group `rg-viko-library`; web app `viko-library` (.NET 10, Linux, HTTPS only) with connection string `Library` and app setting `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true`.
+3. Add `https://viko-library.azurewebsites.net` as a SPA redirect URI of the Entra frontend app.
+4. An Entra app registration with a GitHub federated credential for `main` and the Contributor role on the resource group.
+5. GitHub Actions secrets: `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `DB_CONNECTION_STRING`.

@@ -45,3 +45,78 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+
+  # Every merge to main goes live once both checks pass. Setup: notes/deploy.md.
+  deploy:
+    if: github.event_name == 'push'
+    needs: [backend, frontend]
+    runs-on: ubuntu-latest
+    # A newer merge waits for the running deploy instead of racing its migrations.
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write # Azure sign-in through OIDC, so no Azure password is stored in GitHub
+    env:
+      WEBAPP: viko-library
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: backend/global.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build the React app
+        working-directory: frontend
+        env:
+          # Public IDs of the Entra app registrations, not secrets.
+          VITE_ENTRA_CLIENT_ID: 8e0ca130-0f97-4cb5-87bb-941f4fa2b1e9
+          VITE_ENTRA_API_SCOPE: api://7bff0b83-168c-4029-9d66-93e168fa91f1/access_as_user
+        run: |
+          npm ci
+          npm run build
+
+      - name: Publish the API with the React app in wwwroot
+        run: |
+          dotnet publish backend/src/Library.Api -c Release -o out
+          mkdir -p out/wwwroot
+          cp -r frontend/dist/. out/wwwroot/
+
+      - name: Build the migrations bundle
+        working-directory: backend
+        run: |
+          dotnet tool restore
+          dotnet ef migrations bundle --project src/Library.Api --configuration Release -o ../efbundle
+
+      # Before the new code goes live, so a failed migration leaves the old version running.
+      # The bundle starts the app's host to build the DbContext, so it reads the same setting the app does.
+      - name: Apply migrations
+        env:
+          ConnectionStrings__Library: ${{ secrets.DB_CONNECTION_STRING }}
+        run: ./efbundle
+
+      # Only fills an empty database (first deploy); does nothing once the catalog exists.
+      - name: Seed the catalog
+        env:
+          ConnectionStrings__Library: ${{ secrets.DB_CONNECTION_STRING }}
+        run: dotnet out/Library.Api.dll seed-catalog
+
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ env.WEBAPP }}
+          package: out
+
+      # F1 may take a while to start the new version.
+      - name: Smoke test
+        run: curl -fsS --retry 10 --retry-delay 15 --retry-all-errors "https://$WEBAPP.azurewebsites.net/health"

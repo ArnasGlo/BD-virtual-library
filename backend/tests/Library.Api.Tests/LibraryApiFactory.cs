@@ -1,8 +1,11 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Library.Api.Auth;
+using Library.Api.Data;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using Testcontainers.PostgreSql;
 
 namespace Library.Api.Tests;
@@ -24,6 +27,13 @@ public class LibraryApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         var client = CreateClient();
         client.DefaultRequestHeaders.Add(DevAuthHandler.HeaderName, externalId);
         return client;
+    }
+
+    // A second, empty database in the same container, for tests that need a fresh start.
+    public LibraryDbContext CreateEmptyDatabase(string name)
+    {
+        var connectionString = new NpgsqlConnectionStringBuilder(_postgres.GetConnectionString()) { Database = name }.ConnectionString;
+        return new LibraryDbContext(new DbContextOptionsBuilder<LibraryDbContext>().UseNpgsql(connectionString).Options);
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder) =>

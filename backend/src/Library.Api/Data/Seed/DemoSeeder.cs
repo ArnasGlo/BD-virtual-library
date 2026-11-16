@@ -6,8 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Library.Api.Data.Seed;
 
-// Development data: real books, fake people, and a little activity so every screen has something to show.
-public static class DevSeeder
+// Demo data: real branches and books with copies everywhere, plus (in Development) fake people and a little
+// activity so every screen has something to show.
+public static class DemoSeeder
 {
     // Fixed so every fresh database gets the same number of copies per branch (codes stay random).
     private const int RandomSeed = 2026;
@@ -18,14 +19,13 @@ public static class DevSeeder
         Converters = { new JsonStringEnumConverter() },
     };
 
-    public static async Task SeedAsync(LibraryDbContext db, TimeProvider time, CancellationToken ct)
+    public static async Task SeedAsync(LibraryDbContext db, TimeProvider time, bool withPeople, CancellationToken ct)
     {
         if (await db.Branches.AnyAsync(ct))
         {
             return;
         }
 
-        var now = time.GetUtcNow();
         var random = new Random(RandomSeed);
 
         var branches = Branches();
@@ -46,6 +46,20 @@ public static class DevSeeder
                 .Select(_ => new Copy { Code = CopyCodeGenerator.NewCode(), Book = book, Branch = branch })))
             .ToList();
 
+        db.AddRange(branches);
+        db.AddRange(categories.Values);
+        db.AddRange(books);
+        db.AddRange(copies);
+        if (withPeople)
+        {
+            AddPeopleAndActivity(db, copies, time.GetUtcNow());
+        }
+
+        await db.SaveChangesAsync(ct);
+    }
+
+    private static void AddPeopleAndActivity(LibraryDbContext db, List<Copy> copies, DateTimeOffset now)
+    {
         var (ieva, mantas, lukas, librarian, admin) = Users(now);
 
         // A title with a single copy at a branch: Ieva has it, so Lukas waits in that queue.
@@ -103,10 +117,6 @@ public static class DevSeeder
             new() { User = ieva, Title = "Klara and the Sun", Author = "Kazuo Ishiguro", CreatedAt = now.AddDays(-2) },
         };
 
-        db.AddRange(branches);
-        db.AddRange(categories.Values);
-        db.AddRange(books);
-        db.AddRange(copies);
         db.AddRange(ieva, mantas, lukas, librarian, admin);
         db.AddRange(loans);
         db.Add(reservation);
@@ -114,7 +124,6 @@ public static class DevSeeder
         db.AddRange(wishlist);
         db.AddRange(votes);
         db.AddRange(suggestions);
-        await db.SaveChangesAsync(ct);
     }
 
     private static Loan Borrowed(Copy copy, User user, DateTimeOffset borrowedAt)
@@ -141,7 +150,7 @@ public static class DevSeeder
 
     private static async Task<List<SeedBook>> ReadBooksAsync(CancellationToken ct)
     {
-        await using var stream = typeof(DevSeeder).Assembly.GetManifestResourceStream("Library.Api.Data.Seed.books.json")
+        await using var stream = typeof(DemoSeeder).Assembly.GetManifestResourceStream("Library.Api.Data.Seed.books.json")
             ?? throw new InvalidOperationException("Embedded books.json is missing.");
         return await JsonSerializer.DeserializeAsync<List<SeedBook>>(stream, _jsonOptions, ct) ?? [];
     }

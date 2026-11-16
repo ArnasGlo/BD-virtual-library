@@ -53,9 +53,26 @@ public class SeedTests(LibraryApiFactory factory)
         var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
         var copiesBefore = await db.Copies.CountAsync();
 
-        await DevSeeder.SeedAsync(db, TimeProvider.System, CancellationToken.None);
+        await DemoSeeder.SeedAsync(db, TimeProvider.System, withPeople: true, CancellationToken.None);
 
         Assert.Equal(99, await db.Books.CountAsync());
         Assert.Equal(copiesBefore, await db.Copies.CountAsync());
+    }
+
+    [Fact]
+    public async Task SeedAsync_WithoutPeople_SeedsOnlyTheCatalog()
+    {
+        await using var db = factory.CreateEmptyDatabase("seed_without_people");
+        await db.Database.EnsureDeletedAsync();
+        await db.Database.MigrateAsync();
+
+        await DemoSeeder.SeedAsync(db, TimeProvider.System, withPeople: false, CancellationToken.None);
+
+        Assert.Equal(8, await db.Branches.CountAsync());
+        Assert.Equal(99, await db.Books.CountAsync());
+        Assert.True(await db.Copies.AnyAsync());
+        Assert.False(await db.Copies.AnyAsync(c => c.State != CopyState.Available));
+        Assert.False(await db.Users.AnyAsync());
+        Assert.False(await db.WishlistItems.AnyAsync());
     }
 }
