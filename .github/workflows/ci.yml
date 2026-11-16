@@ -59,9 +59,7 @@ jobs:
       contents: read
       id-token: write # Azure sign-in through OIDC, so no Azure password is stored in GitHub
     env:
-      RESOURCE_GROUP: rg-viko-library
       WEBAPP: viko-library
-      DB_SERVER: viko-library-db
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
@@ -95,19 +93,6 @@ jobs:
           dotnet tool restore
           dotnet ef migrations bundle --project src/Library.Api --configuration Release -o ../efbundle
 
-      - uses: azure/login@v3
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-
-      # The database only accepts listed IPs, so this runner is let in just for the migration.
-      - name: Open the database firewall for this runner
-        run: |
-          ip=$(curl -fsS https://api.ipify.org)
-          az postgres flexible-server firewall-rule create -g "$RESOURCE_GROUP" -n "$DB_SERVER" \
-            -r "github-${{ github.run_id }}-${{ github.run_attempt }}" --start-ip-address "$ip" --end-ip-address "$ip" -o none
-
       # Before the new code goes live, so a failed migration leaves the old version running.
       # The bundle starts the app's host to build the DbContext, so it reads the same setting the app does.
       - name: Apply migrations
@@ -121,11 +106,11 @@ jobs:
           ConnectionStrings__Library: ${{ secrets.DB_CONNECTION_STRING }}
         run: dotnet out/Library.Api.dll seed-catalog
 
-      - name: Close the database firewall
-        if: always()
-        run: |
-          az postgres flexible-server firewall-rule delete -g "$RESOURCE_GROUP" -n "$DB_SERVER" \
-            -r "github-${{ github.run_id }}-${{ github.run_attempt }}" --yes -o none || true
+      - uses: azure/login@v3
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
 
       - uses: azure/webapps-deploy@v3
         with:
