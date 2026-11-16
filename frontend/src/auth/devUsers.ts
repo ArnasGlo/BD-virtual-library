@@ -1,6 +1,6 @@
 import type { UserRole } from '../api/users.ts'
 
-// Mirrors the users in the backend's DevSeeder.cs.
+// Mirrors the users in the backend's DemoSeeder.cs.
 export const devUsers: { externalId: string; name: string; role: UserRole }[] =
   [
     { externalId: 'dev-student-1', name: 'Ieva Kazlauskaitė', role: 'Student' },

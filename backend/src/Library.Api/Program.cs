@@ -26,14 +26,19 @@ builder.Services.AddApplicationServices();
 
 var app = builder.Build();
 
-// Production applies migrations in a deliberate deploy step, never on startup.
-if (app.Environment.IsDevelopment())
+using (var scope = app.Services.CreateScope())
 {
-    using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
     var stopping = app.Lifetime.ApplicationStopping;
-    await db.Database.MigrateAsync(stopping);
-    await DevSeeder.SeedAsync(db, scope.ServiceProvider.GetRequiredService<TimeProvider>(), stopping);
+    // Production applies migrations in a deliberate deploy step, never on startup.
+    if (app.Environment.IsDevelopment())
+    {
+        await db.Database.MigrateAsync(stopping);
+    }
+
+    // Production gets the real books for the demo, but no made-up people or activity.
+    await DemoSeeder.SeedAsync(
+        db, scope.ServiceProvider.GetRequiredService<TimeProvider>(), withPeople: app.Environment.IsDevelopment(), stopping);
 }
 
 app.UseExceptionHandler();
@@ -44,12 +49,22 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi().AllowAnonymous();
     app.MapScalarApiReference().AllowAnonymous();
 }
+else
+{
+    app.UseHsts();
+}
 
 app.UseHttpsRedirection();
+// The built React app is copied into wwwroot at deploy time, so the API and the site share one origin.
+app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
 app.MapHealthChecks("/health").AllowAnonymous();
+// Client-side routes like /books/7 get the React app on reload...
+app.MapFallbackToFile("index.html").AllowAnonymous();
+// ...but an unknown API path stays a 404 instead of returning the app's HTML.
+app.MapFallback("/api/{**path}", () => Results.NotFound());
 
 app.Run();
