@@ -24,3 +24,20 @@ test('links each category to the filtered catalog and marks the selected one', a
     classes.submenuItemActive,
   )
 })
+
+test('category links keep the other catalog filters', async () => {
+  vi.mocked(getCategories).mockResolvedValue([
+    { id: 5, nameLt: 'Istorija', nameEn: 'History' },
+  ])
+
+  renderWithRouter(<CategorySubmenu />, '/?search=putinas&category=6&page=2')
+
+  expect(await screen.findByRole('link', { name: 'Istorija' })).toHaveAttribute(
+    'href',
+    '/?search=putinas&category=5',
+  )
+  expect(screen.getByRole('link', { name: 'Visos knygos' })).toHaveAttribute(
+    'href',
+    '/?search=putinas',
+  )
+})

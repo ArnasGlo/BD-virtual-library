@@ -92,6 +92,16 @@ public class CatalogTests(LibraryApiFactory factory)
     }
 
     [Fact]
+    public async Task ListBooks_WithBranch_IgnoresLostCopies()
+    {
+        var data = await AddBooksAsync();
+
+        var page = await ListAsync($"search={data.Tag}&branchId={data.North}");
+
+        Assert.Equal([data.Lithuanian, data.NoFree], page.Items.Select(b => b.Id).Order());
+    }
+
+    [Fact]
     public async Task ListBooks_AvailableOnly_SkipsBooksWithoutFreeCopies()
     {
         var data = await AddBooksAsync();
@@ -114,6 +124,25 @@ public class CatalogTests(LibraryApiFactory factory)
         var page = await ListAsync($"search={data.Tag}{sort}");
 
         Assert.Equal(expectedTitles, page.Items.Select(b => b.Title.Split(' ')[0]));
+    }
+
+    [Fact]
+    public async Task ListBooks_SortsTitlesInLithuanianOrder()
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
+        var tag = Guid.NewGuid().ToString("N")[..8];
+        var category = await db.Categories.FirstAsync();
+        db.Books.AddRange(
+            Book($"Šarūnas {tag}", "A", null, BookLanguage.Lt, category),
+            Book($"Sutkus {tag}", "A", null, BookLanguage.Lt, category),
+            Book($"Tadas {tag}", "A", null, BookLanguage.Lt, category));
+        await db.SaveChangesAsync();
+
+        var page = await ListAsync($"search={tag}");
+
+        // Lithuanian puts Š after S; most other collations mix them.
+        Assert.Equal(["Sutkus", "Šarūnas", "Tadas"], page.Items.Select(b => b.Title.Split(' ')[0]));
     }
 
     [Fact]
@@ -175,6 +204,17 @@ public class CatalogTests(LibraryApiFactory factory)
     }
 
     [Fact]
+    public async Task GetBook_LeavesOutLostCopies()
+    {
+        var data = await AddBooksAsync();
+
+        var book = await _client.GetFromJsonAsync<BookDetailsDto>($"/api/books/{data.English}", LibraryApiFactory.Json);
+
+        var branch = Assert.Single(book!.Branches);
+        Assert.Equal((data.South, 1, 1), (branch.BranchId, branch.FreeCopies, branch.TotalCopies));
+    }
+
+    [Fact]
     public async Task GetBook_WithoutCopies_HasNoBranches()
     {
         var data = await AddBooksAsync();
@@ -200,7 +240,7 @@ public class CatalogTests(LibraryApiFactory factory)
 
     // Three books whose titles share a unique tag, so a search for the tag returns only them:
     // Lithuanian: North 2 free + 1 reserved, South 1 borrowed.
-    // English:    South 1 free.
+    // English:    South 1 free, North 1 lost.
     // NoFree:     North 1 borrowed, South 1 overdue (other category).
     private async Task<TestBooks> AddBooksAsync()
     {
@@ -223,6 +263,7 @@ public class CatalogTests(LibraryApiFactory factory)
             Copy(lithuanian, north, CopyState.Reserved),
             Copy(lithuanian, south, CopyState.Borrowed),
             Copy(english, south, CopyState.Available),
+            Copy(english, north, CopyState.Lost),
             Copy(noFree, north, CopyState.Borrowed),
             Copy(noFree, south, CopyState.Overdue));
         await db.SaveChangesAsync();

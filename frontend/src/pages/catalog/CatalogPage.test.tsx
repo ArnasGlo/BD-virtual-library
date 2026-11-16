@@ -2,13 +2,11 @@ import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { getBooks } from '../../api/books.ts'
 import type { BookListItem } from '../../api/books.ts'
-import { getCategories } from '../../api/categories.ts'
 import { ApiError } from '../../api/client.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import CatalogPage from './CatalogPage.tsx'
 
 vi.mock('../../api/books.ts')
-vi.mock('../../api/categories.ts')
 
 const book: BookListItem = {
   id: 7,
@@ -26,7 +24,6 @@ function page(items: BookListItem[]) {
 
 beforeEach(() => {
   vi.mocked(getBooks).mockResolvedValue(page([book]))
-  vi.mocked(getCategories).mockResolvedValue([])
 })
 
 afterEach(() => {
@@ -77,6 +74,20 @@ test('shows how many books were found', async () => {
   renderWithRouter(<CatalogPage />)
 
   expect(await screen.findByText('Rasta knygų: 1')).toBeInTheDocument()
+})
+
+test('a page past the end still offers the pagination', async () => {
+  vi.mocked(getBooks).mockResolvedValue({
+    items: [],
+    page: 5,
+    pageSize: 24,
+    totalCount: 30,
+  })
+
+  renderWithRouter(<CatalogPage />, '/?page=5')
+
+  expect(await screen.findByText('Rasta knygų: 30')).toBeInTheDocument()
+  expect(screen.queryByText('Knygų nerasta.')).not.toBeInTheDocument()
 })
 
 test('says when nothing matches', async () => {

@@ -12,7 +12,6 @@ import {
 import { useSearchParams } from 'react-router'
 import { getBooks } from '../../api/books.ts'
 import type { BookLanguage, BookSort } from '../../api/books.ts'
-import { getCategories } from '../../api/categories.ts'
 import { languageLabels } from '../../components/languageLabels.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import { useSelectedBranch } from '../../hooks/useSelectedBranch.ts'
@@ -21,8 +20,6 @@ import classes from './CatalogPage.module.css'
 
 const text = {
   title: 'Katalogas',
-  category: 'Kategorija',
-  allCategories: 'Visos kategorijos',
   language: 'Kalba',
   allLanguages: 'Visos kalbos',
   availableOnly: 'Tik laisvos',
@@ -56,7 +53,8 @@ function parsePositiveInt(value: string | null) {
   return Number.isInteger(number) && number > 0 ? number : undefined
 }
 
-// Filters live in the URL so a reload or a shared link shows the same list; the branch comes from the top bar.
+// Filters live in the URL so a reload or a shared link shows the same list. The category is picked
+// in the sidebar and the branch in the top bar.
 function CatalogPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [branchId] = useSelectedBranch()
@@ -85,7 +83,6 @@ function CatalogPage() {
       ),
     [search, categoryId, language, branchId, availableOnly, sort, page],
   )
-  const { data: categories } = useApiData(getCategories, [])
 
   // Any filter change starts again from page 1.
   function setFilter(name: string, value: string | null) {
@@ -113,18 +110,6 @@ function CatalogPage() {
       <Title order={1}>{text.title}</Title>
 
       <Group className={classes.filters} gap="sm">
-        <Select
-          aria-label={text.category}
-          placeholder={text.allCategories}
-          data={(categories ?? []).map((c) => ({
-            value: String(c.id),
-            label: c.nameLt,
-          }))}
-          value={categoryId === undefined ? null : String(categoryId)}
-          onChange={(value) => setFilter('category', value)}
-          clearable
-          className={classes.select}
-        />
         <Select
           aria-label={text.language}
           placeholder={text.allLanguages}
@@ -159,7 +144,7 @@ function CatalogPage() {
         </Alert>
       ) : !data ? (
         <Loader />
-      ) : data.items.length === 0 ? (
+      ) : data.totalCount === 0 ? (
         <Text c="dimmed">{text.empty}</Text>
       ) : (
         // Old results stay visible, dimmed, while the next page or filter loads.

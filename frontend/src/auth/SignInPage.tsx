@@ -8,7 +8,7 @@ import {
   Text,
   Title,
 } from '@mantine/core'
-import logo from '../assets/viko-logo.png'
+import logo from '../assets/viko-logo.jpg'
 import { config } from '../config.ts'
 import { devUsers } from './devUsers.ts'
 import { roleLabels } from './roleLabels.ts'
@@ -30,7 +30,7 @@ function SignInPage({ onSignIn, error }: SignInPageProps) {
     <Center mih="100vh" p="md">
       <Paper withBorder shadow="sm" p="xl" w="100%" maw={400}>
         <Stack>
-          <Image src={logo} alt="Vilniaus kolegija" h={48} w="auto" />
+          <Image src={logo} alt="Vilniaus kolegija" w={64} h={64} radius="sm" />
           <Title order={1} size="h2">
             {text.title}
           </Title>

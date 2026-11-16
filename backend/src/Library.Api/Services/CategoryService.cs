@@ -8,7 +8,7 @@ public class CategoryService(LibraryDbContext db) : ICategoryService
 {
     public Task<List<CategoryDto>> ListAsync(CancellationToken ct) =>
         db.Categories.AsNoTracking()
-            .OrderBy(c => c.NameLt)
+            .OrderBy(c => EF.Functions.Collate(c.NameLt, Collations.Lithuanian))
             .Select(c => new CategoryDto(c.Id, c.NameLt, c.NameEn))
             .ToListAsync(ct);
 }

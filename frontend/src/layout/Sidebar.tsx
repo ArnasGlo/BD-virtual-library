@@ -2,7 +2,7 @@ import { Avatar, Badge, Image } from '@mantine/core'
 import { Fragment } from 'react'
 import { MdExitToApp } from 'react-icons/md'
 import { NavLink, useMatch } from 'react-router'
-import logo from '../assets/viko-logo.png'
+import logo from '../assets/viko-logo.jpg'
 import { roleLabels } from '../auth/roleLabels.ts'
 import { useAuth } from '../auth/useAuth.ts'
 import CategorySubmenu from './CategorySubmenu.tsx'
@@ -10,7 +10,6 @@ import { navItems } from './navItems.ts'
 import classes from './Sidebar.module.css'
 
 const text = {
-  greeting: 'Sveiki,',
   signOut: 'Atsijungti',
 }
 
@@ -28,13 +27,15 @@ function Sidebar({ onNavigate }: SidebarProps) {
 
   return (
     <aside className={classes.sidebar}>
-      <Image src={logo} alt="Vilniaus kolegija" className={classes.logo} />
+      <div className={classes.brand}>
+        {/* Size via props: Mantine's own Image styles override a CSS module class. */}
+        <Image src={logo} alt="Vilniaus kolegija" w={48} h={48} radius="sm" />
+      </div>
 
       <div className={classes.user}>
         <Avatar size={48} radius="xl" color="brand">
           {user.displayName.charAt(0)}
         </Avatar>
-        <p className={classes.greeting}>{text.greeting}</p>
         <p className={classes.userName}>{user.displayName}</p>
         <p className={classes.userEmail}>{user.email}</p>
         <Badge variant="light" mt={8}>

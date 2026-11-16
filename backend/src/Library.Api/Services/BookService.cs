@@ -30,22 +30,27 @@ public class BookService(LibraryDbContext db) : IBookService
             books = books.Where(b => b.Language == query.Language);
         }
 
-        if (branchId is not null)
-        {
-            books = books.Where(b => b.Copies.Any(c => c.BranchId == branchId));
-        }
-
+        // AvailableOnly already implies the branch holds a copy, so one subquery is enough.
         if (query.AvailableOnly)
         {
             books = books.Where(b => b.Copies.Any(c => c.State == CopyState.Available && (branchId == null || c.BranchId == branchId)));
         }
+        else if (branchId is not null)
+        {
+            // A Lost copy is out of circulation, so it doesn't make the branch hold the book.
+            books = books.Where(b => b.Copies.Any(c => c.BranchId == branchId && c.State != CopyState.Lost));
+        }
 
         var sorted = query.Sort switch
         {
-            BookSort.Author => books.OrderBy(b => b.Author).ThenBy(b => b.Title),
+            BookSort.Author => books
+                .OrderBy(b => EF.Functions.Collate(b.Author, Collations.Lithuanian))
+                .ThenBy(b => EF.Functions.Collate(b.Title, Collations.Lithuanian)),
             // Postgres puts NULLs first in descending order; books without a year go last instead.
-            BookSort.Newest => books.OrderBy(b => b.Year == null).ThenByDescending(b => b.Year).ThenBy(b => b.Title),
-            _ => books.OrderBy(b => b.Title),
+            BookSort.Newest => books
+                .OrderBy(b => b.Year == null).ThenByDescending(b => b.Year)
+                .ThenBy(b => EF.Functions.Collate(b.Title, Collations.Lithuanian)),
+            _ => books.OrderBy(b => EF.Functions.Collate(b.Title, Collations.Lithuanian)),
         };
 
         return sorted.ThenBy(b => b.Id)
@@ -57,23 +62,27 @@ public class BookService(LibraryDbContext db) : IBookService
 
     public async Task<Result<BookDetailsDto>> GetAsync(int id, CancellationToken ct)
     {
-        var branches = await db.Copies.AsNoTracking()
-            .Where(c => c.BookId == id)
-            .GroupBy(c => new { c.Branch.Id, c.Branch.NameLt, c.Branch.NameEn, c.Branch.Address })
-            .OrderBy(g => g.Key.NameLt)
-            .Select(g => new BranchCopiesDto(
-                g.Key.Id, g.Key.NameLt, g.Key.NameEn, g.Key.Address,
-                g.Count(c => c.State == CopyState.Available), g.Count()))
-            .ToListAsync(ct);
-
         var book = await db.Books.AsNoTracking()
             .Where(b => b.Id == id)
             .Select(b => new BookDetailsDto(
                 b.Id, b.Title, b.Author, b.Isbn, b.Year, b.Language, b.Description, b.CoverUrl,
                 new CategoryDto(b.Category.Id, b.Category.NameLt, b.Category.NameEn),
-                branches))
+                new List<BranchCopiesDto>()))
             .SingleOrDefaultAsync(ct);
+        if (book is null)
+        {
+            return new ServiceError(ErrorKind.NotFound, MessageKeys.BookNotFound);
+        }
 
-        return book is null ? new ServiceError(ErrorKind.NotFound, MessageKeys.BookNotFound) : book;
+        var branches = await db.Copies.AsNoTracking()
+            .Where(c => c.BookId == id && c.State != CopyState.Lost)
+            .GroupBy(c => new { c.Branch.Id, c.Branch.NameLt, c.Branch.NameEn, c.Branch.Address })
+            .OrderBy(g => EF.Functions.Collate(g.Key.NameLt, Collations.Lithuanian))
+            .Select(g => new BranchCopiesDto(
+                g.Key.Id, g.Key.NameLt, g.Key.NameEn, g.Key.Address,
+                g.Count(c => c.State == CopyState.Available), g.Count()))
+            .ToListAsync(ct);
+
+        return book with { Branches = branches };
     }
 }

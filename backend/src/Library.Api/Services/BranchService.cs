@@ -8,7 +8,7 @@ public class BranchService(LibraryDbContext db) : IBranchService
 {
     public Task<List<BranchDto>> ListAsync(CancellationToken ct) =>
         db.Branches.AsNoTracking()
-            .OrderBy(b => b.NameLt)
+            .OrderBy(b => EF.Functions.Collate(b.NameLt, Collations.Lithuanian))
             .Select(b => new BranchDto(b.Id, b.NameLt, b.NameEn, b.Address))
             .ToListAsync(ct);
 }

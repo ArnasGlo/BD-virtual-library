@@ -1,6 +1,6 @@
 import { Center, Drawer, Loader, useMantineTheme } from '@mantine/core'
 import { useDisclosure, useMediaQuery } from '@mantine/hooks'
-import { Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
 import { Outlet } from 'react-router'
 import Sidebar from './Sidebar.tsx'
 import Topbar from './Topbar.tsx'
@@ -19,6 +19,12 @@ function AppLayout() {
     },
   )
   const [navOpened, nav] = useDisclosure(false)
+  // Otherwise the drawer pops open again by itself when the window narrows later.
+  useEffect(() => {
+    if (!compact) {
+      nav.close()
+    }
+  }, [compact, nav])
 
   // Only one Sidebar is mounted, so its categories load once.
   return (
@@ -33,6 +39,8 @@ function AppLayout() {
           onClose={nav.close}
           size="var(--app-sidebar-width)"
           withCloseButton={false}
+          // Stays mounted, so the category list isn't fetched again on every open.
+          keepMounted
           padding={0}
           classNames={{ body: classes.drawerBody }}
         >

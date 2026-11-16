@@ -1,5 +1,5 @@
 import { Burger, Select, TextInput } from '@mantine/core'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { MdSearch } from 'react-icons/md'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
@@ -91,6 +91,16 @@ function BranchPicker() {
   const [branchId, setBranchId] = useSelectedBranch()
   const [, setSearchParams] = useSearchParams()
   const { data: branches } = useApiData(getBranches, [])
+  // A remembered branch that no longer exists would silently empty the catalog.
+  const unknownBranch =
+    branches !== undefined &&
+    branchId !== null &&
+    !branches.some((b) => b.id === branchId)
+  useEffect(() => {
+    if (unknownBranch) {
+      setBranchId(null)
+    }
+  }, [unknownBranch, setBranchId])
 
   function handleChange(value: string | null) {
     setBranchId(value === null || value === allBranches ? null : Number(value))

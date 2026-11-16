@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import { getCategories } from '../api/categories.ts'
 import { useApiData } from '../hooks/useApiData.ts'
 import classes from './Sidebar.module.css'
@@ -21,13 +21,29 @@ type CategorySubmenuProps = {
 // The selected category lives in the URL (?category=<id>), so the catalog reads the same value.
 function CategorySubmenu({ onNavigate }: CategorySubmenuProps) {
   const [searchParams] = useSearchParams()
+  const { pathname } = useLocation()
   const selected = searchParams.get('category')
   const { data: categories, error } = useApiData(getCategories, [])
+
+  // On the catalog the other filters stay, so picking a category refines the current list.
+  function categoryUrl(id: number | null) {
+    const params = new URLSearchParams(
+      pathname === '/' ? searchParams : undefined,
+    )
+    if (id === null) {
+      params.delete('category')
+    } else {
+      params.set('category', String(id))
+    }
+    params.delete('page')
+    const query = params.toString()
+    return query ? `/?${query}` : '/'
+  }
 
   return (
     <div className={classes.submenu}>
       <Link
-        to="/"
+        to={categoryUrl(null)}
         onClick={onNavigate}
         className={itemClass(selected === null)}
       >
@@ -37,7 +53,7 @@ function CategorySubmenu({ onNavigate }: CategorySubmenuProps) {
       {categories?.map((category) => (
         <Link
           key={category.id}
-          to={`/?category=${category.id}`}
+          to={categoryUrl(category.id)}
           onClick={onNavigate}
           className={itemClass(selected === String(category.id))}
         >

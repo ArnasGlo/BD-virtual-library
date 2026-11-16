@@ -42,6 +42,16 @@ test('search from a book page starts a fresh catalog search', () => {
   expect(screen.getByTestId('location')).toHaveTextContent('/?search=putinas')
 })
 
+test('a remembered branch that no longer exists is forgotten', async () => {
+  localStorage.setItem('viko-library.branch', '99')
+
+  renderTopbar('/')
+
+  await waitFor(() =>
+    expect(localStorage.getItem('viko-library.branch')).toBe('null'),
+  )
+})
+
 test('the chosen branch is remembered', async () => {
   renderTopbar('/?page=2')
 
