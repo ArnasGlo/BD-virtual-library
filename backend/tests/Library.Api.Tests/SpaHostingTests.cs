@@ -32,6 +32,7 @@ public sealed class SpaHostingTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal("text/html", response.Content.Headers.ContentType?.MediaType);
         Assert.Equal(IndexHtml, await response.Content.ReadAsStringAsync());
+        Assert.True(response.Headers.CacheControl?.NoCache);
     }
 
     [Fact]
@@ -44,12 +45,16 @@ public sealed class SpaHostingTests : IDisposable
     }
 
     [Theory]
-    [InlineData("/api/nope")]
-    [InlineData("/api")]
-    public async Task UnknownApiPath_IsNotFound_NotTheReactApp(string path)
+    [InlineData("/api/nope", false)]
+    [InlineData("/api", false)]
+    [InlineData("/api/nope", true)]
+    public async Task UnknownApiPath_IsNotFound_NotTheReactApp(string path, bool signedIn)
     {
         var client = _app.CreateClient();
-        client.DefaultRequestHeaders.Add(DevAuthHandler.HeaderName, "dev-student-1");
+        if (signedIn)
+        {
+            client.DefaultRequestHeaders.Add(DevAuthHandler.HeaderName, "dev-student-1");
+        }
 
         var response = await client.GetAsync(path);
 

@@ -67,8 +67,8 @@ Sign-in is Microsoft Entra ID (multi-tenant app; the API accepts only the projec
 Live at https://viko-library.azurewebsites.net (Azure, free tier).
 
 - **Hosting:** one Azure App Service (F1, Linux) runs the API and serves the built React app from `wwwroot`, so both share one HTTPS origin. Database: Azure Database for PostgreSQL Flexible Server (B1MS).
-- **Continuous deployment:** every merge to `main` runs the CI checks, then the `deploy` job in `.github/workflows/ci.yml`: builds the React app, publishes the API, applies EF Core migrations (a migrations bundle, through a temporary firewall rule for the runner), deploys the zip and checks `/health`. GitHub signs in to Azure with OIDC, so no Azure password is stored.
-- **Configuration:** the connection string is an App Service setting and a GitHub Actions secret, never in git. Production runs with `ASPNETCORE_ENVIRONMENT=Production`: HTTPS only with HSTS, no API reference page, no dev sign-in, no fake users. An empty database gets the branches, categories and books on first start.
+- **Continuous deployment:** every merge to `main` runs the CI checks, then the `deploy` job in `.github/workflows/ci.yml`: builds the React app, publishes the API, applies EF Core migrations (a migrations bundle, through a temporary firewall rule for the runner), seeds an empty database, deploys the zip and checks `/health`. GitHub signs in to Azure with OIDC, so no Azure password is stored.
+- **Configuration:** the connection string is an App Service setting and a GitHub Actions secret, never in git. Production runs with `ASPNETCORE_ENVIRONMENT=Production`: HTTPS only with HSTS, no API reference page, no dev sign-in, no fake users. After the migrations, the deploy job runs `dotnet Library.Api.dll seed-catalog`, which fills an empty database with the branches, categories, books and copies (no users) and does nothing later.
 - **First admin:** sign in once on the live site, then run the SQL from [Authentication](#authentication) in the Azure portal or with `psql`.
 
 Setting up a new environment (once, in the Azure portal):

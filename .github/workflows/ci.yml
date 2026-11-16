@@ -86,7 +86,8 @@ jobs:
       - name: Publish the API with the React app in wwwroot
         run: |
           dotnet publish backend/src/Library.Api -c Release -o out
-          cp -r frontend/dist out/wwwroot
+          mkdir -p out/wwwroot
+          cp -r frontend/dist/. out/wwwroot/
 
       - name: Build the migrations bundle
         working-directory: backend
@@ -105,7 +106,7 @@ jobs:
         run: |
           ip=$(curl -fsS https://api.ipify.org)
           az postgres flexible-server firewall-rule create -g "$RESOURCE_GROUP" -n "$DB_SERVER" \
-            -r "github-${{ github.run_id }}" --start-ip-address "$ip" --end-ip-address "$ip" -o none
+            -r "github-${{ github.run_id }}-${{ github.run_attempt }}" --start-ip-address "$ip" --end-ip-address "$ip" -o none
 
       # Before the new code goes live, so a failed migration leaves the old version running.
       # The bundle starts the app's host to build the DbContext, so it reads the same setting the app does.
@@ -114,11 +115,17 @@ jobs:
           ConnectionStrings__Library: ${{ secrets.DB_CONNECTION_STRING }}
         run: ./efbundle
 
+      # Only fills an empty database (first deploy); does nothing once the catalog exists.
+      - name: Seed the catalog
+        env:
+          ConnectionStrings__Library: ${{ secrets.DB_CONNECTION_STRING }}
+        run: dotnet out/Library.Api.dll seed-catalog
+
       - name: Close the database firewall
         if: always()
         run: |
           az postgres flexible-server firewall-rule delete -g "$RESOURCE_GROUP" -n "$DB_SERVER" \
-            -r "github-${{ github.run_id }}" --yes -o none || true
+            -r "github-${{ github.run_id }}-${{ github.run_attempt }}" --yes -o none || true
 
       - uses: azure/webapps-deploy@v3
         with:
