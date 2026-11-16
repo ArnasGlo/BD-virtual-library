@@ -1,0 +1,30 @@
+.link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.cover {
+  aspect-ratio: 170 / 259;
+}
+
+/* Two lines are always reserved, so authors line up across a row. */
+.title {
+  min-height: 40px;
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.author,
+.availability {
+  font-size: 12px;
+  line-height: 20px;
+  font-weight: 600;
+}
+
+.author {
+  margin-top: 4px;
+  color: var(--app-text-muted);
+}

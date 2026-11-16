@@ -1,0 +1,31 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--app-sidebar-width) 1fr;
+  min-height: 100vh;
+}
+
+.compact {
+  grid-template-columns: 1fr;
+}
+
+.main {
+  display: grid;
+  grid-template-rows: var(--app-topbar-height) 1fr;
+  /* Without this a wide child can make the whole grid overflow. */
+  min-width: 0;
+}
+
+.content {
+  padding: 32px var(--app-gutter) var(--app-gutter);
+}
+
+/* Full drawer height, so sign-out sits at the bottom as on desktop. */
+.drawerBody {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+.drawerBody > * {
+  flex: 1;
+}

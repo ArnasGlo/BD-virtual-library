@@ -1,0 +1,103 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Phones: one column, branches right after the cover so availability doesn't need scrolling. */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 530px);
+  grid-template-areas: 'cover' 'branches' 'info';
+  justify-content: center;
+  gap: 32px;
+  align-items: start;
+}
+
+/* Tablets and narrower desktops: branches under the cover, text on the right. */
+@media (width >= $mantine-breakpoint-sm) {
+  .layout {
+    justify-content: start;
+    grid-template-columns: 240px minmax(0, 530px);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'cover info'
+      'branches info';
+  }
+}
+
+/* The design's three columns fit from here on. */
+@media (width >= $mantine-breakpoint-xl) {
+  .layout {
+    grid-template-columns: 240px minmax(0, 530px) 280px;
+    grid-template-rows: auto;
+    grid-template-areas: 'cover info branches';
+  }
+}
+
+.cover {
+  grid-area: cover;
+  justify-self: center;
+  width: 240px;
+  max-width: 100%;
+  aspect-ratio: 170 / 259;
+  height: auto;
+}
+
+.info {
+  grid-area: info;
+  overflow-wrap: anywhere;
+}
+
+.branches {
+  grid-area: branches;
+}
+
+.title {
+  line-height: 1.25;
+}
+
+.author {
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--app-text-muted);
+}
+
+.description {
+  margin-top: 24px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--app-text-muted);
+  white-space: pre-line;
+}
+
+.sectionTitle {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--app-border);
+  font-size: 16px;
+}
+
+.facts {
+  margin: 16px 0 0;
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.fact dt {
+  color: var(--app-text-muted);
+}
+
+.fact dd {
+  margin: 0;
+  font-weight: 600;
+}

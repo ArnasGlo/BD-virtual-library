@@ -1,38 +1,72 @@
-import { AppShell, Badge, Button, Group, Image, Text } from '@mantine/core'
-import type { ReactNode } from 'react'
-import logo from '../assets/viko-logo.png'
-import { roleLabels } from '../auth/roleLabels.ts'
-import { useAuth } from '../auth/useAuth.ts'
+import { Center, Drawer, Loader, useMantineTheme } from '@mantine/core'
+import { useDisclosure, useMediaQuery } from '@mantine/hooks'
+import { Suspense, useEffect } from 'react'
+import { Outlet } from 'react-router'
+import Sidebar from './Sidebar.tsx'
+import Topbar from './Topbar.tsx'
+import classes from './AppLayout.module.css'
 
-const text = {
-  signOut: 'Atsijungti',
-}
+// Sidebar on the left, top bar above the page. Below the md breakpoint the sidebar
+// moves into a drawer opened from the top bar, so the page gets the full width.
+function AppLayout() {
+  const theme = useMantineTheme()
+  // Read on first render, so phones never flash the desktop sidebar.
+  const compact = useMediaQuery(
+    `(width < ${theme.breakpoints.md})`,
+    undefined,
+    {
+      getInitialValueInEffect: false,
+    },
+  )
+  const [navOpened, nav] = useDisclosure(false)
+  // Otherwise the drawer pops open again by itself when the window narrows later.
+  useEffect(() => {
+    if (!compact) {
+      nav.close()
+    }
+  }, [compact, nav])
 
-type AppLayoutProps = {
-  children: ReactNode
-}
-
-function AppLayout({ children }: AppLayoutProps) {
-  const { user, signOut } = useAuth()
-
+  // Only one Sidebar is mounted, so its categories load once.
   return (
-    <AppShell header={{ height: 64 }} padding="md">
-      <AppShell.Header>
-        <Group h="100%" px="md" justify="space-between" wrap="nowrap">
-          <Image src={logo} alt="Vilniaus kolegija" h={40} w="auto" />
-          <Group gap="sm" wrap="nowrap">
-            <Text fw={500} truncate visibleFrom="xs">
-              {user.displayName}
-            </Text>
-            <Badge variant="light">{roleLabels[user.role]}</Badge>
-            <Button variant="subtle" onClick={signOut}>
-              {text.signOut}
-            </Button>
-          </Group>
-        </Group>
-      </AppShell.Header>
-      <AppShell.Main>{children}</AppShell.Main>
-    </AppShell>
+    <div
+      className={
+        compact ? `${classes.shell} ${classes.compact}` : classes.shell
+      }
+    >
+      {compact ? (
+        <Drawer
+          opened={navOpened}
+          onClose={nav.close}
+          size="var(--app-sidebar-width)"
+          withCloseButton={false}
+          // Stays mounted, so the category list isn't fetched again on every open.
+          keepMounted
+          padding={0}
+          classNames={{ body: classes.drawerBody }}
+        >
+          <Sidebar onNavigate={nav.close} />
+        </Drawer>
+      ) : (
+        <Sidebar />
+      )}
+      <div className={classes.main}>
+        <Topbar
+          menuOpened={navOpened}
+          onMenuClick={compact ? nav.toggle : undefined}
+        />
+        <main className={classes.content}>
+          <Suspense
+            fallback={
+              <Center>
+                <Loader />
+              </Center>
+            }
+          >
+            <Outlet />
+          </Suspense>
+        </main>
+      </div>
+    </div>
   )
 }
 

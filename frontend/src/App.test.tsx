@@ -1,6 +1,9 @@
 import { MantineProvider } from '@mantine/core'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { getBooks } from './api/books.ts'
+import { getBranches } from './api/branches.ts'
+import { getCategories } from './api/categories.ts'
 import { ApiError } from './api/client.ts'
 import { getMe } from './api/users.ts'
 import App from './App.tsx'
@@ -8,6 +11,20 @@ import { setDevUser } from './auth/session.ts'
 import { theme } from './theme.ts'
 
 vi.mock('./api/users.ts')
+vi.mock('./api/books.ts')
+vi.mock('./api/categories.ts')
+vi.mock('./api/branches.ts')
+
+beforeEach(() => {
+  vi.mocked(getBooks).mockResolvedValue({
+    items: [],
+    page: 1,
+    pageSize: 24,
+    totalCount: 0,
+  })
+  vi.mocked(getCategories).mockResolvedValue([])
+  vi.mocked(getBranches).mockResolvedValue([])
+})
 
 afterEach(() => {
   setDevUser(null)
@@ -45,11 +62,13 @@ test('signing in as a dev user shows their name and role', async () => {
 
   fireEvent.click(await screen.findByRole('button', { name: /Rasa Vaitkienė/ }))
 
-  expect(await screen.findByText('Bibliotekininkas')).toBeInTheDocument()
-  expect(screen.getByText('Rasa Vaitkienė')).toBeInTheDocument()
+  // The sign-in page also lists names and roles, so wait for the catalog first.
   expect(
-    screen.getByRole('heading', { name: 'VIKO biblioteka' }),
+    await screen.findByRole('heading', { name: 'Katalogas' }),
   ).toBeInTheDocument()
+  expect(screen.getByText('Rasa Vaitkienė')).toBeInTheDocument()
+  expect(screen.getByText('rasa.vaitkiene@example.com')).toBeInTheDocument()
+  expect(screen.getByText('Bibliotekininkas')).toBeInTheDocument()
 })
 
 test('signing out returns to the sign-in page', async () => {

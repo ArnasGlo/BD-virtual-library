@@ -1,0 +1,110 @@
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  background: var(--app-surface);
+  /* inset, so it doesn't add to the sidebar width */
+  box-shadow: inset -1px 0 0 var(--app-border);
+  padding-bottom: 12px;
+}
+
+/* Same height as the top bar, so the logo lines up with the search box. */
+.brand {
+  display: flex;
+  align-items: center;
+  height: var(--app-topbar-height);
+  padding: 0 16px;
+}
+
+.user {
+  margin: 24px 16px 0;
+}
+
+.userName {
+  margin: 12px 0 0;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.userEmail {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--app-text-muted);
+  word-break: break-word;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  margin-top: 32px;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: var(--app-nav-row-height);
+  padding: 0 16px;
+  font-size: 14px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--app-text);
+  text-decoration: none;
+}
+
+.navItem:hover {
+  background: var(--app-fill-subtle);
+}
+
+.navItemActive,
+.navItemActive:hover {
+  background: var(--app-brand-tint);
+  color: var(--app-brand);
+  box-shadow: inset -2px 0 0 var(--app-brand);
+}
+
+.submenu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px 24px 52px;
+  background: var(--app-brand-tint);
+  box-shadow: inset -2px 0 0 var(--app-brand);
+}
+
+.submenuItem {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  color: var(--app-text);
+  text-decoration: none;
+}
+
+.submenuItem:hover,
+.submenuItemActive {
+  color: var(--app-brand);
+}
+
+.submenuItemActive {
+  font-weight: 600;
+}
+
+.submenuError {
+  margin: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--app-text-muted);
+}
+
+/* A button styled like the nav links above it. */
+.signOut {
+  width: 100%;
+  margin-top: auto;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
