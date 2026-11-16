@@ -89,6 +89,9 @@ jobs:
 
       - name: Build the migrations bundle
         working-directory: backend
+        env:
+          # The app refuses to start without a connection string; building the bundle never connects.
+          ConnectionStrings__Library: Host=unused
         run: |
           dotnet tool restore
           dotnet ef migrations bundle --project src/Library.Api --configuration Release -o ../efbundle
