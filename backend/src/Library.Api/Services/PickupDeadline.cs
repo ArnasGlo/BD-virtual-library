@@ -22,7 +22,7 @@ public static class PickupDeadline
         var deadline = localDate.AddDays(1);
         var offset = zone.GetUtcOffset(deadline); //because in summer, Vilnius is UTC+3, but in winter it's UTC+2, so we need to get the correct offset for the deadline date.
 
-        return new DateTimeOffset(deadline, offset);
+        return new DateTimeOffset(deadline, offset).ToUniversalTime(); //return the deadline in the correct offset
 
     }
 
