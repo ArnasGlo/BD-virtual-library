@@ -272,6 +272,85 @@ public class ReservationTests
     }
 
     [Fact]
+    public async Task Sweep_BeforeTheDeadline_LeavesTheReservation()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var student = NewStudent();
+        await ReserveOkAsync(student, book.BookId, book.North);
+        _factory.Clock.Advance(UntilThursdayMidnight - TimeSpan.FromMinutes(1)); // Wednesday 23:59
+
+        await SweepAsync();
+
+        Assert.Single((await GetMineAsync(student)).Reservations);
+    }
+
+    [Fact]
+    public async Task Sweep_AtTheDeadline_ExpiresTheReservationAndFreesTheCopy()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var student = NewStudent();
+        await ReserveOkAsync(student, book.BookId, book.North);
+        _factory.Clock.Advance(UntilThursdayMidnight);
+
+        await SweepAsync();
+
+        Assert.Empty((await GetMineAsync(student)).Reservations);
+        var details = await student.GetFromJsonAsync<BookDetailsDto>($"/api/books/{book.BookId}", LibraryApiFactory.Json);
+        Assert.Equal(1, Assert.Single(details!.Branches).FreeCopies);
+    }
+
+    [Fact]
+    public async Task Sweep_ExpiredReservation_PassesTheCopyToTheQueue_AndASecondRunChangesNothing()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var (ieva, mantas, lukas) = (NewStudent(), NewStudent(), NewStudent());
+        await ReserveOkAsync(ieva, book.BookId, book.North);
+        await JoinQueueAsync(mantas, book.BookId, book.North);
+        await JoinQueueAsync(lukas, book.BookId, book.North);
+        _factory.Clock.Advance(UntilThursdayMidnight);
+
+        await SweepAsync();
+        await SweepAsync();
+
+        // Reserved on Thursday: Friday and Monday to pick up.
+        var mantasReservation = Assert.Single((await GetMineAsync(mantas)).Reservations);
+        Assert.Equal(new DateTimeOffset(2026, 11, 24, 0, 0, 0, TimeSpan.FromHours(2)), mantasReservation.ExpiresAt);
+        Assert.Equal(1, Assert.Single((await GetMineAsync(lukas)).Queue).Position);
+    }
+
+    [Fact]
+    public async Task Sweep_TwoCopiesFreedAtOnce_GivesTheOnlyPersonWaitingJustOne()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 2);
+        await ReserveOkAsync(NewStudent(), book.BookId, book.North);
+        await ReserveOkAsync(NewStudent(), book.BookId, book.North);
+        var mantas = NewStudent();
+        await JoinQueueAsync(mantas, book.BookId, book.North);
+        _factory.Clock.Advance(UntilThursdayMidnight);
+
+        await SweepAsync();
+
+        Assert.Single((await GetMineAsync(mantas)).Reservations);
+        var details = await mantas.GetFromJsonAsync<BookDetailsDto>($"/api/books/{book.BookId}", LibraryApiFactory.Json);
+        Assert.Equal(1, Assert.Single(details!.Branches).FreeCopies);
+    }
+
+    [Fact]
+    public async Task Sweep_FreeCopyWithSomeoneWaiting_ReservesItForThem()
+    {
+        // The race the request paths can't see: someone joined the queue while the last copy was being freed.
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var student = NewStudent();
+        await AddQueueEntryAsync((await student.GetMeAsync()).Id, book.BookId, book.North);
+
+        await SweepAsync();
+
+        var mine = await GetMineAsync(student);
+        Assert.Single(mine.Reservations);
+        Assert.Empty(mine.Queue);
+    }
+
+    [Fact]
     public async Task JoinQueue_WhenNoCopyIsFree_GivesPositionsInJoiningOrder()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
@@ -379,6 +458,16 @@ public class ReservationTests
         var response = await _factory.CreateClient().SendAsync(request);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+    }
+
+    // From Monday 10:00 to Thursday 00:00 in Vilnius: the end of a Monday reservation's pickup window.
+    private static readonly TimeSpan UntilThursdayMidnight = TimeSpan.FromDays(2) + TimeSpan.FromHours(14);
+
+    // Runs the same method the background job runs, at the fake clock's time.
+    private async Task SweepAsync()
+    {
+        using var scope = _factory.Services.CreateScope();
+        await scope.ServiceProvider.GetRequiredService<IReservationService>().ExpireAndPromoteAsync(CancellationToken.None);
     }
 
     private HttpClient NewStudent() => _factory.CreateClientAs($"test-{Guid.NewGuid()}");

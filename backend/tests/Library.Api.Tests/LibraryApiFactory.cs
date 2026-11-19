@@ -2,7 +2,9 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Library.Api.Auth;
 using Library.Api.Data;
+using Library.Api.Jobs;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -36,8 +38,13 @@ public class LibraryApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         return new LibraryDbContext(new DbContextOptionsBuilder<LibraryDbContext>().UseNpgsql(connectionString).Options);
     }
 
-    protected override void ConfigureWebHost(IWebHostBuilder builder) =>
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
         builder.UseSetting("ConnectionStrings:Library", _postgres.GetConnectionString());
+        // No background sweeps changing data mid-test; tests call ExpireAndPromoteAsync themselves.
+        builder.ConfigureTestServices(services =>
+            services.Remove(services.Single(d => d.ImplementationType == typeof(ReservationSweepJob))));
+    }
 
     public Task InitializeAsync() => _postgres.StartAsync();
 

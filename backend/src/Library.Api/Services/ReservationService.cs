@@ -153,6 +153,37 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, IOptions
         return new MyReservationsDto(reservations, queue);
     }
 
+    // Safe to run twice or late: it only looks at what is due now. Saves after every copy, because the next
+    // release reads the queue from the database; with one save at the end, a person removed from the queue by
+    // the first release would still be there for the second and get two copies of the same title.
+    public async Task<int> ExpireAndPromoteAsync(CancellationToken ct)
+    {
+        var now = time.GetUtcNow();
+        var expired = await db.Reservations
+            .Include(r => r.Copy)
+            .Where(r => r.Status == ReservationStatus.Active && r.ExpiresAt <= now)
+            .OrderBy(r => r.ExpiresAt).ThenBy(r => r.Id)
+            .ToListAsync(ct);
+        foreach (var reservation in expired)
+        {
+            reservation.Status = ReservationStatus.Expired;
+            await ReleaseCopyAsync(reservation.Copy, now, ct);
+            await db.SaveChangesAsync(ct);
+        }
+
+        // Repairs the race the request paths can't see: someone joined the queue while the last copy was being freed.
+        var stranded = await db.Copies
+            .Where(c => c.State == CopyState.Available && db.QueueEntries.Any(q => q.BookId == c.BookId && q.BranchId == c.BranchId))
+            .ToListAsync(ct);
+        foreach (var copy in stranded)
+        {
+            await ReleaseCopyAsync(copy, now, ct);
+            await db.SaveChangesAsync(ct);
+        }
+
+        return expired.Count;
+    }
+
     // Position = how many people joined the same title + branch queue before this entry, plus one. Same-instant
     // joins are ordered by id, so two entries never share a position.
     private IQueryable<QueueEntryDto> ToQueueDtos(IQueryable<QueueEntry> entries) =>

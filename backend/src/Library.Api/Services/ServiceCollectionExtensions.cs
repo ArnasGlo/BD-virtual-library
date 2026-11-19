@@ -1,3 +1,5 @@
+using Library.Api.Jobs;
+
 namespace Library.Api.Services;
 
 public static class ServiceCollectionExtensions
@@ -14,6 +16,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IBranchService, BranchService>();
         services.AddScoped<IBookService, BookService>();
         services.AddScoped<IReservationService, ReservationService>();
+        services.AddHostedService<ReservationSweepJob>();
         return services;
     }
 }
