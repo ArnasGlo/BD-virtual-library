@@ -56,7 +56,7 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, IOptions
                 Copy = copy,
                 UserId = userId,
                 CreatedAt = now,
-                ExpiresAt = PickupDeadline.Calculate(now, TimeZoneInfo.FindSystemTimeZoneById(Rules.TimeZone), Rules.PickupWorkingDays),
+                ExpiresAt = PickupDeadlineFrom(now),
             };
             copy.State = CopyState.Reserved;
             db.Reservations.Add(reservation);
@@ -76,12 +76,123 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, IOptions
         return new ServiceError(ErrorKind.Conflict, MessageKeys.CopyTaken);
     }
 
-    public async Task<MyReservationsDto> GetMineAsync(Guid userId, CancellationToken ct) =>
-        new(await db.Reservations.AsNoTracking()
+    public async Task<Result> CancelAsync(Guid userId, int reservationId, CancellationToken ct)
+    {
+        // Filtered by owner, so someone else's reservation looks the same as one that doesn't exist.
+        var reservation = await db.Reservations
+            .Include(r => r.Copy)
+            .SingleOrDefaultAsync(r => r.Id == reservationId && r.UserId == userId, ct);
+        if (reservation is null)
+        {
+            return new ServiceError(ErrorKind.NotFound, MessageKeys.ReservationNotFound);
+        }
+
+        if (reservation.Status != ReservationStatus.Active)
+        {
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.ReservationNotActive);
+        }
+
+        reservation.Status = ReservationStatus.Cancelled;
+        await ReleaseCopyAsync(reservation.Copy, time.GetUtcNow(), ct);
+        await db.SaveChangesAsync(ct);
+        return Result.Success;
+    }
+
+    public async Task<Result<QueueEntryDto>> JoinQueueAsync(Guid userId, int bookId, int branchId, CancellationToken ct)
+    {
+        if (!await db.Books.AnyAsync(b => b.Id == bookId, ct))
+        {
+            return new ServiceError(ErrorKind.NotFound, MessageKeys.BookNotFound);
+        }
+
+        if (!await db.Branches.AnyAsync(b => b.Id == branchId, ct))
+        {
+            return new ServiceError(ErrorKind.NotFound, MessageKeys.BranchNotFound);
+        }
+
+        var now = time.GetUtcNow();
+        var holdError = await CheckCanHoldAsync(userId, bookId, now, ct);
+        if (holdError is not null)
+        {
+            return holdError;
+        }
+
+        var copiesHere = db.Copies.Where(c => c.BookId == bookId && c.BranchId == branchId);
+        // Copies never move between branches, so a branch without one (or with only Lost ones) would never serve the queue.
+        if (!await copiesHere.AnyAsync(c => c.State != CopyState.Lost, ct))
+        {
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.QueueNotHeldAtBranch);
+        }
+
+        if (await copiesHere.AnyAsync(c => c.State == CopyState.Available, ct))
+        {
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.QueueCopyAvailable);
+        }
+
+        var entry = new QueueEntry { UserId = userId, BookId = bookId, BranchId = branchId, CreatedAt = now };
+        db.QueueEntries.Add(entry);
+        await db.SaveChangesAsync(ct);
+        return await ToQueueDtos(db.QueueEntries.Where(q => q.Id == entry.Id)).SingleAsync(ct);
+    }
+
+    public async Task<Result> LeaveQueueAsync(Guid userId, int entryId, CancellationToken ct)
+    {
+        // Filtered by owner, so someone else's entry looks the same as one that doesn't exist.
+        var deleted = await db.QueueEntries.Where(q => q.Id == entryId && q.UserId == userId).ExecuteDeleteAsync(ct);
+        return deleted == 0 ? new ServiceError(ErrorKind.NotFound, MessageKeys.QueueEntryNotFound) : Result.Success;
+    }
+
+    public async Task<MyReservationsDto> GetMineAsync(Guid userId, CancellationToken ct)
+    {
+        var reservations = await db.Reservations.AsNoTracking()
             .Where(r => r.UserId == userId && r.Status == ReservationStatus.Active)
             .OrderBy(r => r.CreatedAt).ThenBy(r => r.Id)
             .Select(_toDto)
-            .ToListAsync(ct));
+            .ToListAsync(ct);
+        var queue = await ToQueueDtos(db.QueueEntries.Where(q => q.UserId == userId).OrderBy(q => q.Id)).ToListAsync(ct);
+        return new MyReservationsDto(reservations, queue);
+    }
+
+    // Position = how many people joined the same title + branch queue before this entry, plus one. Same-instant
+    // joins are ordered by id, so two entries never share a position.
+    private IQueryable<QueueEntryDto> ToQueueDtos(IQueryable<QueueEntry> entries) =>
+        entries.AsNoTracking().Select(q => new QueueEntryDto(
+            q.Id, q.BookId, q.Book.Title, q.Book.CoverUrl, q.BranchId, q.Branch.NameLt,
+            db.QueueEntries.Count(o => o.BookId == q.BookId && o.BranchId == q.BranchId
+                && (o.CreatedAt < q.CreatedAt || (o.CreatedAt == q.CreatedAt && o.Id < q.Id))) + 1));
+
+    // A freed copy goes to the first person waiting for its title at its branch, with a fresh pickup window.
+    // Anyone overdue is skipped and loses their place (domain.md, Queue); with nobody left it goes back on the shelf.
+    // Doesn't save: it joins the caller's SaveChanges, so everything commits together or not at all.
+    private async Task ReleaseCopyAsync(Copy copy, DateTimeOffset now, CancellationToken ct)
+    {
+        var waiting = await db.QueueEntries
+            .Where(q => q.BookId == copy.BookId && q.BranchId == copy.BranchId)
+            .OrderBy(q => q.CreatedAt).ThenBy(q => q.Id)
+            .Select(q => new
+            {
+                Entry = q,
+                IsOverdue = db.Loans.Any(l => l.UserId == q.UserId && l.Status == LoanStatus.Active && l.DueAt < now),
+            })
+            .ToListAsync(ct);
+
+        foreach (var person in waiting)
+        {
+            db.QueueEntries.Remove(person.Entry);
+            if (!person.IsOverdue)
+            {
+                // Set even when it already is Reserved: after a confirmed return (M6) it comes from ReturnPending.
+                copy.State = CopyState.Reserved;
+                db.Reservations.Add(new Reservation { Copy = copy, UserId = person.Entry.UserId, CreatedAt = now, ExpiresAt = PickupDeadlineFrom(now) });
+                return;
+            }
+        }
+
+        copy.State = CopyState.Available;
+    }
+
+    private DateTimeOffset PickupDeadlineFrom(DateTimeOffset now) =>
+        PickupDeadline.Calculate(now, TimeZoneInfo.FindSystemTimeZoneById(Rules.TimeZone), Rules.PickupWorkingDays);
 
     // The rules for taking any new hold (reservation or queue entry). A returned loan waiting for confirmation
     // (ReturnPending) is no longer a hold: the student has handed the book back.

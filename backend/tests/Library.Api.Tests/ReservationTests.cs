@@ -188,9 +188,190 @@ public class ReservationTests
         Assert.Equal([(first.BookId, first.North), (second.BookId, second.South)], mine!.Reservations.Select(r => (r.BookId, r.BranchId)));
     }
 
+    [Fact]
+    public async Task Cancel_MyReservation_FreesTheCopy()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var student = NewStudent();
+        var reservation = await ReserveOkAsync(student, book.BookId, book.North);
+
+        var response = await student.PostAsync($"/api/reservations/{reservation.Id}/cancel", null);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var mine = await student.GetFromJsonAsync<MyReservationsDto>("/api/reservations/mine", LibraryApiFactory.Json);
+        Assert.Empty(mine!.Reservations);
+        var details = await student.GetFromJsonAsync<BookDetailsDto>($"/api/books/{book.BookId}", LibraryApiFactory.Json);
+        Assert.Equal(1, Assert.Single(details!.Branches).FreeCopies);
+    }
+
+    [Fact]
+    public async Task Cancel_SomeoneElsesReservation_Returns404()
+    {
+        // 404, not 403: a stranger shouldn't learn that the reservation exists.
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var reservation = await ReserveOkAsync(NewStudent(), book.BookId, book.North);
+
+        var response = await NewStudent().PostAsync($"/api/reservations/{reservation.Id}/cancel", null);
+
+        await AssertProblemAsync(response, HttpStatusCode.NotFound, MessageKeys.ReservationNotFound);
+    }
+
+    [Fact]
+    public async Task Cancel_Twice_Returns409()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var student = NewStudent();
+        var reservation = await ReserveOkAsync(student, book.BookId, book.North);
+        await student.PostAsync($"/api/reservations/{reservation.Id}/cancel", null);
+
+        var response = await student.PostAsync($"/api/reservations/{reservation.Id}/cancel", null);
+
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.ReservationNotActive);
+    }
+
+    [Fact]
+    public async Task Cancel_WithPeopleInQueue_ReservesTheCopyForTheFirstWithAFreshWindow()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var (ieva, mantas, lukas) = (NewStudent(), NewStudent(), NewStudent());
+        var reservation = await ReserveOkAsync(ieva, book.BookId, book.North);
+        await JoinQueueAsync(mantas, book.BookId, book.North);
+        await JoinQueueAsync(lukas, book.BookId, book.North);
+        _factory.Clock.Advance(TimeSpan.FromDays(2)); // Wednesday morning
+
+        await ieva.PostAsync($"/api/reservations/{reservation.Id}/cancel", null);
+
+        // Counted from Wednesday, not from Ieva's Monday: Thursday and Friday to pick up.
+        var mantasMine = await GetMineAsync(mantas);
+        Assert.Empty(mantasMine.Queue);
+        var mantasReservation = Assert.Single(mantasMine.Reservations);
+        Assert.Equal(new DateTimeOffset(2026, 11, 21, 0, 0, 0, TimeSpan.FromHours(2)), mantasReservation.ExpiresAt);
+        Assert.Equal(1, Assert.Single((await GetMineAsync(lukas)).Queue).Position);
+        var details = await ieva.GetFromJsonAsync<BookDetailsDto>($"/api/books/{book.BookId}", LibraryApiFactory.Json);
+        Assert.Equal(0, Assert.Single(details!.Branches).FreeCopies);
+    }
+
+    [Fact]
+    public async Task Cancel_WhenFirstInQueueIsOverdue_SkipsThemAndServesTheNext()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var (ieva, mantas, lukas) = (NewStudent(), NewStudent(), NewStudent());
+        var reservation = await ReserveOkAsync(ieva, book.BookId, book.North);
+        await JoinQueueAsync(mantas, book.BookId, book.North);
+        await JoinQueueAsync(lukas, book.BookId, book.North);
+        // Mantas joined while in good standing; a loan of another book went overdue since.
+        var otherBook = await AddBookAsync();
+        await AddLoanAsync((await mantas.GetMeAsync()).Id, otherBook.BookId, otherBook.North, LoanStatus.Active, dueIn: TimeSpan.FromDays(-1));
+
+        await ieva.PostAsync($"/api/reservations/{reservation.Id}/cancel", null);
+
+        var mantasMine = await GetMineAsync(mantas);
+        Assert.Empty(mantasMine.Reservations);
+        Assert.Empty(mantasMine.Queue);
+        Assert.Single((await GetMineAsync(lukas)).Reservations);
+    }
+
+    [Fact]
+    public async Task JoinQueue_WhenNoCopyIsFree_GivesPositionsInJoiningOrder()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        await ReserveOkAsync(NewStudent(), book.BookId, book.North);
+
+        // Same fake-clock instant for both: the earlier id breaks the tie.
+        var first = await JoinQueueAsync(NewStudent(), book.BookId, book.North);
+        var second = await JoinQueueAsync(NewStudent(), book.BookId, book.North);
+
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+        Assert.Equal(1, (await first.Content.ReadFromJsonAsync<QueueEntryDto>(LibraryApiFactory.Json))!.Position);
+        Assert.Equal(2, (await second.Content.ReadFromJsonAsync<QueueEntryDto>(LibraryApiFactory.Json))!.Position);
+    }
+
+    [Fact]
+    public async Task JoinQueue_WhenACopyIsFree_Returns409()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+
+        var response = await JoinQueueAsync(NewStudent(), book.BookId, book.North);
+
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.QueueCopyAvailable);
+    }
+
+    [Fact]
+    public async Task JoinQueue_AtBranchWithoutTheBook_Returns409()
+    {
+        // Waiting at North would never end: copies are fixed to their home branch.
+        var book = await AddBookAsync(copiesAtSouth: 1);
+        await ReserveOkAsync(NewStudent(), book.BookId, book.South);
+
+        var response = await JoinQueueAsync(NewStudent(), book.BookId, book.North);
+
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.QueueNotHeldAtBranch);
+    }
+
+    [Fact]
+    public async Task JoinQueue_Twice_Returns409()
+    {
+        // The hold rules are shared with reserving; joining twice is "title already held".
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        await ReserveOkAsync(NewStudent(), book.BookId, book.North);
+        var student = NewStudent();
+        await JoinQueueAsync(student, book.BookId, book.North);
+
+        var response = await JoinQueueAsync(student, book.BookId, book.North);
+
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.TitleAlreadyHeld);
+    }
+
+    [Fact]
+    public async Task GetMine_ListsMyQueueEntriesWithPosition()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        await ReserveOkAsync(NewStudent(), book.BookId, book.North);
+        await JoinQueueAsync(NewStudent(), book.BookId, book.North);
+        var student = NewStudent();
+        await JoinQueueAsync(student, book.BookId, book.North);
+
+        var mine = await student.GetFromJsonAsync<MyReservationsDto>("/api/reservations/mine", LibraryApiFactory.Json);
+
+        var entry = Assert.Single(mine!.Queue);
+        Assert.Equal((book.BookId, book.North, 2), (entry.BookId, entry.BranchId, entry.Position));
+    }
+
+    [Fact]
+    public async Task LeaveQueue_MovesEveryoneBehindUp()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        await ReserveOkAsync(NewStudent(), book.BookId, book.North);
+        var (leaving, staying) = (NewStudent(), NewStudent());
+        var entry = (await (await JoinQueueAsync(leaving, book.BookId, book.North)).Content.ReadFromJsonAsync<QueueEntryDto>(LibraryApiFactory.Json))!;
+        await JoinQueueAsync(staying, book.BookId, book.North);
+
+        var response = await leaving.DeleteAsync($"/api/queue/{entry.Id}");
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var leavingMine = await leaving.GetFromJsonAsync<MyReservationsDto>("/api/reservations/mine", LibraryApiFactory.Json);
+        Assert.Empty(leavingMine!.Queue);
+        var stayingMine = await staying.GetFromJsonAsync<MyReservationsDto>("/api/reservations/mine", LibraryApiFactory.Json);
+        Assert.Equal(1, Assert.Single(stayingMine!.Queue).Position);
+    }
+
+    [Fact]
+    public async Task LeaveQueue_SomeoneElsesEntry_Returns404()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        await ReserveOkAsync(NewStudent(), book.BookId, book.North);
+        var entry = (await (await JoinQueueAsync(NewStudent(), book.BookId, book.North)).Content.ReadFromJsonAsync<QueueEntryDto>(LibraryApiFactory.Json))!;
+
+        var response = await NewStudent().DeleteAsync($"/api/queue/{entry.Id}");
+
+        await AssertProblemAsync(response, HttpStatusCode.NotFound, MessageKeys.QueueEntryNotFound);
+    }
+
     [Theory]
     [InlineData("GET", "/api/reservations/mine")]
     [InlineData("POST", "/api/reservations")]
+    [InlineData("POST", "/api/queue")]
+    [InlineData("DELETE", "/api/queue/1")]
     public async Task Reservations_WhenAnonymous_Returns401(string method, string path)
     {
         var request = new HttpRequestMessage(new HttpMethod(method), path) { Content = JsonContent.Create(new { bookId = 1, branchId = 1 }) };
@@ -229,6 +410,19 @@ public class ReservationTests
 
     private static Task<HttpResponseMessage> ReserveAsync(HttpClient client, int bookId, int branchId) =>
         client.PostAsJsonAsync("/api/reservations", new { bookId, branchId });
+
+    private static async Task<MyReservationsDto> GetMineAsync(HttpClient client) =>
+        (await client.GetFromJsonAsync<MyReservationsDto>("/api/reservations/mine", LibraryApiFactory.Json))!;
+
+    private static Task<HttpResponseMessage> JoinQueueAsync(HttpClient client, int bookId, int branchId) =>
+        client.PostAsJsonAsync("/api/queue", new { bookId, branchId });
+
+    private static async Task<ReservationDto> ReserveOkAsync(HttpClient client, int bookId, int branchId)
+    {
+        var response = await ReserveAsync(client, bookId, branchId);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<ReservationDto>(LibraryApiFactory.Json))!;
+    }
 
     private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status, string messageKey)
     {

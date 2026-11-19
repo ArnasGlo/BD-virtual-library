@@ -1,3 +1,3 @@
 namespace Library.Api.Dtos;
 
-public record MyReservationsDto(IReadOnlyList<ReservationDto> Reservations);
+public record MyReservationsDto(IReadOnlyList<ReservationDto> Reservations, IReadOnlyList<QueueEntryDto> Queue);
