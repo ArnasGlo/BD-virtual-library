@@ -174,6 +174,34 @@ public class ReservationTests
     }
 
     [Fact]
+    public async Task Reserve_SameStudentTwiceAtOnce_SameTitleAtTwoBranches_OnlyOneSucceeds()
+    {
+        // A double click or two tabs: both requests would pass the one-per-title check if they ran side by side.
+        var book = await AddBookAsync(copiesAtNorth: 1, copiesAtSouth: 1);
+        var student = NewStudent();
+        await student.GetMeAsync();
+
+        var responses = await Task.WhenAll(ReserveAsync(student, book.BookId, book.North), ReserveAsync(student, book.BookId, book.South));
+
+        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.Conflict], responses.Select(r => r.StatusCode).Order());
+        await AssertProblemAsync(responses.Single(r => r.StatusCode == HttpStatusCode.Conflict), HttpStatusCode.Conflict, MessageKeys.TitleAlreadyHeld);
+    }
+
+    [Fact]
+    public async Task JoinQueue_SameStudentTwiceAtOnce_OnlyOneSucceeds()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        await ReserveOkAsync(NewStudent(), book.BookId, book.North);
+        var student = NewStudent();
+        await student.GetMeAsync();
+
+        var responses = await Task.WhenAll(JoinQueueAsync(student, book.BookId, book.North), JoinQueueAsync(student, book.BookId, book.North));
+
+        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.Conflict], responses.Select(r => r.StatusCode).Order());
+        await AssertProblemAsync(responses.Single(r => r.StatusCode == HttpStatusCode.Conflict), HttpStatusCode.Conflict, MessageKeys.TitleAlreadyHeld);
+    }
+
+    [Fact]
     public async Task GetMine_ListsOnlyMyReservationsOldestFirst()
     {
         var (first, second, someoneElses) = (await AddBookAsync(copiesAtNorth: 1), await AddBookAsync(copiesAtSouth: 1), await AddBookAsync(copiesAtNorth: 1));
@@ -351,6 +379,24 @@ public class ReservationTests
     }
 
     [Fact]
+    public async Task Sweep_WhenOneCopyFails_StillServesTheRest()
+    {
+        // Broken data on purpose: the copy says Available but is still on an active reservation, so promoting
+        // someone onto it breaks the one-active-reservation-per-copy index. It is created first, so it fails first.
+        var broken = await AddBookAsync(copiesAtNorth: 1);
+        var healthy = await AddBookAsync(copiesAtNorth: 1);
+        await ReserveOkAsync(NewStudent(), broken.BookId, broken.North);
+        await SetCopyStateAsync(broken.BookId, CopyState.Available);
+        var waitingForHealthy = NewStudent();
+        await AddQueueEntryAsync((await NewStudent().GetMeAsync()).Id, broken.BookId, broken.North);
+        await AddQueueEntryAsync((await waitingForHealthy.GetMeAsync()).Id, healthy.BookId, healthy.North);
+
+        await SweepAsync();
+
+        Assert.Single((await GetMineAsync(waitingForHealthy)).Reservations);
+    }
+
+    [Fact]
     public async Task JoinQueue_WhenNoCopyIsFree_GivesPositionsInJoiningOrder()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
@@ -487,6 +533,13 @@ public class ReservationTests
         };
         db.Loans.Add(new Loan { Copy = copy, UserId = userId, BorrowedAt = now.AddDays(-20), DueAt = now + dueIn, Status = status });
         await db.SaveChangesAsync();
+    }
+
+    private async Task SetCopyStateAsync(int bookId, CopyState state)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
+        await db.Copies.Where(c => c.BookId == bookId).ExecuteUpdateAsync(s => s.SetProperty(c => c.State, state));
     }
 
     private async Task AddQueueEntryAsync(Guid userId, int bookId, int branchId)

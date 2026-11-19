@@ -9,6 +9,7 @@ public static class ServiceCollectionExtensions
         services.AddOptions<LibraryOptions>()
             .BindConfiguration(LibraryOptions.SectionName)
             .ValidateDataAnnotations()
+            .Validate(o => TimeZoneInfo.TryFindSystemTimeZoneById(o.TimeZone, out _), "Library:TimeZone is not a known time zone id.")
             .ValidateOnStart();
 
         services.AddScoped<IUserService, UserService>();
