@@ -305,7 +305,7 @@ public class ReservationTests
         var book = await AddBookAsync(copiesAtNorth: 1);
         var student = NewStudent();
         await ReserveOkAsync(student, book.BookId, book.North);
-        _factory.Clock.Advance(UntilThursdayMidnight - TimeSpan.FromMinutes(1)); // Wednesday 23:59
+        _factory.Clock.Advance(_untilThursdayMidnight - TimeSpan.FromMinutes(1)); // Wednesday 23:59
 
         await SweepAsync();
 
@@ -318,7 +318,7 @@ public class ReservationTests
         var book = await AddBookAsync(copiesAtNorth: 1);
         var student = NewStudent();
         await ReserveOkAsync(student, book.BookId, book.North);
-        _factory.Clock.Advance(UntilThursdayMidnight);
+        _factory.Clock.Advance(_untilThursdayMidnight);
 
         await SweepAsync();
 
@@ -335,7 +335,7 @@ public class ReservationTests
         await ReserveOkAsync(ieva, book.BookId, book.North);
         await JoinQueueAsync(mantas, book.BookId, book.North);
         await JoinQueueAsync(lukas, book.BookId, book.North);
-        _factory.Clock.Advance(UntilThursdayMidnight);
+        _factory.Clock.Advance(_untilThursdayMidnight);
 
         await SweepAsync();
         await SweepAsync();
@@ -354,7 +354,7 @@ public class ReservationTests
         await ReserveOkAsync(NewStudent(), book.BookId, book.North);
         var mantas = NewStudent();
         await JoinQueueAsync(mantas, book.BookId, book.North);
-        _factory.Clock.Advance(UntilThursdayMidnight);
+        _factory.Clock.Advance(_untilThursdayMidnight);
 
         await SweepAsync();
 
@@ -507,7 +507,7 @@ public class ReservationTests
     }
 
     // From Monday 10:00 to Thursday 00:00 in Vilnius: the end of a Monday reservation's pickup window.
-    private static readonly TimeSpan UntilThursdayMidnight = TimeSpan.FromDays(2) + TimeSpan.FromHours(14);
+    private static readonly TimeSpan _untilThursdayMidnight = TimeSpan.FromDays(2) + TimeSpan.FromHours(14);
 
     // Runs the same method the background job runs, at the fake clock's time.
     private async Task SweepAsync()
