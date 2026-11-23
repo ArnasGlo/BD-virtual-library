@@ -34,11 +34,13 @@ function BookDetailsPage() {
     data: book,
     error,
     setData: setBook,
+    reload: reloadBook,
   } = useApiData((signal) => getBook(Number(id), signal), [id])
   const {
     data: mine,
     error: mineError,
     setData: setMine,
+    reload: reloadMine,
   } = useApiData((signal) => getMyReservations(signal), [])
 
   const backLink = (
@@ -156,13 +158,19 @@ function BookDetailsPage() {
             value={branch?.branchId ?? null}
             onChange={setChosenBranchId}
           />
+          {/* Keyed by branch, so an error from one branch isn't shown under another. */}
           <HoldAction
+            key={branch?.branchId}
             bookId={book.id}
             branch={branch}
             mine={mine}
             mineError={mineError}
             onReserved={handleReserved}
             onQueued={handleQueued}
+            onRefused={() => {
+              reloadBook()
+              reloadMine()
+            }}
           />
         </div>
       </div>

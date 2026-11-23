@@ -3,6 +3,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { Route, Routes } from 'react-router'
 import { getBook } from '../../api/books.ts'
 import type { BookDetails } from '../../api/books.ts'
+import { ApiError } from '../../api/client.ts'
 import { getMyReservations, reserve } from '../../api/reservations.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import BookDetailsPage from './BookDetailsPage.tsx'
@@ -99,4 +100,32 @@ test('after reserving, the copy is taken and the reservation is shown', async ()
     'Visi 2 užimti',
   )
   expect(reserve).toHaveBeenCalledWith(7, 1)
+})
+
+test('after someone else took the last copy, the button offers the queue', async () => {
+  vi.mocked(getBook)
+    .mockResolvedValueOnce(book)
+    .mockResolvedValueOnce({
+      ...book,
+      branches: book.branches.map((b) =>
+        b.branchId === 1 ? { ...b, freeCopies: 0 } : b,
+      ),
+    })
+  vi.mocked(reserve).mockRejectedValue(
+    new ApiError(
+      409,
+      'Paskutinį laisvą egzempliorių ką tik rezervavo kitas skaitytojas.',
+    ),
+  )
+  renderPage()
+
+  const button = await screen.findByRole('button', { name: 'Rezervuoti' })
+  await vi.waitFor(() => expect(button).toBeEnabled())
+  fireEvent.click(button)
+
+  expect(
+    await screen.findByRole('button', { name: 'Stoti į eilę' }),
+  ).toBeInTheDocument()
+  expect(getBook).toHaveBeenCalledTimes(2)
+  expect(getMyReservations).toHaveBeenCalledTimes(2)
 })

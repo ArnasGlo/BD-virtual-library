@@ -41,6 +41,7 @@ function ReservationsPage() {
     data: mine,
     error,
     setData,
+    reload,
   } = useApiData((signal) => getMyReservations(signal), [])
   const [opened, { open, close }] = useDisclosure(false)
   // Kept after closing, so the modal's text doesn't vanish during its fade-out.
@@ -147,10 +148,12 @@ function ReservationsPage() {
       </Title>
       {content}
       <ConfirmHoldModal
+        key={selected ? `${selected.kind}-${selected.hold.id}` : undefined}
         opened={opened}
         row={selected}
         onClose={close}
         onDone={handleDone}
+        onOutdated={reload}
       />
     </>
   )

@@ -50,7 +50,11 @@ const entry: QueueEntry = {
 const nothingHeld: MyReservations = { reservations: [], queue: [] }
 
 function renderAction(props: Partial<Parameters<typeof HoldAction>[0]> = {}) {
-  const handlers = { onReserved: vi.fn(), onQueued: vi.fn() }
+  const handlers = {
+    onReserved: vi.fn(),
+    onQueued: vi.fn(),
+    onRefused: vi.fn(),
+  }
   renderWithRouter(
     <HoldAction
       bookId={7}
@@ -84,17 +88,28 @@ test('joins the queue when the branch has no free copy', async () => {
   expect(joinQueue).toHaveBeenCalledWith(7, 1)
 })
 
-test('shows why the backend refused', async () => {
+test('shows why the backend refused and asks the page to reload', async () => {
   vi.mocked(reserve).mockRejectedValue(
     new ApiError(409, 'Pasiekėte didžiausią leidžiamą knygų skaičių.'),
   )
-  renderAction()
+  const { onRefused } = renderAction()
 
   fireEvent.click(screen.getByRole('button', { name: 'Rezervuoti' }))
 
   expect(
     await screen.findByText('Pasiekėte didžiausią leidžiamą knygų skaičių.'),
   ).toBeInTheDocument()
+  expect(onRefused).toHaveBeenCalled()
+})
+
+test('does not reload after a network error', async () => {
+  vi.mocked(reserve).mockRejectedValue(new Error('Nepavyko rezervuoti.'))
+  const { onRefused } = renderAction()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Rezervuoti' }))
+
+  expect(await screen.findByText('Nepavyko rezervuoti.')).toBeInTheDocument()
+  expect(onRefused).not.toHaveBeenCalled()
 })
 
 test('shows your reservation of this title instead of the button', () => {

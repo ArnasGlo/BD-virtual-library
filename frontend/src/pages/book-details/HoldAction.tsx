@@ -2,6 +2,7 @@ import { Alert, Anchor, Button, Text } from '@mantine/core'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import type { BranchCopies } from '../../api/books.ts'
+import { ApiError } from '../../api/client.ts'
 import { joinQueue, reserve } from '../../api/reservations.ts'
 import type {
   MyReservations,
@@ -32,6 +33,8 @@ type HoldActionProps = {
   mineError: Error | undefined
   onReserved: (reservation: Reservation) => void
   onQueued: (entry: QueueEntry) => void
+  // The backend refused with 409, so the free counts or your holds on screen may be out of date.
+  onRefused: () => void
 }
 
 // The button under the branch cards, or what you already hold, since a title can be held only once.
@@ -42,6 +45,7 @@ function HoldAction({
   mineError,
   onReserved,
   onQueued,
+  onRefused,
 }: HoldActionProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -104,6 +108,9 @@ function HoldAction({
       }
     } catch (err) {
       setError((err as Error).message)
+      if (err instanceof ApiError && err.status === 409) {
+        onRefused()
+      }
     } finally {
       setBusy(false)
     }

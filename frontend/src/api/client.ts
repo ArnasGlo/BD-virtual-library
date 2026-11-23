@@ -43,7 +43,9 @@ export async function apiFetch<T>(
     const detail = problem?.detail
     throw new ApiError(
       response.status,
-      (detail && messages[detail]) ?? detail ?? failMessage,
+      // hasOwn, so a detail like "constructor" doesn't pick up an inherited Object method.
+      (detail && Object.hasOwn(messages, detail) ? messages[detail] : detail) ??
+        failMessage,
       problem?.errors,
     )
   }

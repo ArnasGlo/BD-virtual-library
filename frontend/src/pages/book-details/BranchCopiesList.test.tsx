@@ -33,6 +33,9 @@ test('lists your branch first and marks the chosen card', () => {
     />,
   )
 
+  expect(
+    screen.getByRole('radiogroup', { name: 'Egzemplioriai' }),
+  ).toBeInTheDocument()
   const cards = screen.getAllByRole('radio')
   expect(cards[0]).toHaveTextContent('Jūsų padalinys')
   expect(cards[0]).toHaveTextContent('Saltoniškių g.')

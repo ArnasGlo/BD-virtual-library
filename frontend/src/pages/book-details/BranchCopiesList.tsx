@@ -33,15 +33,18 @@ function BranchCopiesList({
 
   return (
     <section>
-      <Title order={2} className={classes.title}>
-        {text.title}
-      </Title>
-      {sorted.length === 0 && <Text c="dimmed">{text.none}</Text>}
-      {/* Mantine radio values are strings; the page works with numeric ids. */}
+      {/* Mantine radio values are strings; the page works with numeric ids. The heading as label
+          also names the radio group for screen readers. */}
       <Radio.Group
+        label={
+          <Title order={2} className={classes.title}>
+            {text.title}
+          </Title>
+        }
         value={value === null ? null : String(value)}
         onChange={(branchId) => onChange(Number(branchId))}
       >
+        {sorted.length === 0 && <Text c="dimmed">{text.none}</Text>}
         <div className={classes.list}>
           {sorted.map((branch) => (
             <Radio.Card
