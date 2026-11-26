@@ -526,7 +526,7 @@ public class ReservationTests
         var now = _factory.Clock.GetUtcNow();
         var copy = new Copy
         {
-            Code = CopyCodeGenerator.NewCode(),
+            Code = CopyCode.NewCode(),
             BookId = bookId,
             BranchId = branchId,
             State = status == LoanStatus.Active ? CopyState.Borrowed : CopyState.ReturnPending,
@@ -598,7 +598,7 @@ public class ReservationTests
         return new TestBook(book.Id, north.Id, south.Id);
     }
 
-    private static Copy NewCopy(Book book, Branch branch) => new() { Code = CopyCodeGenerator.NewCode(), Book = book, Branch = branch };
+    private static Copy NewCopy(Book book, Branch branch) => new() { Code = CopyCode.NewCode(), Book = book, Branch = branch };
 
     private sealed record TestBook(int BookId, int North, int South);
 }

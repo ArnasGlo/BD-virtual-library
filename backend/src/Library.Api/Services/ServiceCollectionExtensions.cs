@@ -16,6 +16,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICategoryService, CategoryService>();
         services.AddScoped<IBranchService, BranchService>();
         services.AddScoped<IBookService, BookService>();
+        services.AddScoped<HoldRules>();
         services.AddScoped<IReservationService, ReservationService>();
         services.AddHostedService<ReservationSweepJob>();
         return services;

@@ -122,7 +122,7 @@ public class DatabaseGuardTests(LibraryApiFactory factory)
         {
             var setupDb = setupScope.ServiceProvider.GetRequiredService<LibraryDbContext>();
             var template = await setupDb.Copies.FirstAsync();
-            var copy = new Copy { Code = CopyCodeGenerator.NewCode(), BookId = template.BookId, BranchId = template.BranchId };
+            var copy = new Copy { Code = CopyCode.NewCode(), BookId = template.BookId, BranchId = template.BranchId };
             setupDb.Copies.Add(copy);
             await setupDb.SaveChangesAsync();
             copyId = copy.Id;

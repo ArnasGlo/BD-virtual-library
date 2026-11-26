@@ -285,7 +285,7 @@ public class CatalogTests(LibraryApiFactory factory)
         new() { Title = title, Author = author, Year = year, Language = language, CoverUrl = "https://example.com/cover.jpg", Category = category };
 
     private static Copy Copy(Book book, Branch branch, CopyState state) =>
-        new() { Code = CopyCodeGenerator.NewCode(), Book = book, Branch = branch, State = state };
+        new() { Code = CopyCode.NewCode(), Book = book, Branch = branch, State = state };
 
     private sealed record TestBooks(string Tag, int Category, int North, int South, int Lithuanian, int English, int NoFree);
 }

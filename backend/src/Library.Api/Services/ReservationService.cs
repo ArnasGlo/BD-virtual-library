@@ -3,25 +3,21 @@ using Library.Api.Data;
 using Library.Api.Data.Models;
 using Library.Api.Dtos;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Options;
-using Npgsql;
 
 namespace Library.Api.Services;
 
-public class ReservationService(LibraryDbContext db, TimeProvider time, IOptions<LibraryOptions> options) : IReservationService
+public class ReservationService(LibraryDbContext db, TimeProvider time, HoldRules holds) : IReservationService
 {
     private const int MaxReserveAttempts = 2;
 
     private static readonly Expression<Func<Reservation, ReservationDto>> _toDto = r => new ReservationDto(
         r.Id, r.Copy.BookId, r.Copy.Book.Title, r.Copy.Book.CoverUrl, r.Copy.BranchId, r.Copy.Branch.NameLt, r.ExpiresAt);
 
-    private LibraryOptions Rules => options.Value;
-
     public async Task<Result<ReservationDto>> ReserveAsync(Guid userId, int bookId, int branchId, CancellationToken ct)
     {
         var now = time.GetUtcNow();
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        var holdError = await LockUserAndCheckCanHoldAsync(userId, bookId, branchId, now, ct);
+        var holdError = await CheckCanHoldAtBranchAsync(userId, bookId, branchId, now, ct);
         if (holdError is not null)
         {
             return holdError;
@@ -47,7 +43,7 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, IOptions
                 Copy = copy,
                 UserId = userId,
                 CreatedAt = now,
-                ExpiresAt = PickupDeadlineFrom(now),
+                ExpiresAt = holds.PickupDeadlineFrom(now),
             };
             copy.State = CopyState.Reserved;
             db.Reservations.Add(reservation);
@@ -57,7 +53,7 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, IOptions
                 await transaction.CommitAsync(ct);
                 return await db.Reservations.AsNoTracking().Where(r => r.Id == reservation.Id).Select(_toDto).SingleAsync(ct);
             }
-            catch (DbUpdateException e) when (IsLostRace(e))
+            catch (DbUpdateException e) when (HoldRules.IsLostRace(e))
             {
                 // Forget the failed changes, so the next attempt starts from what is in the database now. EF has
                 // rolled the transaction back to a savepoint taken before this save, so it is still usable.
@@ -85,7 +81,7 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, IOptions
         }
 
         reservation.Status = ReservationStatus.Cancelled;
-        await ReleaseCopyAsync(reservation.Copy, time.GetUtcNow(), ct);
+        await holds.ReleaseCopyAsync(reservation.Copy, time.GetUtcNow(), ct);
         await db.SaveChangesAsync(ct);
         return Result.Success;
     }
@@ -94,7 +90,7 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, IOptions
     {
         var now = time.GetUtcNow();
         await using var transaction = await db.Database.BeginTransactionAsync(ct);
-        var holdError = await LockUserAndCheckCanHoldAsync(userId, bookId, branchId, now, ct);
+        var holdError = await CheckCanHoldAtBranchAsync(userId, bookId, branchId, now, ct);
         if (holdError is not null)
         {
             return holdError;
@@ -159,7 +155,7 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, IOptions
             }
 
             reservation.Status = ReservationStatus.Expired;
-            await ReleaseCopyAsync(reservation.Copy, now, ct);
+            await holds.ReleaseCopyAsync(reservation.Copy, now, ct);
             if (await TrySaveAsync(ct))
             {
                 expiredCount++;
@@ -177,7 +173,7 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, IOptions
             var copy = await db.Copies.SingleAsync(c => c.Id == id, ct);
             if (copy.State == CopyState.Available)
             {
-                await ReleaseCopyAsync(copy, now, ct);
+                await holds.ReleaseCopyAsync(copy, now, ct);
                 await TrySaveAsync(ct);
             }
         }
@@ -192,17 +188,12 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, IOptions
             await db.SaveChangesAsync(ct);
             return true;
         }
-        catch (DbUpdateException e) when (IsLostRace(e))
+        catch (DbUpdateException e) when (HoldRules.IsLostRace(e))
         {
             db.ChangeTracker.Clear();
             return false;
         }
     }
-
-    // Someone else changed the same copy first: its xmin version moved, or the one-active-reservation-per-copy
-    // index already has a row. Any other database error is a real failure and is not hidden.
-    private static bool IsLostRace(DbUpdateException e) =>
-        e is DbUpdateConcurrencyException || e.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
 
     // Position = how many people joined the same title + branch queue before this entry, plus one. Same-instant
     // joins are ordered by id, so two entries never share a position.
@@ -212,44 +203,8 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, IOptions
             db.QueueEntries.Count(o => o.BookId == q.BookId && o.BranchId == q.BranchId
                 && (o.CreatedAt < q.CreatedAt || (o.CreatedAt == q.CreatedAt && o.Id < q.Id))) + 1));
 
-    // A freed copy goes to the first person waiting for its title at its branch, with a fresh pickup window.
-    // Anyone overdue is skipped and loses their place (domain.md, Queue); with nobody left it goes back on the shelf.
-    // Doesn't save: it joins the caller's SaveChanges, so everything commits together or not at all.
-    private async Task ReleaseCopyAsync(Copy copy, DateTimeOffset now, CancellationToken ct)
-    {
-        var waiting = await db.QueueEntries
-            .Where(q => q.BookId == copy.BookId && q.BranchId == copy.BranchId)
-            .OrderBy(q => q.CreatedAt).ThenBy(q => q.Id)
-            .Select(q => new
-            {
-                Entry = q,
-                IsOverdue = db.Loans.Any(l => l.UserId == q.UserId && l.Status == LoanStatus.Active && l.DueAt < now),
-            })
-            .ToListAsync(ct);
-
-        foreach (var person in waiting)
-        {
-            db.QueueEntries.Remove(person.Entry);
-            if (!person.IsOverdue)
-            {
-                // Set even when it already is Reserved: after a confirmed return (M6) it comes from ReturnPending.
-                copy.State = CopyState.Reserved;
-                db.Reservations.Add(new Reservation { Copy = copy, UserId = person.Entry.UserId, CreatedAt = now, ExpiresAt = PickupDeadlineFrom(now) });
-                return;
-            }
-        }
-
-        copy.State = CopyState.Available;
-    }
-
-    private DateTimeOffset PickupDeadlineFrom(DateTimeOffset now) =>
-        PickupDeadline.Calculate(now, TimeZoneInfo.FindSystemTimeZoneById(Rules.TimeZone), Rules.PickupWorkingDays);
-
-    // The rules for taking any new hold (reservation or queue entry), shared so both follow the same ones.
-    // Must run inside the transaction that saves the hold: the lock on the person's own row makes a second request
-    // from them (double click, two tabs) wait until the first commits, so it sees that hold and the checks hold.
-    // A returned loan waiting for confirmation (ReturnPending) is no longer a hold: the book has been handed back.
-    private async Task<ServiceError?> LockUserAndCheckCanHoldAsync(
+    // Reservations and queue entries name a branch, so both must exist before the shared hold rules run.
+    private async Task<ServiceError?> CheckCanHoldAtBranchAsync(
         Guid userId, int bookId, int branchId, DateTimeOffset now, CancellationToken ct)
     {
         if (!await db.Books.AnyAsync(b => b.Id == bookId, ct))
@@ -262,26 +217,6 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, IOptions
             return new ServiceError(ErrorKind.NotFound, MessageKeys.BranchNotFound);
         }
 
-        await db.Database.ExecuteSqlAsync($"""SELECT 1 FROM "Users" WHERE "Id" = {userId} FOR UPDATE""", ct);
-
-        var loans = db.Loans.Where(l => l.UserId == userId && l.Status == LoanStatus.Active);
-        var reservations = db.Reservations.Where(r => r.UserId == userId && r.Status == ReservationStatus.Active);
-        var queueEntries = db.QueueEntries.Where(q => q.UserId == userId);
-
-        // By due date, not the stored Overdue copy state, so it doesn't wait for the daily job.
-        if (await loans.AnyAsync(l => l.DueAt < now, ct))
-        {
-            return new ServiceError(ErrorKind.Conflict, MessageKeys.HoldsOverdue);
-        }
-
-        if (await loans.AnyAsync(l => l.Copy.BookId == bookId, ct)
-            || await reservations.AnyAsync(r => r.Copy.BookId == bookId, ct)
-            || await queueEntries.AnyAsync(q => q.BookId == bookId, ct))
-        {
-            return new ServiceError(ErrorKind.Conflict, MessageKeys.TitleAlreadyHeld);
-        }
-
-        var holds = await loans.CountAsync(ct) + await reservations.CountAsync(ct) + await queueEntries.CountAsync(ct);
-        return holds >= Rules.HoldLimit ? new ServiceError(ErrorKind.Conflict, MessageKeys.HoldLimitReached) : null;
+        return await holds.LockUserAndCheckCanHoldAsync(userId, bookId, now, except: null, ct);
     }
 }
