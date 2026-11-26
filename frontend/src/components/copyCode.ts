@@ -6,6 +6,11 @@ export function normalizeCode(raw: string) {
   return raw.replace(/[\s-]/g, '').toUpperCase()
 }
 
+// As printed on the label, for people comparing it by eye: K7QX-2ABC-3DEF-4GHJ.
+export function formatCopyCode(code: string) {
+  return code.match(/.{1,4}/g)?.join('-') ?? code
+}
+
 // Any other QR code (a web link, a poster) is rejected before asking the server.
 export function isCopyCode(code: string) {
   return copyCodePattern.test(code)

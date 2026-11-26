@@ -7,7 +7,7 @@ import { borrow, returnCopy } from '../../api/loans.ts'
 import type { Loan } from '../../api/loans.ts'
 import BookCover from '../../components/BookCover.tsx'
 import QrScanner from '../../components/QrScanner.tsx'
-import { formatDueAt } from './formatDueAt.ts'
+import { formatDateTime } from '../../components/formatDateTime.ts'
 import classes from './ScanPage.module.css'
 
 const text = {
@@ -165,7 +165,7 @@ function ScanPage() {
             <Text size="sm">
               {step.returned
                 ? text.returnedBody
-                : text.dueBy(formatDueAt(step.loan.dueAt))}
+                : text.dueBy(formatDateTime(step.loan.dueAt))}
             </Text>
             <Text size="sm" mt="xs">
               {text.returnTo}: <strong>{step.loan.branchNameLt}</strong>

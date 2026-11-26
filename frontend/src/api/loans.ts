@@ -33,3 +33,39 @@ export function returnCopy(code: string) {
     'Nepavyko grąžinti.',
   )
 }
+
+// Mirrors PendingReturnDto in the backend. A mismatch is a return not confirmed within 5 days.
+export type PendingReturn = {
+  loanId: number
+  code: string
+  bookId: number
+  title: string
+  readerName: string
+  branchNameLt: string
+  returnedAt: string
+  isMismatch: boolean
+}
+
+export function getPendingReturns(signal?: AbortSignal) {
+  return apiFetch<PendingReturn[]>(
+    '/api/loans/pending',
+    { signal },
+    'Nepavyko įkelti grąžinimų.',
+  )
+}
+
+export function confirmReturn(code: string) {
+  return apiFetch<null>(
+    '/api/loans/confirm',
+    { method: 'POST', body: JSON.stringify({ code }) },
+    'Nepavyko patvirtinti grąžinimo.',
+  )
+}
+
+export function markLost(loanId: number) {
+  return apiFetch<null>(
+    `/api/loans/${loanId}/lost`,
+    { method: 'POST' },
+    'Nepavyko pažymėti prarastu.',
+  )
+}
