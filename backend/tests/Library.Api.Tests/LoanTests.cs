@@ -67,6 +67,18 @@ public class LoanTests
     }
 
     [Fact]
+    public async Task Scan_MyReservationPastItsPickupDeadline_OffersNothing()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var holder = NewStudent();
+        await ReserveOkAsync(holder, book.BookId, book.North);
+        // Past the pickup deadline, but the sweep job hasn't expired the reservation yet.
+        _factory.Clock.Advance(TimeSpan.FromDays(7));
+
+        Assert.Equal(CopyAction.None, (await ScanOkAsync(holder, book.NorthCodes[0])).Action);
+    }
+
+    [Fact]
     public async Task Scan_BorrowedCopy_OffersReturnOnlyToTheBorrower()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
@@ -124,6 +136,20 @@ public class LoanTests
         await BorrowOkAsync(student, book.NorthCodes[0]);
 
         Assert.Empty((await GetMyReservationsAsync(student)).Reservations);
+    }
+
+    [Fact]
+    public async Task Borrow_MyReservedCopyPastItsPickupDeadline_Returns409()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var student = NewStudent();
+        await ReserveOkAsync(student, book.BookId, book.North);
+        // The copy belongs to the next person in the queue now, even if the sweep hasn't run yet.
+        _factory.Clock.Advance(TimeSpan.FromDays(7));
+
+        var response = await BorrowAsync(student, book.NorthCodes[0]);
+
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.CopyNotAvailable);
     }
 
     [Fact]
@@ -188,16 +214,16 @@ public class LoanTests
     }
 
     [Fact]
-    public async Task Borrow_TitleIQueueFor_Returns409()
+    public async Task Borrow_TitleIQueueFor_ReplacesMyQueuePlace()
     {
         var book = await AddBookAsync(copiesAtNorth: 1, copiesAtSouth: 1);
         await ReserveOkAsync(NewStudent(), book.BookId, book.South);
         var student = NewStudent();
         Assert.Equal(HttpStatusCode.OK, (await student.PostAsJsonAsync("/api/queue", new { book.BookId, BranchId = book.South })).StatusCode);
 
-        var response = await BorrowAsync(student, book.NorthCodes[0]);
+        await BorrowOkAsync(student, book.NorthCodes[0]);
 
-        await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.TitleAlreadyHeld);
+        Assert.Empty((await GetMyReservationsAsync(student)).Queue);
     }
 
     [Fact]
@@ -540,6 +566,39 @@ public class LoanTests
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
         Assert.Equal(CopyState.Lost, (await ScanOkAsync(student, book.NorthCodes[0])).State);
         Assert.DoesNotContain(await GetPendingAsync(), p => p.BookId == book.BookId);
+    }
+
+    [Fact]
+    public async Task Lost_LastCopyAtTheBranch_RemovesTheQueueThere()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var reader = NewStudent();
+        var loan = await BorrowOkAsync(reader, book.NorthCodes[0]);
+        await ReturnAsync(reader, book.NorthCodes[0]);
+        var waiting = NewStudent();
+        Assert.Equal(HttpStatusCode.OK, (await waiting.PostAsJsonAsync("/api/queue", new { book.BookId, BranchId = book.North })).StatusCode);
+        _factory.Clock.Advance(TimeSpan.FromDays(5));
+
+        await LibrarianClient().PostAsync($"/api/loans/{loan.Id}/lost", null);
+
+        Assert.Empty((await GetMyReservationsAsync(waiting)).Queue);
+    }
+
+    [Fact]
+    public async Task Lost_WithAnotherCopyAtTheBranch_KeepsTheQueue()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 2);
+        await BorrowOkAsync(NewStudent(), book.NorthCodes[1]);
+        var reader = NewStudent();
+        var loan = await BorrowOkAsync(reader, book.NorthCodes[0]);
+        await ReturnAsync(reader, book.NorthCodes[0]);
+        var waiting = NewStudent();
+        Assert.Equal(HttpStatusCode.OK, (await waiting.PostAsJsonAsync("/api/queue", new { book.BookId, BranchId = book.North })).StatusCode);
+        _factory.Clock.Advance(TimeSpan.FromDays(5));
+
+        await LibrarianClient().PostAsync($"/api/loans/{loan.Id}/lost", null);
+
+        Assert.Single((await GetMyReservationsAsync(waiting)).Queue);
     }
 
     [Fact]
