@@ -170,6 +170,33 @@ test('extends a loan and shows its new due date', async () => {
   expect(getMyLoans).toHaveBeenCalledTimes(1)
 })
 
+test('while one loan is being extended, no other can be', async () => {
+  const second: MyLoan = {
+    ...loan,
+    id: 43,
+    bookId: 15,
+    title: 'Baltaragio malūnas',
+  }
+  vi.mocked(getMyLoans).mockResolvedValue([loan, second])
+  // Never resolves, so the first extension stays in flight.
+  vi.mocked(extendLoan).mockReturnValue(new Promise(() => {}))
+  renderWithRouter(<MyBooksPage />)
+
+  await screen.findByText('Metai')
+  fireEvent.click(
+    within(row('Metai')).getByRole('button', { name: 'Pratęsti' }),
+  )
+
+  // Both responses would replace the list from the same old copy, so the second could undo the first.
+  await vi.waitFor(() =>
+    expect(
+      within(row('Baltaragio malūnas')).getByRole('button', {
+        name: 'Pratęsti',
+      }),
+    ).toBeDisabled(),
+  )
+})
+
 test('when the extension is refused, says why and reloads the list', async () => {
   vi.mocked(getMyLoans).mockResolvedValue([loan])
   vi.mocked(extendLoan).mockRejectedValue(

@@ -129,6 +129,8 @@ function MyBooksPage() {
             variant="default"
             size="xs"
             loading={extendingId === row.hold.id}
+            // One at a time: each response replaces the list it started from, so a second could undo the first.
+            disabled={extendingId !== null}
             onClick={() => handleExtend(row.hold)}
           >
             {text.extend}
