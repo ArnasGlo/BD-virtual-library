@@ -1,4 +1,4 @@
-import { Text, Title } from '@mantine/core'
+import { Radio, Text, Title } from '@mantine/core'
 import { MdLocationCity } from 'react-icons/md'
 import type { BranchCopies } from '../../api/books.ts'
 import classes from './BranchCopiesList.module.css'
@@ -13,19 +13,22 @@ const text = {
 
 type BranchCopiesListProps = {
   branches: BranchCopies[]
-  selectedBranchId: number | null
+  homeBranchId: number | null
+  value: number | null
+  onChange: (branchId: number) => void
 }
 
-// The design's "Reserve at" column, read-only until reservations (milestone 5) add the buttons.
+// The design's "Reserve at" column: the chosen card is the branch the hold button acts on.
 function BranchCopiesList({
   branches,
-  selectedBranchId,
+  homeBranchId,
+  value,
+  onChange,
 }: BranchCopiesListProps) {
   // The reader's own branch first, the rest in the API's order.
   const sorted = [...branches].sort(
     (a, b) =>
-      Number(b.branchId === selectedBranchId) -
-      Number(a.branchId === selectedBranchId),
+      Number(b.branchId === homeBranchId) - Number(a.branchId === homeBranchId),
   )
 
   return (
@@ -34,19 +37,22 @@ function BranchCopiesList({
         {text.title}
       </Title>
       {sorted.length === 0 && <Text c="dimmed">{text.none}</Text>}
-      <ul className={classes.list}>
-        {sorted.map((branch) => {
-          const selected = branch.branchId === selectedBranchId
-          return (
-            <li
+      {/* Mantine radio values are strings; the page works with numeric ids. */}
+      <Radio.Group
+        value={value === null ? null : String(value)}
+        onChange={(branchId) => onChange(Number(branchId))}
+      >
+        <div className={classes.list}>
+          {sorted.map((branch) => (
+            <Radio.Card
               key={branch.branchId}
-              className={
-                selected ? `${classes.card} ${classes.selected}` : classes.card
-              }
+              value={String(branch.branchId)}
+              className={classes.card}
             >
+              <Radio.Indicator />
               <MdLocationCity size={20} aria-hidden="true" />
               <div>
-                {selected && (
+                {branch.branchId === homeBranchId && (
                   <Text className={classes.yourBranch}>{text.yourBranch}</Text>
                 )}
                 <Text className={classes.name}>{branch.nameLt}</Text>
@@ -64,10 +70,10 @@ function BranchCopiesList({
                 </Text>
                 <Text className={classes.address}>{branch.address}</Text>
               </div>
-            </li>
-          )
-        })}
-      </ul>
+            </Radio.Card>
+          ))}
+        </div>
+      </Radio.Group>
     </section>
   )
 }

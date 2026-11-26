@@ -1,5 +1,5 @@
 import type { IconType } from 'react-icons'
-import { MdMenuBook } from 'react-icons/md'
+import { MdHistory, MdMenuBook } from 'react-icons/md'
 
 export type NavItem = {
   label: string
@@ -10,4 +10,5 @@ export type NavItem = {
 // The sidebar renders this list; a new page adds an entry here and a route in App.tsx.
 export const navItems: NavItem[] = [
   { label: 'Katalogas', path: '/', icon: MdMenuBook },
+  { label: 'Mano rezervacijos', path: '/reservations', icon: MdHistory },
 ]

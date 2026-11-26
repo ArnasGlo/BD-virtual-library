@@ -1,0 +1,102 @@
+import { fireEvent, screen } from '@testing-library/react'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { Route, Routes } from 'react-router'
+import { getBook } from '../../api/books.ts'
+import type { BookDetails } from '../../api/books.ts'
+import { getMyReservations, reserve } from '../../api/reservations.ts'
+import { renderWithRouter } from '../../test/renderWithRouter.tsx'
+import BookDetailsPage from './BookDetailsPage.tsx'
+
+vi.mock('../../api/books.ts')
+vi.mock('../../api/reservations.ts')
+
+const book: BookDetails = {
+  id: 7,
+  title: 'Altorių šešėly',
+  author: 'Vincas Mykolaitis-Putinas',
+  isbn: null,
+  year: 1933,
+  language: 'Lt',
+  description: null,
+  coverUrl: 'https://example.com/cover.jpg',
+  category: { id: 1, nameLt: 'Grožinė literatūra', nameEn: 'Fiction' },
+  branches: [
+    {
+      branchId: 1,
+      nameLt: 'Didlaukio g.',
+      nameEn: 'Didlaukio St.',
+      address: 'Didlaukio g. 49, Vilnius',
+      freeCopies: 1,
+      totalCopies: 2,
+    },
+    {
+      branchId: 2,
+      nameLt: 'Saltoniškių g.',
+      nameEn: 'Saltoniskiu St.',
+      address: 'Saltoniškių g. 58, Vilnius',
+      freeCopies: 0,
+      totalCopies: 1,
+    },
+  ],
+}
+
+beforeEach(() => {
+  vi.mocked(getBook).mockResolvedValue(book)
+  vi.mocked(getMyReservations).mockResolvedValue({
+    reservations: [],
+    queue: [],
+  })
+})
+
+afterEach(() => {
+  vi.resetAllMocks()
+  localStorage.clear()
+})
+
+function renderPage() {
+  renderWithRouter(
+    <Routes>
+      <Route path="books/:id" element={<BookDetailsPage />} />
+    </Routes>,
+    '/books/7',
+  )
+}
+
+test('preselects your branch and labels the button by its free copies', async () => {
+  localStorage.setItem('viko-library.branch', '2')
+  renderPage()
+
+  expect(
+    await screen.findByRole('radio', { name: /Saltoniškių/ }),
+  ).toBeChecked()
+  expect(
+    await screen.findByRole('button', { name: 'Stoti į eilę' }),
+  ).toBeEnabled()
+
+  fireEvent.click(screen.getByRole('radio', { name: /Didlaukio/ }))
+
+  expect(screen.getByRole('button', { name: 'Rezervuoti' })).toBeEnabled()
+})
+
+test('after reserving, the copy is taken and the reservation is shown', async () => {
+  vi.mocked(reserve).mockResolvedValue({
+    id: 10,
+    bookId: 7,
+    title: book.title,
+    coverUrl: book.coverUrl,
+    branchId: 1,
+    branchNameLt: 'Didlaukio g.',
+    expiresAt: '2026-11-26T00:00:00+02:00',
+  })
+  renderPage()
+
+  const button = await screen.findByRole('button', { name: 'Rezervuoti' })
+  await vi.waitFor(() => expect(button).toBeEnabled())
+  fireEvent.click(button)
+
+  expect(await screen.findByText('Knyga rezervuota')).toBeInTheDocument()
+  expect(screen.getByRole('radio', { name: /Didlaukio/ })).toHaveTextContent(
+    'Visi 2 užimti',
+  )
+  expect(reserve).toHaveBeenCalledWith(7, 1)
+})

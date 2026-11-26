@@ -8,6 +8,9 @@ const CatalogPage = lazy(() => import('./pages/catalog/CatalogPage.tsx'))
 const BookDetailsPage = lazy(
   () => import('./pages/book-details/BookDetailsPage.tsx'),
 )
+const ReservationsPage = lazy(
+  () => import('./pages/reservations/ReservationsPage.tsx'),
+)
 
 function App() {
   return (
@@ -17,6 +20,7 @@ function App() {
           <Route element={<AppLayout />}>
             <Route index element={<CatalogPage />} />
             <Route path="books/:id" element={<BookDetailsPage />} />
+            <Route path="reservations" element={<ReservationsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

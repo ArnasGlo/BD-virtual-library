@@ -1,17 +1,22 @@
 import { useEffect, useState } from 'react'
 import type { DependencyList } from 'react'
 
-type ApiData<T> = {
+type ApiState<T> = {
   data: T | undefined
   error: Error | undefined
   loading: boolean
+}
+
+type ApiData<T> = ApiState<T> & {
+  // Replaces the loaded data after a save, so the page doesn't refetch.
+  setData: (data: T) => void
 }
 
 export function useApiData<T>(
   load: (signal: AbortSignal) => Promise<T>,
   deps: DependencyList,
 ): ApiData<T> {
-  const [state, setState] = useState<ApiData<T>>({
+  const [state, setState] = useState<ApiState<T>>({
     data: undefined,
     error: undefined,
     loading: true,
@@ -39,5 +44,8 @@ export function useApiData<T>(
   }, deps)
   /* oxlint-enable react/exhaustive-deps */
 
-  return state
+  const setData = (data: T) =>
+    setState({ data, error: undefined, loading: false })
+
+  return { ...state, setData }
 }

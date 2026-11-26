@@ -1,4 +1,5 @@
 import { getAuthHeaders } from '../auth/session.ts'
+import { messages } from './messages.ts'
 
 // The error body ASP.NET Core sends for every non-2xx response.
 type ProblemDetails = {
@@ -39,9 +40,10 @@ export async function apiFetch<T>(
   const response = await fetch(path, { ...init, headers })
   if (!response.ok) {
     const problem = await readProblem(response)
+    const detail = problem?.detail
     throw new ApiError(
       response.status,
-      problem?.detail ?? failMessage,
+      (detail && messages[detail]) ?? detail ?? failMessage,
       problem?.errors,
     )
   }

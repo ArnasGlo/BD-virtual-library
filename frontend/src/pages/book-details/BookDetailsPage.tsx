@@ -1,13 +1,17 @@
 import { Alert, Anchor, Badge, Skeleton, Text, Title } from '@mantine/core'
+import { useState } from 'react'
 import { MdArrowBack } from 'react-icons/md'
 import { Link, useParams } from 'react-router'
 import { getBook } from '../../api/books.ts'
 import { ApiError } from '../../api/client.ts'
+import { getMyReservations } from '../../api/reservations.ts'
+import type { QueueEntry, Reservation } from '../../api/reservations.ts'
 import BookCover from '../../components/BookCover.tsx'
 import { languageLabels } from '../../components/languageLabels.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import { useSelectedBranch } from '../../hooks/useSelectedBranch.ts'
 import BranchCopiesList from './BranchCopiesList.tsx'
+import HoldAction from './HoldAction.tsx'
 import classes from './BookDetailsPage.module.css'
 
 const text = {
@@ -23,12 +27,19 @@ const text = {
 
 function BookDetailsPage() {
   const { id } = useParams()
-  const [branchId] = useSelectedBranch()
+  const [homeBranchId] = useSelectedBranch()
+  const [chosenBranchId, setChosenBranchId] = useState<number | null>(null)
   // A non-numeric id becomes NaN; the API's {id:int} route answers 404, shown as "not found".
-  const { data: book, error } = useApiData(
-    (signal) => getBook(Number(id), signal),
-    [id],
-  )
+  const {
+    data: book,
+    error,
+    setData: setBook,
+  } = useApiData((signal) => getBook(Number(id), signal), [id])
+  const {
+    data: mine,
+    error: mineError,
+    setData: setMine,
+  } = useApiData((signal) => getMyReservations(signal), [])
 
   const backLink = (
     <Anchor component={Link} to="/" className={classes.back}>
@@ -82,6 +93,34 @@ function BookDetailsPage() {
     { label: text.isbn, value: book.isbn },
   ].filter((fact) => fact.value !== null)
 
+  // The clicked card, else your branch, else the first. A choice made on another book falls through.
+  const branch =
+    book.branches.find((b) => b.branchId === chosenBranchId) ??
+    book.branches.find((b) => b.branchId === homeBranchId) ??
+    book.branches[0]
+
+  // Arrow functions, not declarations: only they keep the "book is loaded" narrowing from above.
+  const handleReserved = (reservation: Reservation) => {
+    if (mine) {
+      setMine({ ...mine, reservations: [...mine.reservations, reservation] })
+    }
+    // The reserved copy is no longer free.
+    setBook({
+      ...book,
+      branches: book.branches.map((b) =>
+        b.branchId === reservation.branchId
+          ? { ...b, freeCopies: b.freeCopies - 1 }
+          : b,
+      ),
+    })
+  }
+
+  const handleQueued = (entry: QueueEntry) => {
+    if (mine) {
+      setMine({ ...mine, queue: [...mine.queue, entry] })
+    }
+  }
+
   return (
     <>
       {backLink}
@@ -113,7 +152,17 @@ function BookDetailsPage() {
         <div className={classes.branches}>
           <BranchCopiesList
             branches={book.branches}
-            selectedBranchId={branchId}
+            homeBranchId={homeBranchId}
+            value={branch?.branchId ?? null}
+            onChange={setChosenBranchId}
+          />
+          <HoldAction
+            bookId={book.id}
+            branch={branch}
+            mine={mine}
+            mineError={mineError}
+            onReserved={handleReserved}
+            onQueued={handleQueued}
           />
         </div>
       </div>

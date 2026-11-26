@@ -1,6 +1,7 @@
 import { afterEach, expect, test, vi } from 'vitest'
 import { setDevUser } from '../auth/session.ts'
 import { ApiError, apiFetch } from './client.ts'
+import { messages } from './messages.ts'
 
 afterEach(() => {
   setDevUser(null)
@@ -26,7 +27,7 @@ test('sends the dev user header when signed in through dev sign-in', async () =>
 test('throws ApiError with the ProblemDetails detail and errors', async () => {
   stubFetch(
     Response.json(
-      { detail: 'users.cannotChangeOwnRole', errors: { role: ['Required'] } },
+      { detail: 'Some text the backend sent.', errors: { role: ['Required'] } },
       { status: 409 },
     ),
   )
@@ -36,9 +37,17 @@ test('throws ApiError with the ProblemDetails detail and errors', async () => {
   await expect(request).rejects.toBeInstanceOf(ApiError)
   await expect(request).rejects.toMatchObject({
     status: 409,
-    message: 'users.cannotChangeOwnRole',
+    message: 'Some text the backend sent.',
     errors: { role: ['Required'] },
   })
+})
+
+test('translates a backend message key into Lithuanian', async () => {
+  stubFetch(Response.json({ detail: 'holds.limitReached' }, { status: 409 }))
+
+  await expect(apiFetch('/api/reservations', {}, 'failed')).rejects.toThrow(
+    messages['holds.limitReached'],
+  )
 })
 
 test('falls back to the given message when the error has no body', async () => {
