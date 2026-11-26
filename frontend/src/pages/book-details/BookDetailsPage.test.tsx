@@ -4,12 +4,14 @@ import { Route, Routes } from 'react-router'
 import { getBook } from '../../api/books.ts'
 import type { BookDetails } from '../../api/books.ts'
 import { ApiError } from '../../api/client.ts'
+import { getMyLoans } from '../../api/loans.ts'
 import { getMyReservations, reserve } from '../../api/reservations.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import BookDetailsPage from './BookDetailsPage.tsx'
 
 vi.mock('../../api/books.ts')
 vi.mock('../../api/reservations.ts')
+vi.mock('../../api/loans.ts')
 
 const book: BookDetails = {
   id: 7,
@@ -43,6 +45,7 @@ const book: BookDetails = {
 
 beforeEach(() => {
   vi.mocked(getBook).mockResolvedValue(book)
+  vi.mocked(getMyLoans).mockResolvedValue([])
   vi.mocked(getMyReservations).mockResolvedValue({
     reservations: [],
     queue: [],

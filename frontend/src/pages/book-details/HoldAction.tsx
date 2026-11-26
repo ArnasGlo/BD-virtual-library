@@ -4,12 +4,10 @@ import { Link } from 'react-router'
 import type { BranchCopies } from '../../api/books.ts'
 import { ApiError } from '../../api/client.ts'
 import { joinQueue, reserve } from '../../api/reservations.ts'
-import type {
-  MyReservations,
-  QueueEntry,
-  Reservation,
-} from '../../api/reservations.ts'
+import type { QueueEntry, Reservation } from '../../api/reservations.ts'
 import CopyCodeTail from '../../components/CopyCodeTail.tsx'
+import { formatDateTime } from '../../components/formatDateTime.ts'
+import type { MyHolds } from '../../components/myHolds.ts'
 import { formatPickupDeadline } from '../../components/pickupDeadline.ts'
 import classes from './HoldAction.module.css'
 
@@ -22,15 +20,18 @@ const text = {
   queued: 'Laukiate eilėje',
   queuedAt: (branch: string, position: number) =>
     `${branch}, vieta eilėje: ${position}.`,
-  myReservations: 'Mano rezervacijos',
-  mineFailed: 'Nepavyko patikrinti jūsų rezervacijų',
+  borrowed: 'Knyga paskolinta',
+  overdue: 'Vėluojate grąžinti knygą',
+  dueAt: (branch: string, date: string) => `${branch}, grąžinkite iki ${date}.`,
+  myBooks: 'Mano knygos',
+  mineFailed: 'Nepavyko patikrinti jūsų knygų',
   failed: 'Nepavyko',
 }
 
 type HoldActionProps = {
   bookId: number
   branch: BranchCopies | undefined
-  mine: MyReservations | undefined
+  mine: MyHolds | undefined
   mineError: Error | undefined
   onReserved: (reservation: Reservation) => void
   onQueued: (entry: QueueEntry) => void
@@ -59,11 +60,30 @@ function HoldAction({
     )
   }
 
-  const myReservations = (
-    <Anchor component={Link} to="/reservations" className={classes.link}>
-      {text.myReservations}
+  const myBooks = (
+    <Anchor component={Link} to="/my-books" className={classes.link}>
+      {text.myBooks}
     </Anchor>
   )
+
+  // A returned loan waiting for the librarian doesn't stop you holding the title again, as in the backend.
+  const loan = mine?.loans.find(
+    (l) => l.bookId === bookId && l.status === 'Active',
+  )
+  if (loan) {
+    return (
+      <Alert
+        color={loan.isOverdue ? 'red' : 'brand'}
+        title={loan.isOverdue ? text.overdue : text.borrowed}
+        className={classes.root}
+      >
+        <Text size="sm">
+          {text.dueAt(loan.branchNameLt, formatDateTime(loan.dueAt))}
+        </Text>
+        {myBooks}
+      </Alert>
+    )
+  }
 
   const reservation = mine?.reservations.find((r) => r.bookId === bookId)
   if (reservation) {
@@ -76,7 +96,7 @@ function HoldAction({
           )}
         </Text>
         <CopyCodeTail tail={reservation.copyCodeTail} />
-        {myReservations}
+        {myBooks}
       </Alert>
     )
   }
@@ -88,7 +108,7 @@ function HoldAction({
         <Text size="sm">
           {text.queuedAt(entry.branchNameLt, entry.position)}
         </Text>
-        {myReservations}
+        {myBooks}
       </Alert>
     )
   }

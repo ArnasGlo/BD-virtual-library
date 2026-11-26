@@ -2,7 +2,7 @@ import { Alert, Button, Group, Modal, Text } from '@mantine/core'
 import { useState } from 'react'
 import { ApiError } from '../../api/client.ts'
 import { cancelReservation, leaveQueue } from '../../api/reservations.ts'
-import type { HoldRow } from './holdRows.ts'
+import type { CancellableRow } from './holdRows.ts'
 
 const text = {
   reservation: {
@@ -25,9 +25,9 @@ const text = {
 
 type ConfirmHoldModalProps = {
   opened: boolean
-  row: HoldRow | null
+  row: CancellableRow | null
   onClose: () => void
-  onDone: (row: HoldRow) => void
+  onDone: (row: CancellableRow) => void
   // 404/409: the row changed on the server (expired, or the queue place became a reservation).
   onOutdated: () => void
 }
@@ -51,7 +51,7 @@ function ConfirmHoldModal({
     }
   }
 
-  async function handleConfirm(row: HoldRow) {
+  async function handleConfirm(row: CancellableRow) {
     setBusy(true)
     setError(null)
     try {

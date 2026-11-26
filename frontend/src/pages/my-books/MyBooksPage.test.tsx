@@ -1,6 +1,8 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ApiError } from '../../api/client.ts'
+import { extendLoan, getMyLoans } from '../../api/loans.ts'
+import type { MyLoan } from '../../api/loans.ts'
 import {
   cancelReservation,
   getMyReservations,
@@ -8,9 +10,43 @@ import {
 } from '../../api/reservations.ts'
 import type { QueueEntry, Reservation } from '../../api/reservations.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
-import ReservationsPage from './ReservationsPage.tsx'
+import MyBooksPage from './MyBooksPage.tsx'
 
 vi.mock('../../api/reservations.ts')
+vi.mock('../../api/loans.ts')
+
+const loan: MyLoan = {
+  id: 40,
+  bookId: 12,
+  title: 'Metai',
+  coverUrl: 'https://example.com/metai.jpg',
+  branchId: 1,
+  branchNameLt: 'Didlaukio g.',
+  dueAt: '2026-12-26T12:30:00Z',
+  status: 'Active',
+  isOverdue: false,
+  extensionsLeft: 2,
+  canExtend: true,
+}
+
+const overdue: MyLoan = {
+  ...loan,
+  id: 41,
+  bookId: 13,
+  title: 'Anykščių šilelis',
+  dueAt: '2026-11-20T09:00:00Z',
+  isOverdue: true,
+  canExtend: false,
+}
+
+const returned: MyLoan = {
+  ...loan,
+  id: 42,
+  bookId: 14,
+  title: 'Dievų miškas',
+  status: 'ReturnPending',
+  canExtend: false,
+}
 
 const reservation: Reservation = {
   id: 10,
@@ -34,6 +70,7 @@ const entry: QueueEntry = {
 }
 
 beforeEach(() => {
+  vi.mocked(getMyLoans).mockResolvedValue([])
   vi.mocked(getMyReservations).mockResolvedValue({
     reservations: [reservation],
     queue: [entry],
@@ -49,7 +86,7 @@ function row(title: string) {
 }
 
 test('lists reservations with the pickup day and queue places with the position', async () => {
-  renderWithRouter(<ReservationsPage />)
+  renderWithRouter(<MyBooksPage />)
 
   await screen.findByText('A Game of Thrones')
   const reserved = row('A Game of Thrones')
@@ -67,9 +104,100 @@ test('lists reservations with the pickup day and queue places with the position'
   ).toBeInTheDocument()
 })
 
+test('lists loans first, in the order the backend gives, with the due date and time', async () => {
+  vi.mocked(getMyLoans).mockResolvedValue([overdue, loan, returned])
+  renderWithRouter(<MyBooksPage />)
+
+  await screen.findByText('Metai')
+  const titles = screen
+    .getAllByRole('row')
+    .slice(1)
+    .map((r) => within(r).getAllByRole('link')[0].textContent)
+  expect(titles).toEqual([
+    'Anykščių šilelis',
+    'Metai',
+    'Dievų miškas',
+    'A Game of Thrones',
+    'Clean Code',
+  ])
+
+  const borrowed = row('Metai')
+  expect(borrowed).toHaveTextContent('Paskolinta')
+  // 12:30 UTC is 14:30 in Vilnius; nothing to pick up, so that column shows a dash.
+  expect(borrowed).toHaveTextContent('2026-12-26 14:30')
+  expect(borrowed).toHaveTextContent('Liko pratęsimų: 2')
+  expect(borrowed).toHaveTextContent('—')
+  expect(
+    within(borrowed).getByRole('button', { name: 'Pratęsti' }),
+  ).toBeInTheDocument()
+
+  const late = row('Anykščių šilelis')
+  expect(late).toHaveTextContent('Vėluoja')
+  expect(late).toHaveTextContent('2026-11-20 11:00')
+  expect(within(late).queryByRole('button')).not.toBeInTheDocument()
+})
+
+test('a returned loan waits for the librarian, with no due date or button', async () => {
+  vi.mocked(getMyLoans).mockResolvedValue([returned])
+  renderWithRouter(<MyBooksPage />)
+
+  await screen.findByText('Dievų miškas')
+  const waiting = row('Dievų miškas')
+  expect(waiting).toHaveTextContent('Grąžinta, laukia patvirtinimo')
+  expect(waiting).not.toHaveTextContent('2026-12-26')
+  expect(within(waiting).queryByRole('button')).not.toBeInTheDocument()
+})
+
+test('extends a loan and shows its new due date', async () => {
+  vi.mocked(getMyLoans).mockResolvedValue([loan])
+  vi.mocked(extendLoan).mockResolvedValue({
+    ...loan,
+    dueAt: '2027-01-09T12:30:00Z',
+    extensionsLeft: 1,
+  })
+  renderWithRouter(<MyBooksPage />)
+
+  await screen.findByText('Metai')
+  fireEvent.click(
+    within(row('Metai')).getByRole('button', { name: 'Pratęsti' }),
+  )
+
+  await vi.waitFor(() =>
+    expect(row('Metai')).toHaveTextContent('2027-01-09 14:30'),
+  )
+  expect(row('Metai')).toHaveTextContent('Liko pratęsimų: 1')
+  expect(extendLoan).toHaveBeenCalledWith(40)
+  expect(getMyLoans).toHaveBeenCalledTimes(1)
+})
+
+test('when the extension is refused, says why and reloads the list', async () => {
+  vi.mocked(getMyLoans).mockResolvedValue([loan])
+  vi.mocked(extendLoan).mockRejectedValue(
+    new ApiError(409, 'Šios knygos laukia kitas skaitytojas.'),
+  )
+  renderWithRouter(<MyBooksPage />)
+
+  await screen.findByText('Metai')
+  // The second load: someone queued meanwhile, so the backend no longer offers the extension.
+  vi.mocked(getMyLoans).mockResolvedValue([{ ...loan, canExtend: false }])
+  fireEvent.click(
+    within(row('Metai')).getByRole('button', { name: 'Pratęsti' }),
+  )
+
+  expect(
+    await screen.findByText('Šios knygos laukia kitas skaitytojas.'),
+  ).toBeInTheDocument()
+  await vi.waitFor(() =>
+    expect(
+      within(row('Metai')).queryByRole('button', { name: 'Pratęsti' }),
+    ).not.toBeInTheDocument(),
+  )
+  expect(getMyLoans).toHaveBeenCalledTimes(2)
+})
+
 test('cancels a reservation after confirming and removes its row', async () => {
   vi.mocked(cancelReservation).mockResolvedValue(null)
-  renderWithRouter(<ReservationsPage />)
+  renderWithRouter(<MyBooksPage />)
 
   await screen.findByText('A Game of Thrones')
   fireEvent.click(
@@ -90,7 +218,7 @@ test('cancels a reservation after confirming and removes its row', async () => {
 
 test('leaves the queue after confirming', async () => {
   vi.mocked(leaveQueue).mockResolvedValue(null)
-  renderWithRouter(<ReservationsPage />)
+  renderWithRouter(<MyBooksPage />)
 
   await screen.findByText('Clean Code')
   fireEvent.click(
@@ -111,7 +239,7 @@ test('keeps the row and shows why when cancelling fails', async () => {
   vi.mocked(cancelReservation).mockRejectedValue(
     new ApiError(409, 'Ši rezervacija jau nebegalioja.'),
   )
-  renderWithRouter(<ReservationsPage />)
+  renderWithRouter(<MyBooksPage />)
 
   await screen.findByText('A Game of Thrones')
   fireEvent.click(
@@ -130,7 +258,7 @@ test('keeps the row and shows why when cancelling fails', async () => {
 test('stays open while the request runs', async () => {
   // Never resolves, so the request stays in flight.
   vi.mocked(cancelReservation).mockReturnValue(new Promise(() => {}))
-  renderWithRouter(<ReservationsPage />)
+  renderWithRouter(<MyBooksPage />)
 
   await screen.findByText('A Game of Thrones')
   fireEvent.click(
@@ -150,7 +278,7 @@ test('reloads the list when the row is outdated on the server', async () => {
   vi.mocked(cancelReservation).mockRejectedValue(
     new ApiError(409, 'Ši rezervacija jau nebegalioja.'),
   )
-  renderWithRouter(<ReservationsPage />)
+  renderWithRouter(<MyBooksPage />)
 
   await screen.findByText('A Game of Thrones')
   // The second load: the sweep has expired the reservation meanwhile.
@@ -178,10 +306,12 @@ test('says when you hold nothing', async () => {
     reservations: [],
     queue: [],
   })
-  renderWithRouter(<ReservationsPage />)
+  renderWithRouter(<MyBooksPage />)
 
   expect(
-    await screen.findByText('Neturite rezervacijų ir nelaukiate eilėje.'),
+    await screen.findByText(
+      'Neturite pasiskolintų ar rezervuotų knygų ir nelaukiate eilėje.',
+    ),
   ).toBeInTheDocument()
   expect(
     screen.getByRole('link', { name: 'Ieškoti knygų kataloge' }),
@@ -192,7 +322,7 @@ test('shows a load error', async () => {
   vi.mocked(getMyReservations).mockRejectedValue(
     new Error('Nepavyko įkelti rezervacijų.'),
   )
-  renderWithRouter(<ReservationsPage />)
+  renderWithRouter(<MyBooksPage />)
 
   expect(
     await screen.findByText('Nepavyko įkelti rezervacijų.'),

@@ -19,7 +19,7 @@ export type NavItem = {
 // The sidebar renders this list; a new page adds an entry here and a route in App.tsx.
 export const navItems: NavItem[] = [
   { label: 'Katalogas', path: '/', icon: MdMenuBook },
-  { label: 'Mano rezervacijos', path: '/reservations', icon: MdHistory },
+  { label: 'Mano knygos', path: '/my-books', icon: MdHistory },
   { label: 'Skenuoti QR', path: '/scan', icon: MdQrCodeScanner },
   {
     label: 'Grąžinimai',

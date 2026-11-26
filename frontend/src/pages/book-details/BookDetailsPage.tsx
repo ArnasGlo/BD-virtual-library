@@ -4,10 +4,10 @@ import { MdArrowBack } from 'react-icons/md'
 import { Link, useParams } from 'react-router'
 import { getBook } from '../../api/books.ts'
 import { ApiError } from '../../api/client.ts'
-import { getMyReservations } from '../../api/reservations.ts'
 import type { QueueEntry, Reservation } from '../../api/reservations.ts'
 import BookCover from '../../components/BookCover.tsx'
 import { languageLabels } from '../../components/languageLabels.ts'
+import { getMyHolds } from '../../components/myHolds.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import { useSelectedBranch } from '../../hooks/useSelectedBranch.ts'
 import BranchCopiesList from './BranchCopiesList.tsx'
@@ -41,7 +41,7 @@ function BookDetailsPage() {
     error: mineError,
     setData: setMine,
     reload: reloadMine,
-  } = useApiData((signal) => getMyReservations(signal), [])
+  } = useApiData((signal) => getMyHolds(signal), [])
 
   const backLink = (
     <Anchor component={Link} to="/" className={classes.back}>

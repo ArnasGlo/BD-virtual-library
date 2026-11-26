@@ -26,6 +26,37 @@ export function borrow(code: string) {
   )
 }
 
+// Mirrors MyLoanDto in the backend. isOverdue and canExtend come from the backend's rules.
+export type MyLoan = {
+  id: number
+  bookId: number
+  title: string
+  coverUrl: string
+  branchId: number
+  branchNameLt: string
+  dueAt: string
+  status: LoanStatus
+  isOverdue: boolean
+  extensionsLeft: number
+  canExtend: boolean
+}
+
+export function getMyLoans(signal?: AbortSignal) {
+  return apiFetch<MyLoan[]>(
+    '/api/me/loans',
+    { signal },
+    'Nepavyko įkelti paskolų.',
+  )
+}
+
+export function extendLoan(id: number) {
+  return apiFetch<MyLoan>(
+    `/api/loans/${id}/extend`,
+    { method: 'POST' },
+    'Nepavyko pratęsti paskolos.',
+  )
+}
+
 export function returnCopy(code: string) {
   return apiFetch<Loan>(
     '/api/loans/return',

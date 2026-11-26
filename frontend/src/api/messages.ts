@@ -24,7 +24,7 @@ export const messages: Record<string, string> = {
   'loans.copyNotAvailable':
     'Šio egzemplioriaus dabar pasiskolinti negalima: jis paskolintas arba rezervuotas kitam skaitytojui.',
   'loans.otherCopyReserved':
-    'Jums rezervuotas kitas šios knygos egzempliorius. Jo kodo pabaigą rasite puslapyje „Mano rezervacijos“.',
+    'Jums rezervuotas kitas šios knygos egzempliorius. Jo kodo pabaigą rasite puslapyje „Mano knygos“.',
   'loans.copyTaken': 'Šį egzempliorių ką tik paėmė kitas skaitytojas.',
   'loans.notYourLoan': 'Šio egzemplioriaus nesate pasiskolinę.',
   'loans.alreadyReturned':

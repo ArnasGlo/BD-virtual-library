@@ -25,9 +25,13 @@ function renderAs(role: UserRole) {
   )
 }
 
-test('students see the scan page but not the staff returns page', () => {
+test('students see their books and the scan page but not the staff returns page', () => {
   renderAs('Student')
 
+  expect(screen.getByRole('link', { name: 'Mano knygos' })).toHaveAttribute(
+    'href',
+    '/my-books',
+  )
   expect(screen.getByRole('link', { name: 'Skenuoti QR' })).toBeInTheDocument()
   expect(
     screen.queryByRole('link', { name: 'Grąžinimai' }),
