@@ -11,7 +11,8 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, HoldRule
     private const int MaxReserveAttempts = 2;
 
     private static readonly Expression<Func<Reservation, ReservationDto>> _toDto = r => new ReservationDto(
-        r.Id, r.Copy.BookId, r.Copy.Book.Title, r.Copy.Book.CoverUrl, r.Copy.BranchId, r.Copy.Branch.NameLt, r.ExpiresAt);
+        r.Id, r.Copy.BookId, r.Copy.Book.Title, r.Copy.Book.CoverUrl, r.Copy.BranchId, r.Copy.Branch.NameLt, r.ExpiresAt,
+        r.Copy.Code.Substring(CopyCode.Length - 4));
 
     public async Task<Result<ReservationDto>> ReserveAsync(Guid userId, int bookId, int branchId, CancellationToken ct)
     {

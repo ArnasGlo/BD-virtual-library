@@ -1,0 +1,249 @@
+using System.Linq.Expressions;
+using Library.Api.Data;
+using Library.Api.Data.Models;
+using Library.Api.Dtos;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+
+namespace Library.Api.Services;
+
+public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds, IOptions<LibraryOptions> options) : ILoanService
+{
+    private static readonly Expression<Func<Loan, LoanDto>> _toDto = l => new LoanDto(
+        l.Id, l.Copy.BookId, l.Copy.Book.Title, l.Copy.Book.CoverUrl, l.Copy.BranchId, l.Copy.Branch.NameLt,
+        l.BorrowedAt, l.DueAt, l.ExtensionCount, l.ReturnedAt, l.Status);
+
+    private LibraryOptions Rules => options.Value;
+
+    public async Task<Result<CopyScanDto>> ScanAsync(Guid userId, string code, CancellationToken ct)
+    {
+        var normalized = CopyCode.Normalize(code);
+        var scan = await db.Copies.AsNoTracking()
+            .Where(c => c.Code == normalized)
+            .Select(c => new
+            {
+                Copy = new CopyScanDto(c.BookId, c.Book.Title, c.Book.Author, c.Book.CoverUrl, c.BranchId, c.Branch.NameLt, c.State, CopyAction.None),
+                IsMyLoan = db.Loans.Any(l => l.CopyId == c.Id && l.UserId == userId && l.Status == LoanStatus.Active),
+                IsReservedForMe = db.Reservations.Any(r => r.CopyId == c.Id && r.UserId == userId && r.Status == ReservationStatus.Active),
+            })
+            .SingleOrDefaultAsync(ct);
+        if (scan is null)
+        {
+            return new ServiceError(ErrorKind.NotFound, MessageKeys.CopyNotFound);
+        }
+
+        // Only what the copy's state allows; the hold rules (limit, overdue, one per title) answer on borrow.
+        var action = scan.IsMyLoan ? CopyAction.Return
+            : scan.Copy.State == CopyState.Available || scan.IsReservedForMe ? CopyAction.Borrow
+            : CopyAction.None;
+        return scan.Copy with { Action = action };
+    }
+
+    public async Task<Result<LoanDto>> BorrowAsync(Guid userId, string code, CancellationToken ct)
+    {
+        var now = time.GetUtcNow();
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var normalized = CopyCode.Normalize(code);
+        var copy = await db.Copies.SingleOrDefaultAsync(c => c.Code == normalized, ct);
+        if (copy is null)
+        {
+            return new ServiceError(ErrorKind.NotFound, MessageKeys.CopyNotFound);
+        }
+
+        var reservation = await db.Reservations
+            .SingleOrDefaultAsync(r => r.CopyId == copy.Id && r.Status == ReservationStatus.Active, ct);
+        var canTake = copy.State == CopyState.Available
+            || (copy.State == CopyState.Reserved && reservation?.UserId == userId);
+        if (!canTake)
+        {
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.CopyNotAvailable);
+        }
+
+        // A reservation holds one specific copy. Taking another one off the shelf would leave the reserved one held
+        // for nobody, so the student is told to look for the reserved copy's code instead.
+        if (reservation is null && await db.Reservations.AnyAsync(r => r.UserId == userId && r.Status == ReservationStatus.Active
+                && r.Copy.BookId == copy.BookId && r.Copy.BranchId == copy.BranchId, ct))
+        {
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.OtherCopyReserved);
+        }
+
+        // The person's own reservation becomes this loan, so it isn't counted as a second hold of the title.
+        var holdError = await holds.LockUserAndCheckCanHoldAsync(userId, copy.BookId, now, except: reservation, ct);
+        if (holdError is not null)
+        {
+            return holdError;
+        }
+
+        reservation?.Status = ReservationStatus.PickedUp;
+        copy.State = CopyState.Borrowed;
+        var loan = new Loan { Copy = copy, UserId = userId, BorrowedAt = now, DueAt = now.AddDays(Rules.LoanDays) };
+        db.Loans.Add(loan);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            await transaction.CommitAsync(ct);
+        }
+        catch (DbUpdateException e) when (HoldRules.IsLostRace(e))
+        {
+            // Someone else took this copy between our read and our save: their xmin change or open loan won.
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.LoanCopyTaken);
+        }
+
+        return await GetLoanDtoAsync(loan.Id, ct);
+    }
+
+    public async Task<Result<LoanDto>> ReturnAsync(Guid userId, string code, CancellationToken ct)
+    {
+        var normalized = CopyCode.Normalize(code);
+        var copy = await db.Copies.SingleOrDefaultAsync(c => c.Code == normalized, ct);
+        if (copy is null)
+        {
+            return new ServiceError(ErrorKind.NotFound, MessageKeys.CopyNotFound);
+        }
+
+        var loan = await db.Loans.SingleOrDefaultAsync(l => l.CopyId == copy.Id && l.UserId == userId
+            && (l.Status == LoanStatus.Active || l.Status == LoanStatus.ReturnPending), ct);
+        if (loan is null)
+        {
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.NotYourLoan);
+        }
+
+        if (loan.Status == LoanStatus.ReturnPending)
+        {
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.AlreadyReturned);
+        }
+
+        // The book is on the return shelf now: the loan stops counting as a hold, but stays open until a librarian
+        // confirms it, so the student is still responsible for it.
+        loan.Status = LoanStatus.ReturnPending;
+        loan.ReturnedAt = time.GetUtcNow();
+        copy.State = CopyState.ReturnPending;
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException e) when (HoldRules.IsLostRace(e))
+        {
+            // A double click: the other request returned it first.
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.AlreadyReturned);
+        }
+
+        return await GetLoanDtoAsync(loan.Id, ct);
+    }
+
+    // Two extends at once both read the same due date and write the same new one, so a double click can't extend twice.
+    public async Task<Result<LoanDto>> ExtendAsync(Guid userId, int loanId, CancellationToken ct)
+    {
+        var now = time.GetUtcNow();
+        // Filtered by owner, so someone else's loan looks the same as one that doesn't exist.
+        var loan = await db.Loans.Include(l => l.Copy).SingleOrDefaultAsync(l => l.Id == loanId && l.UserId == userId, ct);
+        if (loan is null)
+        {
+            return new ServiceError(ErrorKind.NotFound, MessageKeys.LoanNotFound);
+        }
+
+        var error = loan switch
+        {
+            { Status: not LoanStatus.Active } => MessageKeys.LoanNotActive,
+            _ when loan.DueAt < now => MessageKeys.LoanOverdue,
+            _ when loan.ExtensionCount >= Rules.MaxExtensions => MessageKeys.ExtensionLimit,
+            _ => null,
+        };
+        // Someone waiting for this title at this branch gets the copy back on time instead.
+        if (error is null && await db.QueueEntries.AnyAsync(q => q.BookId == loan.Copy.BookId && q.BranchId == loan.Copy.BranchId, ct))
+        {
+            error = MessageKeys.QueueWaiting;
+        }
+
+        if (error is not null)
+        {
+            return new ServiceError(ErrorKind.Conflict, error);
+        }
+
+        loan.DueAt = loan.DueAt.AddDays(Rules.ExtensionDays);
+        loan.ExtensionCount++;
+        await db.SaveChangesAsync(ct);
+        return await GetLoanDtoAsync(loan.Id, ct);
+    }
+
+    public async Task<Result> ConfirmReturnAsync(Guid librarianId, string code, CancellationToken ct)
+    {
+        var now = time.GetUtcNow();
+        var normalized = CopyCode.Normalize(code);
+        var copy = await db.Copies.SingleOrDefaultAsync(c => c.Code == normalized, ct);
+        if (copy is null)
+        {
+            return new ServiceError(ErrorKind.NotFound, MessageKeys.CopyNotFound);
+        }
+
+        var loan = await db.Loans.SingleOrDefaultAsync(l => l.CopyId == copy.Id && l.Status == LoanStatus.ReturnPending, ct);
+        if (loan is null)
+        {
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.NotReturnPending);
+        }
+
+        loan.Status = LoanStatus.Closed;
+        loan.ConfirmedAt = now;
+        loan.ConfirmedById = librarianId;
+        await holds.ReleaseCopyAsync(copy, now, ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException e) when (HoldRules.IsLostRace(e))
+        {
+            // Another librarian confirmed it (or marked it lost) first.
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.NotReturnPending);
+        }
+
+        return Result.Success;
+    }
+
+    public async Task<List<PendingReturnDto>> GetPendingAsync(CancellationToken ct)
+    {
+        var mismatchBy = MismatchCutoff();
+        return await db.Loans.AsNoTracking()
+            .Where(l => l.Status == LoanStatus.ReturnPending)
+            .OrderBy(l => l.ReturnedAt).ThenBy(l => l.Id)
+            .Select(l => new PendingReturnDto(
+                l.Id, l.Copy.Code, l.Copy.BookId, l.Copy.Book.Title, l.User.DisplayName, l.Copy.Branch.NameLt,
+                l.ReturnedAt!.Value, l.ReturnedAt <= mismatchBy))
+            .ToListAsync(ct);
+    }
+
+    // Only a mismatch: a book not found on the shelf days after its return scan. The person's limit slot was
+    // already freed by the return; compensation happens outside the app (VIKO rule 25.2).
+    public async Task<Result> MarkLostAsync(int loanId, CancellationToken ct)
+    {
+        var loan = await db.Loans.Include(l => l.Copy).SingleOrDefaultAsync(l => l.Id == loanId, ct);
+        if (loan is null)
+        {
+            return new ServiceError(ErrorKind.NotFound, MessageKeys.LoanNotFound);
+        }
+
+        if (loan.Status != LoanStatus.ReturnPending || loan.ReturnedAt > MismatchCutoff())
+        {
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.NotMismatch);
+        }
+
+        loan.Status = LoanStatus.Lost;
+        loan.Copy.State = CopyState.Lost;
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException e) when (HoldRules.IsLostRace(e))
+        {
+            // Another librarian confirmed it (found on the shelf) at the same moment.
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.NotMismatch);
+        }
+
+        return Result.Success;
+    }
+
+    // A return scanned at or before this moment and still unconfirmed is a mismatch.
+    private DateTimeOffset MismatchCutoff() => time.GetUtcNow().AddDays(-Rules.MismatchDays);
+
+    private Task<LoanDto> GetLoanDtoAsync(int loanId, CancellationToken ct) =>
+        db.Loans.AsNoTracking().Where(l => l.Id == loanId).Select(_toDto).SingleAsync(ct);
+}
