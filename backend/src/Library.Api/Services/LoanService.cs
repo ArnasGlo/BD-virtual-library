@@ -17,6 +17,7 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
 
     public async Task<Result<CopyScanDto>> ScanAsync(Guid userId, string code, CancellationToken ct)
     {
+        var now = time.GetUtcNow();
         var normalized = CopyCode.Normalize(code);
         var scan = await db.Copies.AsNoTracking()
             .Where(c => c.Code == normalized)
@@ -24,7 +25,8 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
             {
                 Copy = new CopyScanDto(c.BookId, c.Book.Title, c.Book.Author, c.Book.CoverUrl, c.BranchId, c.Branch.NameLt, c.State, CopyAction.None),
                 IsMyLoan = db.Loans.Any(l => l.CopyId == c.Id && l.UserId == userId && l.Status == LoanStatus.Active),
-                IsReservedForMe = db.Reservations.Any(r => r.CopyId == c.Id && r.UserId == userId && r.Status == ReservationStatus.Active),
+                IsReservedForMe = db.Reservations.Any(r => r.CopyId == c.Id && r.UserId == userId && r.Status == ReservationStatus.Active
+                    && r.ExpiresAt > now),
             })
             .SingleOrDefaultAsync(ct);
         if (scan is null)
@@ -50,8 +52,10 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
             return new ServiceError(ErrorKind.NotFound, MessageKeys.CopyNotFound);
         }
 
+        // Past its pickup deadline a reservation no longer holds the copy for its owner, even before the sweep job
+        // (every 10 minutes) expires it and passes the copy to the next person in the queue.
         var reservation = await db.Reservations
-            .SingleOrDefaultAsync(r => r.CopyId == copy.Id && r.Status == ReservationStatus.Active, ct);
+            .SingleOrDefaultAsync(r => r.CopyId == copy.Id && r.Status == ReservationStatus.Active && r.ExpiresAt > now, ct);
         var canTake = copy.State == CopyState.Available
             || (copy.State == CopyState.Reserved && reservation?.UserId == userId);
         if (!canTake)
@@ -62,17 +66,21 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
         // A reservation holds one specific copy. Taking another one off the shelf would leave the reserved one held
         // for nobody, so the student is told to look for the reserved copy's code instead.
         if (reservation is null && await db.Reservations.AnyAsync(r => r.UserId == userId && r.Status == ReservationStatus.Active
-                && r.Copy.BookId == copy.BookId && r.Copy.BranchId == copy.BranchId, ct))
+                && r.ExpiresAt > now && r.Copy.BookId == copy.BookId && r.Copy.BranchId == copy.BranchId, ct))
         {
             return new ServiceError(ErrorKind.Conflict, MessageKeys.OtherCopyReserved);
         }
 
         // The person's own reservation becomes this loan, so it isn't counted as a second hold of the title.
-        var holdError = await holds.LockUserAndCheckCanHoldAsync(userId, copy.BookId, now, except: reservation, ct);
+        var holdError = await holds.LockUserAndCheckCanHoldAsync(userId, copy.BookId, now, except: reservation, forBorrow: true, ct);
         if (holdError is not null)
         {
             return holdError;
         }
+
+        // They have the book now, so their place in a queue for it goes. Deleted after the lock above, inside the
+        // transaction: if the loan isn't saved, the place comes back with the rollback.
+        await db.QueueEntries.Where(q => q.UserId == userId && q.BookId == copy.BookId).ExecuteDeleteAsync(ct);
 
         reservation?.Status = ReservationStatus.PickedUp;
         copy.State = CopyState.Borrowed;
@@ -131,7 +139,8 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
         return await GetLoanDtoAsync(loan.Id, ct);
     }
 
-    // Two extends at once both read the same due date and write the same new one, so a double click can't extend twice.
+    // Two extends that overlap both read the same due date and write the same new one, so they count once. A second
+    // request sent after the first finished is a second extension; the button disappears or is disabled meanwhile.
     public async Task<Result<MyLoanDto>> ExtendAsync(Guid userId, int loanId, CancellationToken ct)
     {
         var now = time.GetUtcNow();
@@ -229,6 +238,16 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
 
         loan.Status = LoanStatus.Lost;
         loan.Copy.State = CopyState.Lost;
+        // Copies never move between branches, so with no copy left there, nobody in its queue could ever be served.
+        // Their places go, so they can hold the title at another branch (as JoinQueue refuses such a branch).
+        var copy = loan.Copy;
+        var copyLeft = await db.Copies.AnyAsync(c => c.BookId == copy.BookId && c.BranchId == copy.BranchId
+            && c.Id != copy.Id && c.State != CopyState.Lost, ct);
+        if (!copyLeft)
+        {
+            db.QueueEntries.RemoveRange(db.QueueEntries.Where(q => q.BookId == copy.BookId && q.BranchId == copy.BranchId));
+        }
+
         try
         {
             await db.SaveChangesAsync(ct);

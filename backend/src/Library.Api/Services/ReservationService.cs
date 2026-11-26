@@ -12,7 +12,7 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, HoldRule
 
     private static readonly Expression<Func<Reservation, ReservationDto>> _toDto = r => new ReservationDto(
         r.Id, r.Copy.BookId, r.Copy.Book.Title, r.Copy.Book.CoverUrl, r.Copy.BranchId, r.Copy.Branch.NameLt, r.ExpiresAt,
-        r.Copy.Code.Substring(CopyCode.Length - 4));
+        r.Copy.Code.Substring(r.Copy.Code.Length - 4));
 
     public async Task<Result<ReservationDto>> ReserveAsync(Guid userId, int bookId, int branchId, CancellationToken ct)
     {
@@ -218,6 +218,6 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, HoldRule
             return new ServiceError(ErrorKind.NotFound, MessageKeys.BranchNotFound);
         }
 
-        return await holds.LockUserAndCheckCanHoldAsync(userId, bookId, now, except: null, ct);
+        return await holds.LockUserAndCheckCanHoldAsync(userId, bookId, now, except: null, forBorrow: false, ct);
     }
 }

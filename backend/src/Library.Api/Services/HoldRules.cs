@@ -21,16 +21,17 @@ public class HoldRules(LibraryDbContext db, IOptions<LibraryOptions> options)
     // Must run inside the transaction that saves the hold: the lock on the person's own row makes a second request
     // from them (double click, two tabs) wait until the first commits, so it sees that hold and the checks hold.
     // A returned loan waiting for confirmation (ReturnPending) is no longer a hold: the book has been handed back.
-    // `except` is the reservation a borrow is picking up: it turns into the loan, so it isn't a second hold.
+    // `except` is the reservation a borrow is picking up: it turns into the loan, so it isn't a second hold. A borrow
+    // also replaces the person's own queue place for the title, so `forBorrow` leaves that out of the title check.
     public async Task<ServiceError?> LockUserAndCheckCanHoldAsync(
-        Guid userId, int bookId, DateTimeOffset now, Reservation? except, CancellationToken ct)
+        Guid userId, int bookId, DateTimeOffset now, Reservation? except, bool forBorrow, CancellationToken ct)
     {
         await db.Database.ExecuteSqlAsync($"""SELECT 1 FROM "Users" WHERE "Id" = {userId} FOR UPDATE""", ct);
 
         var exceptId = except?.Id;
         var loans = db.Loans.Where(l => l.UserId == userId && l.Status == LoanStatus.Active);
         var reservations = db.Reservations.Where(r => r.UserId == userId && r.Status == ReservationStatus.Active && r.Id != exceptId);
-        var queueEntries = db.QueueEntries.Where(q => q.UserId == userId);
+        var queueEntries = db.QueueEntries.Where(q => q.UserId == userId && !(forBorrow && q.BookId == bookId));
 
         // By due date, not the stored Overdue copy state, so it doesn't wait for the daily job.
         if (await loans.AnyAsync(l => l.DueAt < now, ct))
