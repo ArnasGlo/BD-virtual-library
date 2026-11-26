@@ -8,7 +8,8 @@ public interface ILoanService
     Task<Result<CopyScanDto>> ScanAsync(Guid userId, string code, CancellationToken ct);
     Task<Result<LoanDto>> BorrowAsync(Guid userId, string code, CancellationToken ct);
     Task<Result<LoanDto>> ReturnAsync(Guid userId, string code, CancellationToken ct);
-    Task<Result<LoanDto>> ExtendAsync(Guid userId, int loanId, CancellationToken ct);
+    Task<Result<MyLoanDto>> ExtendAsync(Guid userId, int loanId, CancellationToken ct);
+    Task<List<MyLoanDto>> GetMineAsync(Guid userId, CancellationToken ct);
 
     // Staff only (the controller enforces the role).
     Task<Result> ConfirmReturnAsync(Guid librarianId, string code, CancellationToken ct);

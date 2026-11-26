@@ -132,7 +132,7 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
     }
 
     // Two extends at once both read the same due date and write the same new one, so a double click can't extend twice.
-    public async Task<Result<LoanDto>> ExtendAsync(Guid userId, int loanId, CancellationToken ct)
+    public async Task<Result<MyLoanDto>> ExtendAsync(Guid userId, int loanId, CancellationToken ct)
     {
         var now = time.GetUtcNow();
         // Filtered by owner, so someone else's loan looks the same as one that doesn't exist.
@@ -142,28 +142,29 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
             return new ServiceError(ErrorKind.NotFound, MessageKeys.LoanNotFound);
         }
 
-        var error = loan switch
+        var queueWaiting = await db.QueueEntries.AnyAsync(q => q.BookId == loan.Copy.BookId && q.BranchId == loan.Copy.BranchId, ct);
+        var refusal = ExtendRefusal(loan.Status, loan.DueAt, loan.ExtensionCount, queueWaiting, now);
+        if (refusal is not null)
         {
-            { Status: not LoanStatus.Active } => MessageKeys.LoanNotActive,
-            _ when loan.DueAt < now => MessageKeys.LoanOverdue,
-            _ when loan.ExtensionCount >= Rules.MaxExtensions => MessageKeys.ExtensionLimit,
-            _ => null,
-        };
-        // Someone waiting for this title at this branch gets the copy back on time instead.
-        if (error is null && await db.QueueEntries.AnyAsync(q => q.BookId == loan.Copy.BookId && q.BranchId == loan.Copy.BranchId, ct))
-        {
-            error = MessageKeys.QueueWaiting;
-        }
-
-        if (error is not null)
-        {
-            return new ServiceError(ErrorKind.Conflict, error);
+            return new ServiceError(ErrorKind.Conflict, refusal);
         }
 
         loan.DueAt = loan.DueAt.AddDays(Rules.ExtensionDays);
         loan.ExtensionCount++;
         await db.SaveChangesAsync(ct);
-        return await GetLoanDtoAsync(loan.Id, ct);
+        return (await GetMyLoanDtosAsync(db.Loans.Where(l => l.Id == loan.Id), now, ct)).Single();
+    }
+
+    public async Task<List<MyLoanDto>> GetMineAsync(Guid userId, CancellationToken ct)
+    {
+        // Loans still out first, the one due soonest (an overdue one) at the top; then returns waiting for a librarian,
+        // which the student is still responsible for. Confirmed loans are history and not listed.
+        var mine = db.Loans
+            .Where(l => l.UserId == userId && (l.Status == LoanStatus.Active || l.Status == LoanStatus.ReturnPending))
+            .OrderBy(l => l.Status != LoanStatus.Active)
+            .ThenBy(l => l.Status == LoanStatus.Active ? l.DueAt : l.ReturnedAt)
+            .ThenBy(l => l.Id);
+        return await GetMyLoanDtosAsync(mine, time.GetUtcNow(), ct);
     }
 
     public async Task<Result> ConfirmReturnAsync(Guid librarianId, string code, CancellationToken ct)
@@ -240,6 +241,42 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
 
         return Result.Success;
     }
+
+    private async Task<List<MyLoanDto>> GetMyLoanDtosAsync(IQueryable<Loan> loans, DateTimeOffset now, CancellationToken ct)
+    {
+        var rows = await loans.AsNoTracking()
+            .Select(l => new
+            {
+                l.Id,
+                l.Copy.BookId,
+                l.Copy.Book.Title,
+                l.Copy.Book.CoverUrl,
+                l.Copy.BranchId,
+                BranchNameLt = l.Copy.Branch.NameLt,
+                l.DueAt,
+                l.Status,
+                l.ExtensionCount,
+                QueueWaiting = db.QueueEntries.Any(q => q.BookId == l.Copy.BookId && q.BranchId == l.Copy.BranchId),
+            })
+            .ToListAsync(ct);
+        return
+        [
+            .. rows.Select(r => new MyLoanDto(
+                r.Id, r.BookId, r.Title, r.CoverUrl, r.BranchId, r.BranchNameLt, r.DueAt, r.Status,
+                IsOverdue: r.Status == LoanStatus.Active && r.DueAt < now,
+                ExtensionsLeft: Math.Max(0, Rules.MaxExtensions - r.ExtensionCount),
+                CanExtend: ExtendRefusal(r.Status, r.DueAt, r.ExtensionCount, r.QueueWaiting, now) is null)),
+        ];
+    }
+
+    // Why a loan can't be extended now, or null if it can. One rule for the extend endpoint and the list's button.
+    // Someone waiting for the title at that branch gets the copy back on time instead of after an extension.
+    private string? ExtendRefusal(LoanStatus status, DateTimeOffset dueAt, int extensionCount, bool queueWaiting, DateTimeOffset now) =>
+        status != LoanStatus.Active ? MessageKeys.LoanNotActive
+        : dueAt < now ? MessageKeys.LoanOverdue
+        : extensionCount >= Rules.MaxExtensions ? MessageKeys.ExtensionLimit
+        : queueWaiting ? MessageKeys.QueueWaiting
+        : null;
 
     // A return scanned at or before this moment and still unconfirmed is a mismatch.
     private DateTimeOffset MismatchCutoff() => time.GetUtcNow().AddDays(-Rules.MismatchDays);

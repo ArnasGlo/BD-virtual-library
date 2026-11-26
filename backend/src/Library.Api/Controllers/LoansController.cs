@@ -19,7 +19,7 @@ public class LoansController(ILoanService loans) : ControllerBase
         this.ToActionResult(await loans.ReturnAsync(User.GetUserId(), request.Code!, ct));
 
     [HttpPost("{id:int}/extend")]
-    public async Task<ActionResult<LoanDto>> ExtendAsync(int id, CancellationToken ct) =>
+    public async Task<ActionResult<MyLoanDto>> ExtendAsync(int id, CancellationToken ct) =>
         this.ToActionResult(await loans.ExtendAsync(User.GetUserId(), id, ct));
 
     [Authorize(Policy = Policies.Librarian)]
