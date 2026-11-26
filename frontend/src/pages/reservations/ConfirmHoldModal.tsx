@@ -1,5 +1,6 @@
 import { Alert, Button, Group, Modal, Text } from '@mantine/core'
 import { useState } from 'react'
+import { ApiError } from '../../api/client.ts'
 import { cancelReservation, leaveQueue } from '../../api/reservations.ts'
 import type { HoldRow } from './holdRows.ts'
 
@@ -27,46 +28,30 @@ type ConfirmHoldModalProps = {
   row: HoldRow | null
   onClose: () => void
   onDone: (row: HoldRow) => void
+  // 404/409: the row changed on the server (expired, or the queue place became a reservation).
+  onOutdated: () => void
 }
 
+// The page keys this per row, so busy and error start fresh for each one.
 function ConfirmHoldModal({
   opened,
   row,
   onClose,
   onDone,
+  onOutdated,
 }: ConfirmHoldModalProps) {
-  return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      title={row ? text[row.kind].title : ''}
-      centered
-      closeButtonProps={{ 'aria-label': text.close }}
-    >
-      {/* Keyed per row, so an error from one row doesn't show on the next. */}
-      {row && (
-        <ConfirmHoldForm
-          key={`${row.kind}-${row.hold.id}`}
-          row={row}
-          onClose={onClose}
-          onDone={onDone}
-        />
-      )}
-    </Modal>
-  )
-}
-
-type ConfirmHoldFormProps = {
-  row: HoldRow
-  onClose: () => void
-  onDone: (row: HoldRow) => void
-}
-
-function ConfirmHoldForm({ row, onClose, onDone }: ConfirmHoldFormProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  async function handleConfirm() {
+  // Escape, a click outside, the X and "Grįžti" all come here. Staying open while the request runs keeps
+  // one request at a time, so a late answer can't close another row's dialog or bring back a removed row.
+  function handleClose() {
+    if (!busy) {
+      onClose()
+    }
+  }
+
+  async function handleConfirm(row: HoldRow) {
     setBusy(true)
     setError(null)
     try {
@@ -75,30 +60,51 @@ function ConfirmHoldForm({ row, onClose, onDone }: ConfirmHoldFormProps) {
       } else {
         await leaveQueue(row.hold.id)
       }
+      setBusy(false)
       onDone(row)
     } catch (err) {
       setError((err as Error).message)
       setBusy(false)
+      if (
+        err instanceof ApiError &&
+        (err.status === 404 || err.status === 409)
+      ) {
+        onOutdated()
+      }
     }
   }
 
   return (
-    <>
-      <Text size="sm">{text[row.kind].body(row.hold.title)}</Text>
-      {error && (
-        <Alert color="red" title={text.failed} mt="md">
-          {error}
-        </Alert>
+    <Modal
+      opened={opened}
+      onClose={handleClose}
+      title={row ? text[row.kind].title : ''}
+      centered
+      closeButtonProps={{ 'aria-label': text.close, disabled: busy }}
+    >
+      {row && (
+        <>
+          <Text size="sm">{text[row.kind].body(row.hold.title)}</Text>
+          {error && (
+            <Alert color="red" title={text.failed} mt="md">
+              {error}
+            </Alert>
+          )}
+          <Group justify="flex-end" mt="lg">
+            <Button variant="default" onClick={handleClose} disabled={busy}>
+              {text.back}
+            </Button>
+            <Button
+              color="red"
+              loading={busy}
+              onClick={() => handleConfirm(row)}
+            >
+              {text[row.kind].confirm}
+            </Button>
+          </Group>
+        </>
       )}
-      <Group justify="flex-end" mt="lg">
-        <Button variant="default" onClick={onClose} disabled={busy}>
-          {text.back}
-        </Button>
-        <Button color="red" loading={busy} onClick={handleConfirm}>
-          {text[row.kind].confirm}
-        </Button>
-      </Group>
-    </>
+    </Modal>
   )
 }
 

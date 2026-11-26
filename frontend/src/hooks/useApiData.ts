@@ -10,6 +10,8 @@ type ApiState<T> = {
 type ApiData<T> = ApiState<T> & {
   // Replaces the loaded data after a save, so the page doesn't refetch.
   setData: (data: T) => void
+  // Loads again, keeping the current data on screen until the new data arrives.
+  reload: () => void
 }
 
 export function useApiData<T>(
@@ -21,6 +23,7 @@ export function useApiData<T>(
     error: undefined,
     loading: true,
   })
+  const [version, setVersion] = useState(0)
 
   // The caller lists what `load` depends on, as with useMemo, so the rule can't check it here.
   /* oxlint-disable react/exhaustive-deps */
@@ -41,11 +44,12 @@ export function useApiData<T>(
       },
     )
     return () => controller.abort()
-  }, deps)
+  }, [...deps, version])
   /* oxlint-enable react/exhaustive-deps */
 
   const setData = (data: T) =>
     setState({ data, error: undefined, loading: false })
+  const reload = () => setVersion((v) => v + 1)
 
-  return { ...state, setData }
+  return { ...state, setData, reload }
 }

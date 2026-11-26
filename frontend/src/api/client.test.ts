@@ -50,6 +50,14 @@ test('translates a backend message key into Lithuanian', async () => {
   )
 })
 
+test('does not treat inherited object names as message keys', async () => {
+  stubFetch(Response.json({ detail: 'constructor' }, { status: 409 }))
+
+  await expect(apiFetch('/api/a', {}, 'failed')).rejects.toThrow(
+    /^constructor$/,
+  )
+})
+
 test('falls back to the given message when the error has no body', async () => {
   stubFetch(new Response(null, { status: 502 }))
 

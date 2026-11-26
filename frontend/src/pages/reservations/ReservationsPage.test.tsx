@@ -125,6 +125,52 @@ test('keeps the row and shows why when cancelling fails', async () => {
   expect(row('A Game of Thrones')).toBeInTheDocument()
 })
 
+test('stays open while the request runs', async () => {
+  // Never resolves, so the request stays in flight.
+  vi.mocked(cancelReservation).mockReturnValue(new Promise(() => {}))
+  renderWithRouter(<ReservationsPage />)
+
+  await screen.findByText('A Game of Thrones')
+  fireEvent.click(
+    within(row('A Game of Thrones')).getByRole('button', { name: 'Atšaukti' }),
+  )
+  const dialog = await screen.findByRole('dialog')
+  fireEvent.click(
+    within(dialog).getByRole('button', { name: 'Atšaukti rezervaciją' }),
+  )
+  fireEvent.keyDown(dialog, { key: 'Escape' })
+
+  expect(screen.getByRole('dialog')).toBeInTheDocument()
+  expect(within(dialog).getByRole('button', { name: 'Grįžti' })).toBeDisabled()
+})
+
+test('reloads the list when the row is outdated on the server', async () => {
+  vi.mocked(cancelReservation).mockRejectedValue(
+    new ApiError(409, 'Ši rezervacija jau nebegalioja.'),
+  )
+  renderWithRouter(<ReservationsPage />)
+
+  await screen.findByText('A Game of Thrones')
+  // The second load: the sweep has expired the reservation meanwhile.
+  vi.mocked(getMyReservations).mockResolvedValue({
+    reservations: [],
+    queue: [entry],
+  })
+  fireEvent.click(
+    within(row('A Game of Thrones')).getByRole('button', { name: 'Atšaukti' }),
+  )
+  fireEvent.click(
+    await screen.findByRole('button', { name: 'Atšaukti rezervaciją' }),
+  )
+
+  await vi.waitFor(() =>
+    expect(
+      screen.queryByRole('row', { name: /A Game of Thrones/ }),
+    ).not.toBeInTheDocument(),
+  )
+  expect(getMyReservations).toHaveBeenCalledTimes(2)
+})
+
 test('says when you hold nothing', async () => {
   vi.mocked(getMyReservations).mockResolvedValue({
     reservations: [],
