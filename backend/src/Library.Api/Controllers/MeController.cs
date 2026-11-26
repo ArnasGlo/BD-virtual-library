@@ -7,9 +7,13 @@ namespace Library.Api.Controllers;
 
 [ApiController]
 [Route("api/me")]
-public class MeController(IUserService users) : ControllerBase
+public class MeController(IUserService users, ILoanService loans) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<UserDto>> GetAsync(CancellationToken ct) =>
         Ok(await users.GetMeAsync(User.GetUserId(), ct));
+
+    [HttpGet("loans")]
+    public async Task<ActionResult<List<MyLoanDto>>> GetLoansAsync(CancellationToken ct) =>
+        Ok(await loans.GetMineAsync(User.GetUserId(), ct));
 }
