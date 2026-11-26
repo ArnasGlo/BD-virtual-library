@@ -1,0 +1,23 @@
+.root {
+  max-width: 420px;
+}
+
+.camera {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--app-text);
+}
+
+.manual {
+  margin-top: 16px;
+}
+
+.input {
+  flex: 1;
+}
+
+/* Lines the button up with the input, below the label. */
+.submit {
+  margin-top: 25px;
+}

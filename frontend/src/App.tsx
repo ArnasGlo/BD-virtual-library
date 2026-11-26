@@ -11,6 +11,7 @@ const BookDetailsPage = lazy(
 const ReservationsPage = lazy(
   () => import('./pages/reservations/ReservationsPage.tsx'),
 )
+const ScanPage = lazy(() => import('./pages/scan/ScanPage.tsx'))
 
 function App() {
   return (
@@ -21,6 +22,7 @@ function App() {
             <Route index element={<CatalogPage />} />
             <Route path="books/:id" element={<BookDetailsPage />} />
             <Route path="reservations" element={<ReservationsPage />} />
+            <Route path="scan" element={<ScanPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

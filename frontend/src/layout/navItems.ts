@@ -1,5 +1,5 @@
 import type { IconType } from 'react-icons'
-import { MdHistory, MdMenuBook } from 'react-icons/md'
+import { MdHistory, MdMenuBook, MdQrCodeScanner } from 'react-icons/md'
 
 export type NavItem = {
   label: string
@@ -11,4 +11,5 @@ export type NavItem = {
 export const navItems: NavItem[] = [
   { label: 'Katalogas', path: '/', icon: MdMenuBook },
   { label: 'Mano rezervacijos', path: '/reservations', icon: MdHistory },
+  { label: 'Skenuoti QR', path: '/scan', icon: MdQrCodeScanner },
 ]

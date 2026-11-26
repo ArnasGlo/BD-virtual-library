@@ -9,6 +9,7 @@ import type {
   QueueEntry,
   Reservation,
 } from '../../api/reservations.ts'
+import CopyCodeTail from '../../components/CopyCodeTail.tsx'
 import { formatPickupDeadline } from '../../components/pickupDeadline.ts'
 import classes from './HoldAction.module.css'
 
@@ -74,6 +75,7 @@ function HoldAction({
             formatPickupDeadline(reservation.expiresAt),
           )}
         </Text>
+        <CopyCodeTail tail={reservation.copyCodeTail} />
         {myReservations}
       </Alert>
     )

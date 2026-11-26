@@ -20,6 +20,7 @@ const reservation: Reservation = {
   branchId: 4,
   branchNameLt: 'Elektronikos ir informatikos fakulteto biblioteka',
   expiresAt: '2026-11-26T00:00:00+02:00',
+  copyCodeTail: 'K7QX',
 }
 
 const entry: QueueEntry = {
@@ -54,6 +55,7 @@ test('lists reservations with the pickup day and queue places with the position'
   const reserved = row('A Game of Thrones')
   expect(reserved).toHaveTextContent('Rezervuota')
   expect(reserved).toHaveTextContent('2026-11-25')
+  expect(reserved).toHaveTextContent('kodas baigiasi K7QX')
   expect(
     within(reserved).getByRole('link', { name: 'A Game of Thrones' }),
   ).toHaveAttribute('href', '/books/30')

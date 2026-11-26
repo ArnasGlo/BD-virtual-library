@@ -35,6 +35,7 @@ const reservation: Reservation = {
   branchId: 1,
   branchNameLt: 'Didlaukio g.',
   expiresAt: '2026-11-26T00:00:00+02:00',
+  copyCodeTail: 'K7QX',
 }
 
 const entry: QueueEntry = {
@@ -118,6 +119,8 @@ test('shows your reservation of this title instead of the button', () => {
   expect(
     screen.getByText('Didlaukio g., atsiimkite iki 2026-11-25 imtinai.'),
   ).toBeInTheDocument()
+  // Only the reserved copy can be borrowed, so the student is told which label to look for.
+  expect(screen.getByText('K7QX')).toBeInTheDocument()
   expect(
     screen.getByRole('link', { name: 'Mano rezervacijos' }),
   ).toHaveAttribute('href', '/reservations')

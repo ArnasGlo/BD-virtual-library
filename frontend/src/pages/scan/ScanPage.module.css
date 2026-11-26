@@ -1,0 +1,15 @@
+.root {
+  max-width: 500px;
+}
+
+.book {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.cover {
+  flex: none;
+  width: 100px;
+  height: 152px;
+}

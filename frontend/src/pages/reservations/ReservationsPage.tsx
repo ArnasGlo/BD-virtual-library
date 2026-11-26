@@ -14,6 +14,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { getMyReservations } from '../../api/reservations.ts'
 import BookCover from '../../components/BookCover.tsx'
+import CopyCodeTail from '../../components/CopyCodeTail.tsx'
 import { formatPickupDeadline } from '../../components/pickupDeadline.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import ConfirmHoldModal from './ConfirmHoldModal.tsx'
@@ -117,9 +118,14 @@ function ReservationsPage() {
                   )}
                 </Table.Td>
                 <Table.Td>
-                  {row.kind === 'reservation'
-                    ? formatPickupDeadline(row.hold.expiresAt)
-                    : '—'}
+                  {row.kind === 'reservation' ? (
+                    <>
+                      {formatPickupDeadline(row.hold.expiresAt)}
+                      <CopyCodeTail tail={row.hold.copyCodeTail} />
+                    </>
+                  ) : (
+                    '—'
+                  )}
                 </Table.Td>
                 <Table.Td className={classes.actions}>
                   <Button
