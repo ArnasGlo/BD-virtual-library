@@ -3,10 +3,12 @@ using System.Text.Json.Serialization;
 using Library.Api.Auth;
 using Library.Api.Data;
 using Library.Api.Jobs;
+using Library.Api.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Testcontainers.PostgreSql;
 
@@ -21,7 +23,11 @@ public class LibraryApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         Converters = { new JsonStringEnumConverter() },
     };
 
+    public const string TestGoogleBooksKey = "test-google-books-key";
+
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:18-alpine").Build();
+
+    public GoogleBooksFake GoogleBooks { get; } = new();
 
     // Signs in through the dev scheme. Tests that create users use a "test-" prefix, so seeded "dev-" users stay countable.
     public HttpClient CreateClientAs(string externalId)
@@ -41,11 +47,14 @@ public class LibraryApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Library", _postgres.GetConnectionString());
-        // No background jobs changing data mid-test; tests call ExpireAndPromoteAsync and CloseDueRoundsAsync themselves.
+        // A made-up key, so the tests never pick up the real one from user-secrets.
+        builder.UseSetting("GoogleBooks:ApiKey", TestGoogleBooksKey);
         builder.ConfigureTestServices(services =>
         {
+            // No background jobs changing data mid-test; tests call ExpireAndPromoteAsync and CloseDueRoundsAsync themselves.
             services.Remove(services.Single(d => d.ImplementationType == typeof(ReservationSweepJob)));
             services.Remove(services.Single(d => d.ImplementationType == typeof(VotingRoundJob)));
+            services.AddHttpClient<IGoogleBooksClient, GoogleBooksClient>().ConfigurePrimaryHttpMessageHandler(GoogleBooks.CreateHandler);
         });
     }
 

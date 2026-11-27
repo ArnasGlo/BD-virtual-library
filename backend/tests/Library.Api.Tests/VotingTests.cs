@@ -16,19 +16,7 @@ public class VotingTests(VotingApiFactory factory) : IAsyncLifetime
     private static readonly TimeSpan _vilniusWinter = TimeSpan.FromHours(2);
     private static readonly DateOnly _november = new(2026, 11, 1);
 
-    // Every test starts mid-November with no wishlist items and one open November round.
-    public async Task InitializeAsync()
-    {
-        factory.StartClockAt(VotingApiFactory.MidNovember);
-        using var scope = factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
-        await db.Votes.ExecuteDeleteAsync();
-        await db.VotingRounds.ExecuteDeleteAsync();
-        await db.BookSuggestions.ExecuteUpdateAsync(s => s.SetProperty(b => b.WishlistItemId, (int?)null));
-        await db.WishlistItems.ExecuteDeleteAsync();
-        db.VotingRounds.Add(new VotingRound { Month = _november });
-        await db.SaveChangesAsync();
-    }
+    public Task InitializeAsync() => factory.ResetVotingAsync();
 
     public Task DisposeAsync() => Task.CompletedTask;
 

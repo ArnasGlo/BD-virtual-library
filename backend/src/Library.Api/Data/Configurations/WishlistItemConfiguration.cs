@@ -12,5 +12,6 @@ public class WishlistItemConfiguration : IEntityTypeConfiguration<WishlistItem>
         builder.Property(w => w.Author).HasMaxLength(300);
         builder.Property(w => w.Isbn).HasMaxLength(13);
         builder.Property(w => w.Note).HasMaxLength(1000);
+        builder.Property(w => w.CoverContentType).HasMaxLength(20);
     }
 }

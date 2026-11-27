@@ -31,6 +31,10 @@ public static class MessageKeys
     public const string NotReturnPending = "loans.notReturnPending";
     public const string NotMismatch = "loans.notMismatch";
     public const string WishlistItemNotFound = "wishlist.notFound";
+    public const string WishlistItemInUse = "wishlist.inUse";
+    public const string WishlistStatusNotAllowed = "wishlist.statusNotAllowed";
+    public const string IsbnNotFound = "books.isbnNotFound";
+    public const string GoogleBooksUnavailable = "books.lookupUnavailable";
     public const string VotingRoundClosed = "voting.roundClosed";
     public const string VotingItemNotOpen = "voting.itemNotOpen";
 }

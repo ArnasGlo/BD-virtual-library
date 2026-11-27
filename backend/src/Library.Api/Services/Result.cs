@@ -4,6 +4,9 @@ public enum ErrorKind
 {
     NotFound,
     Conflict,
+
+    // An outside service (Google Books) failed; trying again later may work.
+    Unavailable,
 }
 
 // MessageKey is a key from MessageKeys, not text, so the frontend can show it in Lithuanian or English.

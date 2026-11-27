@@ -19,9 +19,15 @@ public class VotingService(LibraryDbContext db, TimeProvider time, IOptions<Libr
 
         var items = await db.WishlistItems.AsNoTracking()
             .Where(w => w.Status == WishlistStatus.Proposed)
-            .Select(w => new { Item = w, Votes = db.Votes.Count(v => v.RoundId == roundId && v.WishlistItemId == w.Id) })
+            .Select(w => new
+            {
+                Item = w,
+                HasCover = w.CoverContentType != null,
+                Votes = db.Votes.Count(v => v.RoundId == roundId && v.WishlistItemId == w.Id),
+            })
             .OrderByDescending(x => x.Votes).ThenBy(x => x.Item.CreatedAt).ThenBy(x => x.Item.Id)
-            .Select(x => new VotingItemDto(x.Item.Id, x.Item.Title, x.Item.Author, x.Item.CreatedAt, x.Votes))
+            .Select(x => new VotingItemDto(
+                x.Item.Id, x.Item.Title, x.Item.Author, x.Item.CreatedAt, x.Votes, WishlistCover.Url(x.Item.Id, x.Item.Isbn, x.HasCover)))
             .ToListAsync(ct);
         var myVote = await db.Votes
             .Where(v => v.RoundId == roundId && v.UserId == userId)
@@ -69,8 +75,10 @@ public class VotingService(LibraryDbContext db, TimeProvider time, IOptions<Libr
         await db.VotingRounds.AsNoTracking()
             .Where(r => r.WinnerItem != null)
             .OrderByDescending(r => r.Month)
-            .Select(r => new VotingWinnerDto(
-                r.Month, r.WinnerItem!.Id, r.WinnerItem.Title, r.WinnerItem.Author, r.WinnerItem.Status, r.WinnerItem.BookId))
+            .Select(r => new { r.Month, Item = r.WinnerItem!, HasCover = r.WinnerItem!.CoverContentType != null })
+            .Select(x => new VotingWinnerDto(
+                x.Month, x.Item.Id, x.Item.Title, x.Item.Author, x.Item.Status, x.Item.BookId,
+                WishlistCover.Url(x.Item.Id, x.Item.Isbn, x.HasCover)))
             .ToListAsync(ct);
 
     public async Task<int> CloseDueRoundsAsync(CancellationToken ct)
