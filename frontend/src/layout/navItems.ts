@@ -2,6 +2,7 @@ import type { IconType } from 'react-icons'
 import {
   MdAssignmentReturn,
   MdHistory,
+  MdHowToVote,
   MdMenuBook,
   MdQrCodeScanner,
 } from 'react-icons/md'
@@ -21,6 +22,7 @@ export const navItems: NavItem[] = [
   { label: 'Katalogas', path: '/', icon: MdMenuBook },
   { label: 'Mano knygos', path: '/my-books', icon: MdHistory },
   { label: 'Skenuoti QR', path: '/scan', icon: MdQrCodeScanner },
+  { label: 'Balsavimas', path: '/voting', icon: MdHowToVote },
   {
     label: 'Grąžinimai',
     path: '/returns',

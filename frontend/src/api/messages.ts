@@ -39,4 +39,18 @@ export const messages: Record<string, string> = {
     'Šis egzempliorius nelaukia grąžinimo patvirtinimo.',
   'loans.notMismatch':
     'Prarastu galima pažymėti tik grąžinimą, nepatvirtintą per 5 dienas.',
+  'voting.roundClosed':
+    'Balsavimas šiam mėnesiui baigtas, rezultatai netrukus.',
+  'voting.itemNotOpen': 'Už šią knygą balsuoti nebegalima.',
+  'wishlist.notFound': 'Pageidaujama knyga nerasta.',
+  'wishlist.inUse':
+    'Šios knygos ištrinti negalima: už ją jau balsuota. Galite ją redaguoti.',
+  'wishlist.statusNotAllowed':
+    'Šios būsenos nustatyti negalima. Būsena keičiama po vieną žingsnį: Laimėjo → Užsakyta → Bibliotekoje.',
+  'books.isbnNotFound':
+    'Pagal šį ISBN Google Books knygos nerado. Užpildykite laukus patys.',
+  'books.lookupUnavailable':
+    'Google Books šiuo metu nepasiekiamas. Užpildykite laukus patys arba bandykite vėliau.',
+  'suggestions.notFound': 'Pasiūlymas nerastas.',
+  'suggestions.alreadyReviewed': 'Šis pasiūlymas jau peržiūrėtas.',
 }

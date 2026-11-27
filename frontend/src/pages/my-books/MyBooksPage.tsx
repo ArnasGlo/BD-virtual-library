@@ -25,6 +25,7 @@ import ConfirmHoldModal from './ConfirmHoldModal.tsx'
 import { toRows, withLoan, withoutRow } from './holdRows.ts'
 import type { CancellableRow, HoldRow } from './holdRows.ts'
 import classes from './MyBooksPage.module.css'
+import MySuggestions from './MySuggestions.tsx'
 
 const text = {
   title: 'Mano knygos',
@@ -82,6 +83,7 @@ function StatusBadge({ row }: { row: HoldRow }) {
 }
 
 // Loans, reservations and queue places in one list: everything you hold, and when each needs you next.
+// Below it, the books you suggested for the wishlist and what staff did with them.
 function MyBooksPage() {
   const {
     data: mine,
@@ -255,6 +257,7 @@ function MyBooksPage() {
         {text.title}
       </Title>
       {content}
+      <MySuggestions />
       <ConfirmHoldModal
         key={selected ? `${selected.kind}-${selected.hold.id}` : undefined}
         opened={opened}

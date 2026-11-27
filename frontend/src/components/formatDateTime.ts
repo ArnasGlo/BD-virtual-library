@@ -12,3 +12,15 @@ const dateTimeFormat = new Intl.DateTimeFormat('lt-LT', {
 export function formatDateTime(value: string) {
   return dateTimeFormat.format(new Date(value))
 }
+
+const dateFormat = new Intl.DateTimeFormat('lt-LT', {
+  timeZone: 'Europe/Vilnius',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+// The day only (YYYY-MM-DD), for when something was proposed or suggested.
+export function formatDate(value: string) {
+  return dateFormat.format(new Date(value))
+}

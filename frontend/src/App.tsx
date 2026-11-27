@@ -15,6 +15,7 @@ const MyBooksPage = lazy(() => import('./pages/my-books/MyBooksPage.tsx'))
 const ScanPage = lazy(() => import('./pages/scan/ScanPage.tsx'))
 const ReturnsPage = lazy(() => import('./pages/returns/ReturnsPage.tsx'))
 const LabelsPage = lazy(() => import('./pages/labels/LabelsPage.tsx'))
+const VotingPage = lazy(() => import('./pages/voting/VotingPage.tsx'))
 
 function App() {
   return (
@@ -43,6 +44,7 @@ function App() {
             <Route path="books/:id" element={<BookDetailsPage />} />
             <Route path="my-books" element={<MyBooksPage />} />
             <Route path="scan" element={<ScanPage />} />
+            <Route path="voting" element={<VotingPage />} />
             <Route
               path="returns"
               element={
