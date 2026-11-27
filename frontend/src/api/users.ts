@@ -1,7 +1,7 @@
 import { apiFetch } from './client.ts'
 
 // Mirrors UserRole in the backend.
-export type UserRole = 'Student' | 'Librarian' | 'Admin'
+export type UserRole = 'Reader' | 'Librarian' | 'Admin'
 
 // Mirrors UserDto in the backend.
 export type User = {

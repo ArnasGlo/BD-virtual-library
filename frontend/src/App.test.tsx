@@ -76,7 +76,7 @@ test('signing out returns to the sign-in page', async () => {
     id: '1',
     email: 'ieva.kazlauskaite@example.com',
     displayName: 'Ieva Kazlauskaitė',
-    role: 'Student',
+    role: 'Reader',
   })
   setDevUser('dev-student-1')
   renderApp()

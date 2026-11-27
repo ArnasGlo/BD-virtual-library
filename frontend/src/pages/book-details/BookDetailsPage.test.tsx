@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { Route, Routes } from 'react-router'
 import { getBook } from '../../api/books.ts'
@@ -6,6 +6,8 @@ import type { BookDetails } from '../../api/books.ts'
 import { ApiError } from '../../api/client.ts'
 import { getMyLoans } from '../../api/loans.ts'
 import { getMyReservations, reserve } from '../../api/reservations.ts'
+import type { UserRole } from '../../api/users.ts'
+import { AuthContext } from '../../auth/useAuth.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import BookDetailsPage from './BookDetailsPage.tsx'
 
@@ -57,11 +59,18 @@ afterEach(() => {
   localStorage.clear()
 })
 
-function renderPage() {
+function renderPage(role: UserRole = 'Reader') {
   renderWithRouter(
-    <Routes>
-      <Route path="books/:id" element={<BookDetailsPage />} />
-    </Routes>,
+    <AuthContext.Provider
+      value={{
+        user: { id: '1', email: 'ieva@example.com', displayName: 'Ieva', role },
+        signOut: vi.fn(),
+      }}
+    >
+      <Routes>
+        <Route path="books/:id" element={<BookDetailsPage />} />
+      </Routes>
+    </AuthContext.Provider>,
     '/books/7',
   )
 }
@@ -132,4 +141,45 @@ test('after someone else took the last copy, the button offers the queue', async
   ).toBeInTheDocument()
   expect(getBook).toHaveBeenCalledTimes(2)
   expect(getMyReservations).toHaveBeenCalledTimes(2)
+})
+
+test('readers get no QR labels button', async () => {
+  renderPage()
+
+  await screen.findByRole('heading', { name: book.title })
+  expect(
+    screen.queryByRole('button', { name: 'QR lipdukai' }),
+  ).not.toBeInTheDocument()
+})
+
+test('staff pick branches and open the label sheet for them', async () => {
+  renderPage('Librarian')
+
+  fireEvent.click(await screen.findByRole('button', { name: 'QR lipdukai' }))
+  const dialog = await screen.findByRole('dialog')
+  expect(
+    within(dialog).getByRole('checkbox', { name: 'Didlaukio g. · 2 egz.' }),
+  ).toBeChecked()
+  fireEvent.click(
+    within(dialog).getByRole('checkbox', { name: 'Saltoniškių g. · 1 egz.' }),
+  )
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Generuoti' }))
+
+  expect(screen.getByTestId('location')).toHaveTextContent(
+    '/books/7/labels?branch=1',
+  )
+})
+
+test('with no branch chosen, nothing can be generated', async () => {
+  renderPage('Admin')
+
+  fireEvent.click(await screen.findByRole('button', { name: 'QR lipdukai' }))
+  const dialog = await screen.findByRole('dialog')
+  for (const checkbox of within(dialog).getAllByRole('checkbox')) {
+    fireEvent.click(checkbox)
+  }
+
+  expect(
+    within(dialog).getByRole('button', { name: 'Generuoti' }),
+  ).toBeDisabled()
 })

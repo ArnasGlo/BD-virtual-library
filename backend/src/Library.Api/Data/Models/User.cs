@@ -8,6 +8,6 @@ public class User
     public required string ExternalId { get; set; }
     public required string Email { get; set; }
     public required string DisplayName { get; set; }
-    public UserRole Role { get; set; } = UserRole.Student;
+    public UserRole Role { get; set; } = UserRole.Reader;
     public DateTimeOffset CreatedAt { get; set; }
 }

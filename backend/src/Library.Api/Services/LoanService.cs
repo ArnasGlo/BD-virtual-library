@@ -64,7 +64,7 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
         }
 
         // A reservation holds one specific copy. Taking another one off the shelf would leave the reserved one held
-        // for nobody, so the student is told to look for the reserved copy's code instead.
+        // for nobody, so the reader is told to look for the reserved copy's code instead.
         if (reservation is null && await db.Reservations.AnyAsync(r => r.UserId == userId && r.Status == ReservationStatus.Active
                 && r.ExpiresAt > now && r.Copy.BookId == copy.BookId && r.Copy.BranchId == copy.BranchId, ct))
         {
@@ -122,7 +122,7 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
         }
 
         // The book is on the return shelf now: the loan stops counting as a hold, but stays open until a librarian
-        // confirms it, so the student is still responsible for it.
+        // confirms it, so the reader is still responsible for it.
         loan.Status = LoanStatus.ReturnPending;
         loan.ReturnedAt = time.GetUtcNow();
         copy.State = CopyState.ReturnPending;
@@ -167,7 +167,7 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
     public async Task<List<MyLoanDto>> GetMineAsync(Guid userId, CancellationToken ct)
     {
         // Loans still out first, the one due soonest (an overdue one) at the top; then returns waiting for a librarian,
-        // which the student is still responsible for. Confirmed loans are history and not listed.
+        // which the reader is still responsible for. Confirmed loans are history and not listed.
         var mine = db.Loans
             .Where(l => l.UserId == userId && (l.Status == LoanStatus.Active || l.Status == LoanStatus.ReturnPending))
             .OrderBy(l => l.Status != LoanStatus.Active)

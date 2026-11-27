@@ -30,9 +30,9 @@ public class EntraTokenTests(LibraryApiFactory factory)
 
         var me = await client.GetMeAsync();
 
-        Assert.Equal(UserRole.Student, me.Role);
+        Assert.Equal(UserRole.Reader, me.Role);
         Assert.Equal("Test Student", me.DisplayName);
-        Assert.Equal("test.student@stud.viko.lt", me.Email);
+        Assert.Equal("test.reader@stud.viko.lt", me.Email);
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public class EntraTokenTests(LibraryApiFactory factory)
         var users = await client.GetAsync("/api/users");
 
         Assert.NotEqual(admin.Id, me.Id);
-        Assert.Equal(UserRole.Student, me.Role);
+        Assert.Equal(UserRole.Reader, me.Role);
         Assert.Equal(HttpStatusCode.Forbidden, users.StatusCode);
     }
 
@@ -113,7 +113,7 @@ public class EntraTokenTests(LibraryApiFactory factory)
             [AuthClaims.ObjectId] = Guid.NewGuid().ToString(),
             ["tid"] = tenantId,
             [AuthClaims.Name] = "Test Student",
-            [AuthClaims.PreferredUsername] = "test.student@stud.viko.lt",
+            [AuthClaims.PreferredUsername] = "test.reader@stud.viko.lt",
         };
         if (scope is not null)
         {

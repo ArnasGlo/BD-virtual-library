@@ -131,7 +131,7 @@ test('shows your reservation of this title instead of the button', () => {
   expect(
     screen.getByText('Didlaukio g., atsiimkite iki 2026-11-25 imtinai.'),
   ).toBeInTheDocument()
-  // Only the reserved copy can be borrowed, so the student is told which label to look for.
+  // Only the reserved copy can be borrowed, so the reader is told which label to look for.
   expect(screen.getByText('K7QX')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Mano knygos' })).toHaveAttribute(
     'href',

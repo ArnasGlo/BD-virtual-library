@@ -1,4 +1,5 @@
-import { lazy } from 'react'
+import { Center, Loader } from '@mantine/core'
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import AuthProvider from './auth/AuthProvider.tsx'
 import RequireRole from './auth/RequireRole.tsx'
@@ -13,12 +14,30 @@ const BookDetailsPage = lazy(
 const MyBooksPage = lazy(() => import('./pages/my-books/MyBooksPage.tsx'))
 const ScanPage = lazy(() => import('./pages/scan/ScanPage.tsx'))
 const ReturnsPage = lazy(() => import('./pages/returns/ReturnsPage.tsx'))
+const LabelsPage = lazy(() => import('./pages/labels/LabelsPage.tsx'))
 
 function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
         <Routes>
+          {/* Outside the app shell, so only the label sheets print. */}
+          <Route
+            path="books/:id/labels"
+            element={
+              <RequireRole roles={staffRoles}>
+                <Suspense
+                  fallback={
+                    <Center mt="xl">
+                      <Loader />
+                    </Center>
+                  }
+                >
+                  <LabelsPage />
+                </Suspense>
+              </RequireRole>
+            }
+          />
           <Route element={<AppLayout />}>
             <Route index element={<CatalogPage />} />
             <Route path="books/:id" element={<BookDetailsPage />} />
