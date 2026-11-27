@@ -15,9 +15,28 @@ export const messages: Record<string, string> = {
   'queue.notHeldAtBranch': 'Šiame padalinyje šios knygos nėra.',
   'queue.notFound': 'Vieta eilėje nerasta.',
   'holds.overdue':
-    'Turite laiku negrąžintą knygą. Grąžinkite ją, tada galėsite rezervuoti.',
+    'Turite laiku negrąžintą knygą. Grąžinkite ją, tada galėsite imti ir rezervuoti knygų.',
   'holds.titleAlreadyHeld':
-    'Šią knygą jau esate rezervavę arba laukiate jos eilėje.',
+    'Šią knygą jau turite: ji jums paskolinta, rezervuota arba laukiate jos eilėje.',
   'holds.limitReached':
     'Pasiekėte didžiausią leidžiamą knygų skaičių (paskolos, rezervacijos ir vietos eilėje kartu).',
+  'copies.notFound': 'Egzempliorius su tokiu kodu nerastas. Patikrinkite kodą.',
+  'loans.copyNotAvailable':
+    'Šio egzemplioriaus dabar pasiskolinti negalima: jis paskolintas arba rezervuotas kitam skaitytojui.',
+  'loans.otherCopyReserved':
+    'Jums rezervuotas kitas šios knygos egzempliorius. Jo kodo pabaigą rasite puslapyje „Mano knygos“.',
+  'loans.copyTaken': 'Šį egzempliorių ką tik paėmė kitas skaitytojas.',
+  'loans.notYourLoan': 'Šio egzemplioriaus nesate pasiskolinę.',
+  'loans.alreadyReturned':
+    'Šis egzempliorius jau grąžintas ir laukia bibliotekininko patvirtinimo.',
+  'loans.notFound': 'Paskola nerasta.',
+  'loans.notActive': 'Ši paskola jau grąžinta.',
+  'loans.overdue': 'Vėluojančios paskolos pratęsti negalima. Grąžinkite knygą.',
+  'loans.extensionLimit': 'Paskolą galima pratęsti ne daugiau kaip 2 kartus.',
+  'loans.queueWaiting':
+    'Šios knygos laukia kitas skaitytojas, todėl paskolos pratęsti negalima.',
+  'loans.notReturnPending':
+    'Šis egzempliorius nelaukia grąžinimo patvirtinimo.',
+  'loans.notMismatch':
+    'Prarastu galima pažymėti tik grąžinimą, nepatvirtintą per 5 dienas.',
 }

@@ -40,6 +40,17 @@ public class ReservationTests
     }
 
     [Fact]
+    public async Task Reserve_ShowsOnlyTheLastFourCharactersOfTheReservedCopysCode()
+    {
+        // Enough to find the copy on the shelf, too little to borrow it from home by typing the code in.
+        var book = await AddBookAsync(copiesAtNorth: 1);
+
+        var reservation = await ReserveOkAsync(NewStudent(), book.BookId, book.North);
+
+        Assert.Equal(book.NorthCodes[0][^4..], reservation.CopyCodeTail);
+    }
+
+    [Fact]
     public async Task Reserve_WhenNoCopyIsFreeAtTheBranch_Returns409()
     {
         // The free copy is at the other branch; reserving is per branch.
@@ -526,12 +537,14 @@ public class ReservationTests
         var now = _factory.Clock.GetUtcNow();
         var copy = new Copy
         {
-            Code = CopyCodeGenerator.NewCode(),
+            Code = CopyCode.NewCode(),
             BookId = bookId,
             BranchId = branchId,
             State = status == LoanStatus.Active ? CopyState.Borrowed : CopyState.ReturnPending,
         };
-        db.Loans.Add(new Loan { Copy = copy, UserId = userId, BorrowedAt = now.AddDays(-20), DueAt = now + dueIn, Status = status });
+        // A returned loan always has its return time (the staff list reads it).
+        var returnedAt = status == LoanStatus.ReturnPending ? now : (DateTimeOffset?)null;
+        db.Loans.Add(new Loan { Copy = copy, UserId = userId, BorrowedAt = now.AddDays(-20), DueAt = now + dueIn, ReturnedAt = returnedAt, Status = status });
         await db.SaveChangesAsync();
     }
 
@@ -566,39 +579,9 @@ public class ReservationTests
         return (await response.Content.ReadFromJsonAsync<ReservationDto>(LibraryApiFactory.Json))!;
     }
 
-    private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status, string messageKey)
-    {
-        Assert.Equal(status, response.StatusCode);
-        var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();
-        Assert.Equal(messageKey, problem!.Detail);
-    }
+    private static Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status, string messageKey) =>
+        TestData.AssertProblemAsync(response, status, messageKey);
 
-    // A new book with Available copies at two new branches, so no other test touches its counts.
-    private async Task<TestBook> AddBookAsync(int copiesAtNorth = 0, int copiesAtSouth = 0)
-    {
-        using var scope = _factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
-        var tag = Guid.NewGuid().ToString("N")[..8];
-
-        var north = new Branch { NameLt = $"Šiaurės {tag}", NameEn = $"North {tag}", Address = "Šiaurės g. 1" };
-        var south = new Branch { NameLt = $"Pietų {tag}", NameEn = $"South {tag}", Address = "Pietų g. 1" };
-        var book = new Book
-        {
-            Title = $"Knyga {tag}",
-            Author = "Autorius",
-            Language = BookLanguage.Lt,
-            CoverUrl = "https://example.com/cover.jpg",
-            Category = await db.Categories.FirstAsync(),
-        };
-        db.AddRange(north, south, book);
-        db.Copies.AddRange(Enumerable.Range(0, copiesAtNorth).Select(_ => NewCopy(book, north)));
-        db.Copies.AddRange(Enumerable.Range(0, copiesAtSouth).Select(_ => NewCopy(book, south)));
-        await db.SaveChangesAsync();
-
-        return new TestBook(book.Id, north.Id, south.Id);
-    }
-
-    private static Copy NewCopy(Book book, Branch branch) => new() { Code = CopyCodeGenerator.NewCode(), Book = book, Branch = branch };
-
-    private sealed record TestBook(int BookId, int North, int South);
+    private Task<TestBook> AddBookAsync(int copiesAtNorth = 0, int copiesAtSouth = 0) =>
+        TestData.AddBookAsync(_factory, copiesAtNorth, copiesAtSouth);
 }

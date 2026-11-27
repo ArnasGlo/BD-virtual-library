@@ -43,7 +43,7 @@ public static class DemoSeeder
 
         var copies = books
             .SelectMany(book => branches.SelectMany(branch => Enumerable.Range(0, random.Next(MaxCopiesPerBranch + 1))
-                .Select(_ => new Copy { Code = CopyCodeGenerator.NewCode(), Book = book, Branch = branch })))
+                .Select(_ => new Copy { Code = CopyCode.NewCode(), Book = book, Branch = branch })))
             .ToList();
 
         db.AddRange(branches);

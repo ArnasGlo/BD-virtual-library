@@ -1,65 +1,52 @@
 import { Alert, Button, Group, Modal, Text } from '@mantine/core'
 import { useState } from 'react'
 import { ApiError } from '../../api/client.ts'
-import { cancelReservation, leaveQueue } from '../../api/reservations.ts'
-import type { HoldRow } from './holdRows.ts'
+import { markLost } from '../../api/loans.ts'
+import type { PendingReturn } from '../../api/loans.ts'
+import { formatCopyCode } from '../../components/copyCode.ts'
 
 const text = {
-  reservation: {
-    title: 'Atšaukti rezervaciją?',
-    body: (title: string) =>
-      `Rezervuotas „${title}“ egzempliorius atiteks kitam skaitytojui eilėje arba vėl bus laisvas.`,
-    confirm: 'Atšaukti rezervaciją',
-  },
-  queue: {
-    title: 'Palikti eilę?',
-    body: (title: string) =>
-      `Prarasite savo vietą eilėje knygai „${title}“. Vėl stojant į eilę, vieta bus eilės gale.`,
-    confirm: 'Palikti eilę',
-  },
-  // Not "Atšaukti": that already means cancelling the reservation here.
+  title: 'Pažymėti prarastu?',
+  body: (title: string, code: string) =>
+    `„${title}“ (${code}) bus pažymėtas prarastu ir išimtas iš apyvartos. Jei knyga vėliau atsiras, ją galima grąžinti į apyvartą.`,
+  confirm: 'Pažymėti prarastu',
   back: 'Grįžti',
   close: 'Uždaryti',
   failed: 'Nepavyko',
 }
 
-type ConfirmHoldModalProps = {
+type MarkLostModalProps = {
   opened: boolean
-  row: HoldRow | null
+  row: PendingReturn | null
   onClose: () => void
-  onDone: (row: HoldRow) => void
-  // 404/409: the row changed on the server (expired, or the queue place became a reservation).
+  onDone: (row: PendingReturn) => void
+  // 404/409: the return was confirmed (or marked lost) by someone else meanwhile.
   onOutdated: () => void
 }
 
 // The page keys this per row, so busy and error start fresh for each one.
-function ConfirmHoldModal({
+function MarkLostModal({
   opened,
   row,
   onClose,
   onDone,
   onOutdated,
-}: ConfirmHoldModalProps) {
+}: MarkLostModalProps) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  // Escape, a click outside, the X and "Grįžti" all come here. Staying open while the request runs keeps
-  // one request at a time, so a late answer can't close another row's dialog or bring back a removed row.
+  // Stays open while the request runs, so a late answer can't act on another row.
   function handleClose() {
     if (!busy) {
       onClose()
     }
   }
 
-  async function handleConfirm(row: HoldRow) {
+  async function handleConfirm(row: PendingReturn) {
     setBusy(true)
     setError(null)
     try {
-      if (row.kind === 'reservation') {
-        await cancelReservation(row.hold.id)
-      } else {
-        await leaveQueue(row.hold.id)
-      }
+      await markLost(row.loanId)
       setBusy(false)
       onDone(row)
     } catch (err) {
@@ -78,13 +65,15 @@ function ConfirmHoldModal({
     <Modal
       opened={opened}
       onClose={handleClose}
-      title={row ? text[row.kind].title : ''}
+      title={text.title}
       centered
       closeButtonProps={{ 'aria-label': text.close, disabled: busy }}
     >
       {row && (
         <>
-          <Text size="sm">{text[row.kind].body(row.hold.title)}</Text>
+          <Text size="sm">
+            {text.body(row.title, formatCopyCode(row.code))}
+          </Text>
           {error && (
             <Alert color="red" title={text.failed} mt="md">
               {error}
@@ -99,7 +88,7 @@ function ConfirmHoldModal({
               loading={busy}
               onClick={() => handleConfirm(row)}
             >
-              {text[row.kind].confirm}
+              {text.confirm}
             </Button>
           </Group>
         </>
@@ -108,4 +97,4 @@ function ConfirmHoldModal({
   )
 }
 
-export default ConfirmHoldModal
+export default MarkLostModal

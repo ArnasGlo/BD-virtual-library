@@ -41,7 +41,8 @@ public static class AuthServiceCollectionExtensions
         services.AddAuthorizationBuilder()
             .SetDefaultPolicy(signedIn)
             .SetFallbackPolicy(signedIn)
-            .AddPolicy(Policies.Admin, policy => policy.RequireRole(nameof(UserRole.Admin)));
+            .AddPolicy(Policies.Admin, policy => policy.RequireRole(nameof(UserRole.Admin)))
+            .AddPolicy(Policies.Librarian, policy => policy.RequireRole(nameof(UserRole.Librarian), nameof(UserRole.Admin)));
 
         return services;
     }

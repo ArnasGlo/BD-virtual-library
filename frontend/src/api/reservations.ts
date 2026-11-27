@@ -10,6 +10,8 @@ export type Reservation = {
   branchNameLt: string
   // Vilnius midnight after the last pickup day (see formatPickupDeadline).
   expiresAt: string
+  // Last 4 characters of the reserved copy's code, to find it on the shelf.
+  copyCodeTail: string
 }
 
 // Mirrors QueueEntryDto in the backend. Position 1 is next in line.

@@ -44,28 +44,30 @@ function Sidebar({ onNavigate }: SidebarProps) {
       </div>
 
       <nav className={classes.nav}>
-        {navItems.map((item) => {
-          const isCatalog = item.path === '/'
-          const active = isCatalog && inCatalog
-          return (
-            <Fragment key={item.path}>
-              <NavLink
-                to={item.path}
-                end
-                onClick={onNavigate}
-                className={({ isActive }) =>
-                  isActive || active
-                    ? `${classes.navItem} ${classes.navItemActive}`
-                    : classes.navItem
-                }
-              >
-                <item.icon size={20} aria-hidden="true" />
-                <span>{item.label}</span>
-              </NavLink>
-              {active && <CategorySubmenu onNavigate={onNavigate} />}
-            </Fragment>
-          )
-        })}
+        {navItems
+          .filter((item) => !item.roles || item.roles.includes(user.role))
+          .map((item) => {
+            const isCatalog = item.path === '/'
+            const active = isCatalog && inCatalog
+            return (
+              <Fragment key={item.path}>
+                <NavLink
+                  to={item.path}
+                  end
+                  onClick={onNavigate}
+                  className={({ isActive }) =>
+                    isActive || active
+                      ? `${classes.navItem} ${classes.navItemActive}`
+                      : classes.navItem
+                  }
+                >
+                  <item.icon size={20} aria-hidden="true" />
+                  <span>{item.label}</span>
+                </NavLink>
+                {active && <CategorySubmenu onNavigate={onNavigate} />}
+              </Fragment>
+            )
+          })}
       </nav>
 
       <button

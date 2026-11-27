@@ -17,4 +17,17 @@ public static class MessageKeys
     public const string HoldsOverdue = "holds.overdue";
     public const string TitleAlreadyHeld = "holds.titleAlreadyHeld";
     public const string HoldLimitReached = "holds.limitReached";
+    public const string CopyNotFound = "copies.notFound";
+    public const string CopyNotAvailable = "loans.copyNotAvailable";
+    public const string OtherCopyReserved = "loans.otherCopyReserved";
+    public const string LoanCopyTaken = "loans.copyTaken";
+    public const string NotYourLoan = "loans.notYourLoan";
+    public const string AlreadyReturned = "loans.alreadyReturned";
+    public const string LoanNotFound = "loans.notFound";
+    public const string LoanNotActive = "loans.notActive";
+    public const string LoanOverdue = "loans.overdue";
+    public const string ExtensionLimit = "loans.extensionLimit";
+    public const string QueueWaiting = "loans.queueWaiting";
+    public const string NotReturnPending = "loans.notReturnPending";
+    public const string NotMismatch = "loans.notMismatch";
 }

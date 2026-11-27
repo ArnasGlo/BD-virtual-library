@@ -1,0 +1,29 @@
+.intro {
+  max-width: 720px;
+}
+
+.scanner {
+  max-width: 470px;
+}
+
+.table th {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--app-text-muted);
+}
+
+.table td {
+  font-size: 14px;
+  vertical-align: top;
+}
+
+.bookTitle {
+  font-weight: 600;
+}
+
+/* Monospace, so the groups line up with the label the librarian holds. */
+.code {
+  font-family: var(--mantine-font-family-monospace);
+  white-space: nowrap;
+}

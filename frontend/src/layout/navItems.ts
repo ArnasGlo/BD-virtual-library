@@ -1,14 +1,30 @@
 import type { IconType } from 'react-icons'
-import { MdHistory, MdMenuBook } from 'react-icons/md'
+import {
+  MdAssignmentReturn,
+  MdHistory,
+  MdMenuBook,
+  MdQrCodeScanner,
+} from 'react-icons/md'
+import type { UserRole } from '../api/users.ts'
+import { staffRoles } from '../auth/roles.ts'
 
 export type NavItem = {
   label: string
   path: string
   icon: IconType
+  // Only these roles see the entry; without it, everyone does. The backend still checks the role.
+  roles?: UserRole[]
 }
 
 // The sidebar renders this list; a new page adds an entry here and a route in App.tsx.
 export const navItems: NavItem[] = [
   { label: 'Katalogas', path: '/', icon: MdMenuBook },
-  { label: 'Mano rezervacijos', path: '/reservations', icon: MdHistory },
+  { label: 'Mano knygos', path: '/my-books', icon: MdHistory },
+  { label: 'Skenuoti QR', path: '/scan', icon: MdQrCodeScanner },
+  {
+    label: 'Grąžinimai',
+    path: '/returns',
+    icon: MdAssignmentReturn,
+    roles: staffRoles,
+  },
 ]
