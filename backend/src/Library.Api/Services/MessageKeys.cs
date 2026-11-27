@@ -37,4 +37,6 @@ public static class MessageKeys
     public const string GoogleBooksUnavailable = "books.lookupUnavailable";
     public const string VotingRoundClosed = "voting.roundClosed";
     public const string VotingItemNotOpen = "voting.itemNotOpen";
+    public const string SuggestionNotFound = "suggestions.notFound";
+    public const string SuggestionAlreadyReviewed = "suggestions.alreadyReviewed";
 }

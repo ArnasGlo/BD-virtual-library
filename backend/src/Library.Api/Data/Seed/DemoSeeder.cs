@@ -97,7 +97,8 @@ public static class DemoSeeder
 
         var wishlist = WishlistItems(now);
         // Rounds follow the Vilnius calendar month; votes are minutes old so they fall inside it on any seed date.
-        var vilnius = TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById("Europe/Vilnius"));
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Vilnius");
+        var vilnius = TimeZoneInfo.ConvertTime(now, zone);
         var round = new VotingRound { Month = new DateOnly(vilnius.Year, vilnius.Month, 1) };
         var votes = new List<Vote>
         {
@@ -107,6 +108,26 @@ public static class DemoSeeder
             new() { Round = round, User = librarian, WishlistItem = wishlist[2], CastAt = now.AddMinutes(-1) },
         };
 
+        // Last month's round, closed at midnight when this month began, so the winners list and the staff
+        // status flow have something to show. Its winner has already been ordered.
+        var monthStart = round.Month.ToDateTime(TimeOnly.MinValue);
+        var closedAt = new DateTimeOffset(monthStart, zone.GetUtcOffset(monthStart)).ToUniversalTime();
+        var lastWinner = new WishlistItem
+        {
+            Title = "Atomic Habits",
+            Author = "James Clear",
+            Status = WishlistStatus.Ordered,
+            CreatedAt = now.AddDays(-45),
+        };
+        var lastRound = new VotingRound { Month = round.Month.AddMonths(-1), ClosedAt = closedAt, WinnerItem = lastWinner };
+        votes.AddRange(
+        [
+            new() { Round = lastRound, User = ieva, WishlistItem = lastWinner, CastAt = closedAt.AddDays(-10) },
+            new() { Round = lastRound, User = mantas, WishlistItem = lastWinner, CastAt = closedAt.AddDays(-9) },
+            new() { Round = lastRound, User = lukas, WishlistItem = lastWinner, CastAt = closedAt.AddDays(-8) },
+            new() { Round = lastRound, User = librarian, WishlistItem = wishlist[1], CastAt = closedAt.AddDays(-7) },
+        ]);
+
         var suggestions = new List<BookSuggestion>
         {
             new()
@@ -115,6 +136,16 @@ public static class DemoSeeder
                 Note = "Lietuvių klasika, kurios labai trūksta.", CreatedAt = now.AddDays(-5),
             },
             new() { User = ieva, Title = "Klara and the Sun", Author = "Kazuo Ishiguro", CreatedAt = now.AddDays(-2) },
+            new()
+            {
+                User = mantas, Title = "Tomorrow, and Tomorrow, and Tomorrow", Author = "Gabrielle Zevin",
+                Status = SuggestionStatus.AddedToWishlist, WishlistItem = wishlist[4], CreatedAt = now.AddDays(-9),
+            },
+            new()
+            {
+                User = lukas, Title = "Haris Poteris ir išminties akmuo", Author = "J. K. Rowling",
+                Status = SuggestionStatus.Dismissed, CreatedAt = now.AddDays(-14),
+            },
         };
 
         db.AddRange(ieva, mantas, lukas, librarian, admin);
@@ -122,6 +153,7 @@ public static class DemoSeeder
         db.Add(reservation);
         db.Add(queueEntry);
         db.AddRange(wishlist);
+        db.Add(lastWinner);
         db.AddRange(votes);
         db.AddRange(suggestions);
     }
