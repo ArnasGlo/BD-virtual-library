@@ -41,9 +41,12 @@ public class LibraryApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:Library", _postgres.GetConnectionString());
-        // No background sweeps changing data mid-test; tests call ExpireAndPromoteAsync themselves.
+        // No background jobs changing data mid-test; tests call ExpireAndPromoteAsync and CloseDueRoundsAsync themselves.
         builder.ConfigureTestServices(services =>
-            services.Remove(services.Single(d => d.ImplementationType == typeof(ReservationSweepJob))));
+        {
+            services.Remove(services.Single(d => d.ImplementationType == typeof(ReservationSweepJob)));
+            services.Remove(services.Single(d => d.ImplementationType == typeof(VotingRoundJob)));
+        });
     }
 
     public Task InitializeAsync() => _postgres.StartAsync();

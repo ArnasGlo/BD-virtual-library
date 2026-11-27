@@ -20,7 +20,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<HoldRules>();
         services.AddScoped<IReservationService, ReservationService>();
         services.AddScoped<ILoanService, LoanService>();
+        services.AddScoped<IVotingService, VotingService>();
         services.AddHostedService<ReservationSweepJob>();
+        services.AddHostedService<VotingRoundJob>();
         return services;
     }
 }
