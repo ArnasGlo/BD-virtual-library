@@ -29,8 +29,8 @@ test('shows the page to staff', () => {
   expect(screen.getByTestId('location')).toHaveTextContent('/returns')
 })
 
-test('sends a student to the catalog', () => {
-  renderAs('Student')
+test('sends a reader to the catalog', () => {
+  renderAs('Reader')
 
   expect(screen.queryByText('Staff page')).not.toBeInTheDocument()
   expect(screen.getByTestId('location')).toHaveTextContent(/^\/$/)

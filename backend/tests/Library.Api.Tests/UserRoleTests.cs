@@ -70,12 +70,12 @@ public class UserRoleTests(LibraryApiFactory factory)
     }
 
     [Fact]
-    public async Task UpdateRole_AsStudent_Returns403()
+    public async Task UpdateRole_AsReader_Returns403()
     {
-        var student = factory.CreateClientAs("dev-student-1");
-        var me = await student.GetMeAsync();
+        var reader = factory.CreateClientAs("dev-student-1");
+        var me = await reader.GetMeAsync();
 
-        var response = await student.PutAsJsonAsync($"/api/users/{me.Id}/role", new { role = "Admin" });
+        var response = await reader.PutAsJsonAsync($"/api/users/{me.Id}/role", new { role = "Admin" });
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -86,7 +86,7 @@ public class UserRoleTests(LibraryApiFactory factory)
         var admin = factory.CreateClientAs(Admin);
         var me = await admin.GetMeAsync();
 
-        var response = await admin.PutAsJsonAsync($"/api/users/{me.Id}/role", new { role = "Student" });
+        var response = await admin.PutAsJsonAsync($"/api/users/{me.Id}/role", new { role = "Reader" });
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
         var problem = await response.Content.ReadFromJsonAsync<ProblemDetails>();

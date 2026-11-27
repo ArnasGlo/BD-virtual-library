@@ -18,7 +18,7 @@ public class AuthTests(LibraryApiFactory factory)
     }
 
     [Theory]
-    [InlineData("dev-student-1", "Ieva Kazlauskaitė", UserRole.Student)]
+    [InlineData("dev-student-1", "Ieva Kazlauskaitė", UserRole.Reader)]
     [InlineData("dev-librarian-1", "Rasa Vaitkienė", UserRole.Librarian)]
     [InlineData("dev-admin-1", "Tomas Stankevičius", UserRole.Admin)]
     public async Task Me_AsSeededUser_ReturnsProfileWithRoleFromDatabase(string externalId, string name, UserRole role)
@@ -30,7 +30,7 @@ public class AuthTests(LibraryApiFactory factory)
     }
 
     [Fact]
-    public async Task Me_OnFirstSignIn_CreatesStudentProfileOnce()
+    public async Task Me_OnFirstSignIn_CreatesReaderProfileOnce()
     {
         var externalId = NewExternalId();
         var client = factory.CreateClientAs(externalId);
@@ -38,7 +38,7 @@ public class AuthTests(LibraryApiFactory factory)
         var first = await client.GetMeAsync();
         var second = await client.GetMeAsync();
 
-        Assert.Equal(UserRole.Student, first.Role);
+        Assert.Equal(UserRole.Reader, first.Role);
         Assert.Equal($"{externalId}@dev.local", first.Email);
         Assert.Equal(first.Id, second.Id);
         Assert.Equal(1, await CountUsersAsync(externalId));

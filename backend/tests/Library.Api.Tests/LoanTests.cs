@@ -30,7 +30,7 @@ public class LoanTests
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
 
-        var scan = await ScanOkAsync(NewStudent(), book.NorthCodes[0]);
+        var scan = await ScanOkAsync(NewReader(), book.NorthCodes[0]);
 
         Assert.Equal((book.BookId, book.North, CopyState.Available, CopyAction.Borrow), (scan.BookId, scan.BranchId, scan.State, scan.Action));
     }
@@ -42,7 +42,7 @@ public class LoanTests
         var code = book.NorthCodes[0];
         var typed = $"{code[..4]}-{code[4..8]}-{code[8..12]}-{code[12..]}".ToLowerInvariant();
 
-        var scan = await ScanOkAsync(NewStudent(), typed);
+        var scan = await ScanOkAsync(NewReader(), typed);
 
         Assert.Equal(book.BookId, scan.BookId);
     }
@@ -50,7 +50,7 @@ public class LoanTests
     [Fact]
     public async Task Scan_UnknownCode_Returns404()
     {
-        var response = await NewStudent().GetAsync("/api/copies/UNKNOWNCODE22222");
+        var response = await NewReader().GetAsync("/api/copies/UNKNOWNCODE22222");
 
         await AssertProblemAsync(response, HttpStatusCode.NotFound, MessageKeys.CopyNotFound);
     }
@@ -59,18 +59,18 @@ public class LoanTests
     public async Task Scan_CopyReserved_OffersBorrowOnlyToItsHolder()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var holder = NewStudent();
+        var holder = NewReader();
         await ReserveOkAsync(holder, book.BookId, book.North);
 
         Assert.Equal(CopyAction.Borrow, (await ScanOkAsync(holder, book.NorthCodes[0])).Action);
-        Assert.Equal(CopyAction.None, (await ScanOkAsync(NewStudent(), book.NorthCodes[0])).Action);
+        Assert.Equal(CopyAction.None, (await ScanOkAsync(NewReader(), book.NorthCodes[0])).Action);
     }
 
     [Fact]
     public async Task Scan_MyReservationPastItsPickupDeadline_OffersNothing()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var holder = NewStudent();
+        var holder = NewReader();
         await ReserveOkAsync(holder, book.BookId, book.North);
         // Past the pickup deadline, but the sweep job hasn't expired the reservation yet.
         _factory.Clock.Advance(TimeSpan.FromDays(7));
@@ -82,18 +82,18 @@ public class LoanTests
     public async Task Scan_BorrowedCopy_OffersReturnOnlyToTheBorrower()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var borrower = NewStudent();
+        var borrower = NewReader();
         await BorrowOkAsync(borrower, book.NorthCodes[0]);
 
         Assert.Equal(CopyAction.Return, (await ScanOkAsync(borrower, book.NorthCodes[0])).Action);
-        Assert.Equal(CopyAction.None, (await ScanOkAsync(NewStudent(), book.NorthCodes[0])).Action);
+        Assert.Equal(CopyAction.None, (await ScanOkAsync(NewReader(), book.NorthCodes[0])).Action);
     }
 
     [Fact]
     public async Task Scan_ReturnedCopy_OffersNothing()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var borrower = NewStudent();
+        var borrower = NewReader();
         await BorrowOkAsync(borrower, book.NorthCodes[0]);
         await ReturnAsync(borrower, book.NorthCodes[0]);
 
@@ -108,20 +108,20 @@ public class LoanTests
     public async Task Borrow_FreeCopy_CreatesLoanDueIn30Days()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
+        var reader = NewReader();
 
-        var loan = await BorrowOkAsync(student, book.NorthCodes[0]);
+        var loan = await BorrowOkAsync(reader, book.NorthCodes[0]);
 
         Assert.Equal((book.BookId, book.North, LoanStatus.Active, 0), (loan.BookId, loan.BranchId, loan.Status, loan.ExtensionCount));
         Assert.Equal((Now, Now.AddDays(30)), (loan.BorrowedAt, loan.DueAt));
-        var details = await student.GetFromJsonAsync<BookDetailsDto>($"/api/books/{book.BookId}", LibraryApiFactory.Json);
+        var details = await reader.GetFromJsonAsync<BookDetailsDto>($"/api/books/{book.BookId}", LibraryApiFactory.Json);
         Assert.Equal(0, Assert.Single(details!.Branches).FreeCopies);
     }
 
     [Fact]
     public async Task Borrow_UnknownCode_Returns404()
     {
-        var response = await BorrowAsync(NewStudent(), "UNKNOWNCODE22222");
+        var response = await BorrowAsync(NewReader(), "UNKNOWNCODE22222");
 
         await AssertProblemAsync(response, HttpStatusCode.NotFound, MessageKeys.CopyNotFound);
     }
@@ -130,24 +130,24 @@ public class LoanTests
     public async Task Borrow_MyReservedCopy_PicksUpTheReservation()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
-        await ReserveOkAsync(student, book.BookId, book.North);
+        var reader = NewReader();
+        await ReserveOkAsync(reader, book.BookId, book.North);
 
-        await BorrowOkAsync(student, book.NorthCodes[0]);
+        await BorrowOkAsync(reader, book.NorthCodes[0]);
 
-        Assert.Empty((await GetMyReservationsAsync(student)).Reservations);
+        Assert.Empty((await GetMyReservationsAsync(reader)).Reservations);
     }
 
     [Fact]
     public async Task Borrow_MyReservedCopyPastItsPickupDeadline_Returns409()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
-        await ReserveOkAsync(student, book.BookId, book.North);
+        var reader = NewReader();
+        await ReserveOkAsync(reader, book.BookId, book.North);
         // The copy belongs to the next person in the queue now, even if the sweep hasn't run yet.
         _factory.Clock.Advance(TimeSpan.FromDays(7));
 
-        var response = await BorrowAsync(student, book.NorthCodes[0]);
+        var response = await BorrowAsync(reader, book.NorthCodes[0]);
 
         await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.CopyNotAvailable);
     }
@@ -156,12 +156,12 @@ public class LoanTests
     public async Task Borrow_MyReservedCopy_AtTheHoldLimit_Succeeds()
     {
         // 4 loans + the reservation = 5: the reservation turns into the loan, so it isn't a sixth hold.
-        var student = NewStudent();
-        await BorrowBooksAsync(student, 4);
+        var reader = NewReader();
+        await BorrowBooksAsync(reader, 4);
         var book = await AddBookAsync(copiesAtNorth: 1);
-        await ReserveOkAsync(student, book.BookId, book.North);
+        await ReserveOkAsync(reader, book.BookId, book.North);
 
-        var response = await BorrowAsync(student, book.NorthCodes[0]);
+        var response = await BorrowAsync(reader, book.NorthCodes[0]);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -170,9 +170,9 @@ public class LoanTests
     public async Task Borrow_CopyReservedForSomeoneElse_Returns409()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        await ReserveOkAsync(NewStudent(), book.BookId, book.North);
+        await ReserveOkAsync(NewReader(), book.BookId, book.North);
 
-        var response = await BorrowAsync(NewStudent(), book.NorthCodes[0]);
+        var response = await BorrowAsync(NewReader(), book.NorthCodes[0]);
 
         await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.CopyNotAvailable);
     }
@@ -181,9 +181,9 @@ public class LoanTests
     public async Task Borrow_BorrowedCopy_Returns409()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        await BorrowOkAsync(NewStudent(), book.NorthCodes[0]);
+        await BorrowOkAsync(NewReader(), book.NorthCodes[0]);
 
-        var response = await BorrowAsync(NewStudent(), book.NorthCodes[0]);
+        var response = await BorrowAsync(NewReader(), book.NorthCodes[0]);
 
         await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.CopyNotAvailable);
     }
@@ -191,12 +191,12 @@ public class LoanTests
     [Fact]
     public async Task Borrow_AnotherCopyOfTheTitleIReservedAtThatBranch_Returns409()
     {
-        // The reservation holds the first copy; the student picked up the second one from the shelf.
+        // The reservation holds the first copy; the reader picked up the second one from the shelf.
         var book = await AddBookAsync(copiesAtNorth: 2);
-        var student = NewStudent();
-        await ReserveOkAsync(student, book.BookId, book.North);
+        var reader = NewReader();
+        await ReserveOkAsync(reader, book.BookId, book.North);
 
-        var response = await BorrowAsync(student, book.NorthCodes[1]);
+        var response = await BorrowAsync(reader, book.NorthCodes[1]);
 
         await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.OtherCopyReserved);
     }
@@ -205,10 +205,10 @@ public class LoanTests
     public async Task Borrow_TitleIReservedAtAnotherBranch_Returns409()
     {
         var book = await AddBookAsync(copiesAtNorth: 1, copiesAtSouth: 1);
-        var student = NewStudent();
-        await ReserveOkAsync(student, book.BookId, book.South);
+        var reader = NewReader();
+        await ReserveOkAsync(reader, book.BookId, book.South);
 
-        var response = await BorrowAsync(student, book.NorthCodes[0]);
+        var response = await BorrowAsync(reader, book.NorthCodes[0]);
 
         await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.TitleAlreadyHeld);
     }
@@ -217,24 +217,24 @@ public class LoanTests
     public async Task Borrow_TitleIQueueFor_ReplacesMyQueuePlace()
     {
         var book = await AddBookAsync(copiesAtNorth: 1, copiesAtSouth: 1);
-        await ReserveOkAsync(NewStudent(), book.BookId, book.South);
-        var student = NewStudent();
-        Assert.Equal(HttpStatusCode.OK, (await student.PostAsJsonAsync("/api/queue", new { book.BookId, BranchId = book.South })).StatusCode);
+        await ReserveOkAsync(NewReader(), book.BookId, book.South);
+        var reader = NewReader();
+        Assert.Equal(HttpStatusCode.OK, (await reader.PostAsJsonAsync("/api/queue", new { book.BookId, BranchId = book.South })).StatusCode);
 
-        await BorrowOkAsync(student, book.NorthCodes[0]);
+        await BorrowOkAsync(reader, book.NorthCodes[0]);
 
-        Assert.Empty((await GetMyReservationsAsync(student)).Queue);
+        Assert.Empty((await GetMyReservationsAsync(reader)).Queue);
     }
 
     [Fact]
     public async Task Borrow_WithAnOverdueLoan_Returns409()
     {
-        var student = NewStudent();
-        await BorrowBooksAsync(student, 1);
+        var reader = NewReader();
+        await BorrowBooksAsync(reader, 1);
         _factory.Clock.Advance(TimeSpan.FromDays(30) + TimeSpan.FromMinutes(1));
         var book = await AddBookAsync(copiesAtNorth: 1);
 
-        var response = await BorrowAsync(student, book.NorthCodes[0]);
+        var response = await BorrowAsync(reader, book.NorthCodes[0]);
 
         await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.HoldsOverdue);
     }
@@ -242,20 +242,20 @@ public class LoanTests
     [Fact]
     public async Task Borrow_AtTheHoldLimit_Returns409()
     {
-        var student = NewStudent();
-        await BorrowBooksAsync(student, 5);
+        var reader = NewReader();
+        await BorrowBooksAsync(reader, 5);
         var book = await AddBookAsync(copiesAtNorth: 1);
 
-        var response = await BorrowAsync(student, book.NorthCodes[0]);
+        var response = await BorrowAsync(reader, book.NorthCodes[0]);
 
         await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.HoldLimitReached);
     }
 
     [Fact]
-    public async Task Borrow_TwoStudentsAtOnce_SameCopy_OnlyOneGetsIt()
+    public async Task Borrow_TwoReadersAtOnce_SameCopy_OnlyOneGetsIt()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var (first, second) = (NewStudent(), NewStudent());
+        var (first, second) = (NewReader(), NewReader());
         await Task.WhenAll(first.GetMeAsync(), second.GetMeAsync());
 
         var responses = await Task.WhenAll(BorrowAsync(first, book.NorthCodes[0]), BorrowAsync(second, book.NorthCodes[0]));
@@ -272,27 +272,27 @@ public class LoanTests
     [Fact]
     public async Task Return_MyLoan_WaitsForConfirmationAndFreesTheSlotAtOnce()
     {
-        var student = NewStudent();
-        var codes = await BorrowBooksAsync(student, 5);
+        var reader = NewReader();
+        var codes = await BorrowBooksAsync(reader, 5);
         var next = await AddBookAsync(copiesAtNorth: 1);
 
-        var response = await ReturnAsync(student, codes[0]);
+        var response = await ReturnAsync(reader, codes[0]);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var loan = (await response.Content.ReadFromJsonAsync<LoanDto>(LibraryApiFactory.Json))!;
         Assert.Equal((LoanStatus.ReturnPending, Now), (loan.Status, loan.ReturnedAt));
-        Assert.Equal(HttpStatusCode.OK, (await BorrowAsync(student, next.NorthCodes[0])).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await BorrowAsync(reader, next.NorthCodes[0])).StatusCode);
     }
 
     [Fact]
     public async Task Return_OverdueLoan_IsAccepted()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
-        await BorrowOkAsync(student, book.NorthCodes[0]);
+        var reader = NewReader();
+        await BorrowOkAsync(reader, book.NorthCodes[0]);
         _factory.Clock.Advance(TimeSpan.FromDays(40));
 
-        var response = await ReturnAsync(student, book.NorthCodes[0]);
+        var response = await ReturnAsync(reader, book.NorthCodes[0]);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -301,9 +301,9 @@ public class LoanTests
     public async Task Return_SomeoneElsesLoan_Returns409()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        await BorrowOkAsync(NewStudent(), book.NorthCodes[0]);
+        await BorrowOkAsync(NewReader(), book.NorthCodes[0]);
 
-        var response = await ReturnAsync(NewStudent(), book.NorthCodes[0]);
+        var response = await ReturnAsync(NewReader(), book.NorthCodes[0]);
 
         await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.NotYourLoan);
     }
@@ -312,11 +312,11 @@ public class LoanTests
     public async Task Return_Twice_Returns409()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
-        await BorrowOkAsync(student, book.NorthCodes[0]);
-        await ReturnAsync(student, book.NorthCodes[0]);
+        var reader = NewReader();
+        await BorrowOkAsync(reader, book.NorthCodes[0]);
+        await ReturnAsync(reader, book.NorthCodes[0]);
 
-        var response = await ReturnAsync(student, book.NorthCodes[0]);
+        var response = await ReturnAsync(reader, book.NorthCodes[0]);
 
         await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.AlreadyReturned);
     }
@@ -327,12 +327,12 @@ public class LoanTests
     public async Task Extend_TwiceMovesTheDueDate14DaysEach_TheThirdIs409()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
-        var loan = await BorrowOkAsync(student, book.NorthCodes[0]);
+        var reader = NewReader();
+        var loan = await BorrowOkAsync(reader, book.NorthCodes[0]);
 
-        await ExtendOkAsync(student, loan.Id);
-        var extended = await ExtendOkAsync(student, loan.Id);
-        var third = await ExtendAsync(student, loan.Id);
+        await ExtendOkAsync(reader, loan.Id);
+        var extended = await ExtendOkAsync(reader, loan.Id);
+        var third = await ExtendAsync(reader, loan.Id);
 
         Assert.Equal((loan.DueAt.AddDays(28), 0, false), (extended.DueAt, extended.ExtensionsLeft, extended.CanExtend));
         await AssertProblemAsync(third, HttpStatusCode.Conflict, MessageKeys.ExtensionLimit);
@@ -342,11 +342,11 @@ public class LoanTests
     public async Task Extend_OverdueLoan_Returns409()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
-        var loan = await BorrowOkAsync(student, book.NorthCodes[0]);
+        var reader = NewReader();
+        var loan = await BorrowOkAsync(reader, book.NorthCodes[0]);
         _factory.Clock.Advance(TimeSpan.FromDays(31));
 
-        var response = await ExtendAsync(student, loan.Id);
+        var response = await ExtendAsync(reader, loan.Id);
 
         await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.LoanOverdue);
     }
@@ -355,11 +355,11 @@ public class LoanTests
     public async Task Extend_WhenSomeoneQueuesForTheTitleAtThatBranch_Returns409()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
-        var loan = await BorrowOkAsync(student, book.NorthCodes[0]);
-        Assert.Equal(HttpStatusCode.OK, (await NewStudent().PostAsJsonAsync("/api/queue", new { book.BookId, BranchId = book.North })).StatusCode);
+        var reader = NewReader();
+        var loan = await BorrowOkAsync(reader, book.NorthCodes[0]);
+        Assert.Equal(HttpStatusCode.OK, (await NewReader().PostAsJsonAsync("/api/queue", new { book.BookId, BranchId = book.North })).StatusCode);
 
-        var response = await ExtendAsync(student, loan.Id);
+        var response = await ExtendAsync(reader, loan.Id);
 
         await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.QueueWaiting);
     }
@@ -368,11 +368,11 @@ public class LoanTests
     public async Task Extend_ReturnedLoan_Returns409()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
-        var loan = await BorrowOkAsync(student, book.NorthCodes[0]);
-        await ReturnAsync(student, book.NorthCodes[0]);
+        var reader = NewReader();
+        var loan = await BorrowOkAsync(reader, book.NorthCodes[0]);
+        await ReturnAsync(reader, book.NorthCodes[0]);
 
-        var response = await ExtendAsync(student, loan.Id);
+        var response = await ExtendAsync(reader, loan.Id);
 
         await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.LoanNotActive);
     }
@@ -381,9 +381,9 @@ public class LoanTests
     public async Task Extend_SomeoneElsesLoan_Returns404()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var loan = await BorrowOkAsync(NewStudent(), book.NorthCodes[0]);
+        var loan = await BorrowOkAsync(NewReader(), book.NorthCodes[0]);
 
-        var response = await ExtendAsync(NewStudent(), loan.Id);
+        var response = await ExtendAsync(NewReader(), loan.Id);
 
         await AssertProblemAsync(response, HttpStatusCode.NotFound, MessageKeys.LoanNotFound);
     }
@@ -393,23 +393,23 @@ public class LoanTests
     [Fact]
     public async Task GetMine_ListsMyOpenLoans_DueFirst_ThenReturned()
     {
-        var student = NewStudent();
+        var reader = NewReader();
         var returned = await AddBookAsync(copiesAtNorth: 1);
-        await BorrowOkAsync(student, returned.NorthCodes[0]);
-        await ReturnAsync(student, returned.NorthCodes[0]);
+        await BorrowOkAsync(reader, returned.NorthCodes[0]);
+        await ReturnAsync(reader, returned.NorthCodes[0]);
         var confirmed = await AddBookAsync(copiesAtNorth: 1);
-        await BorrowOkAsync(student, confirmed.NorthCodes[0]);
-        await ReturnAsync(student, confirmed.NorthCodes[0]);
+        await BorrowOkAsync(reader, confirmed.NorthCodes[0]);
+        await ReturnAsync(reader, confirmed.NorthCodes[0]);
         await ConfirmAsync(LibrarianClient(), confirmed.NorthCodes[0]);
         // Borrowed first but extended, so it is due after the next one.
         var extended = await AddBookAsync(copiesAtNorth: 1);
-        var extendedLoan = await BorrowOkAsync(student, extended.NorthCodes[0]);
-        await ExtendOkAsync(student, extendedLoan.Id);
+        var extendedLoan = await BorrowOkAsync(reader, extended.NorthCodes[0]);
+        await ExtendOkAsync(reader, extendedLoan.Id);
         var dueFirst = await AddBookAsync(copiesAtNorth: 1);
-        await BorrowOkAsync(student, dueFirst.NorthCodes[0]);
-        await BorrowBooksAsync(NewStudent(), 1);
+        await BorrowOkAsync(reader, dueFirst.NorthCodes[0]);
+        await BorrowBooksAsync(NewReader(), 1);
 
-        var mine = await GetMyLoansAsync(student);
+        var mine = await GetMyLoansAsync(reader);
 
         // The confirmed loan and someone else's loan are not listed.
         Assert.Equal([dueFirst.BookId, extended.BookId, returned.BookId], mine.Select(l => l.BookId));
@@ -420,10 +420,10 @@ public class LoanTests
     public async Task GetMine_FreshLoan_CanBeExtendedTwice()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
-        await BorrowOkAsync(student, book.NorthCodes[0]);
+        var reader = NewReader();
+        await BorrowOkAsync(reader, book.NorthCodes[0]);
 
-        var loan = Assert.Single(await GetMyLoansAsync(student));
+        var loan = Assert.Single(await GetMyLoansAsync(reader));
 
         Assert.Equal((false, 2, true), (loan.IsOverdue, loan.ExtensionsLeft, loan.CanExtend));
         Assert.Equal(Now.AddDays(30), loan.DueAt);
@@ -433,11 +433,11 @@ public class LoanTests
     public async Task GetMine_OverdueLoan_IsFlaggedAndCannotBeExtended()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
-        await BorrowOkAsync(student, book.NorthCodes[0]);
+        var reader = NewReader();
+        await BorrowOkAsync(reader, book.NorthCodes[0]);
         _factory.Clock.Advance(TimeSpan.FromDays(31));
 
-        var loan = Assert.Single(await GetMyLoansAsync(student));
+        var loan = Assert.Single(await GetMyLoansAsync(reader));
 
         Assert.Equal((true, false), (loan.IsOverdue, loan.CanExtend));
     }
@@ -446,11 +446,11 @@ public class LoanTests
     public async Task GetMine_WhenSomeoneQueuesAtThatBranch_CannotBeExtended()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
-        await BorrowOkAsync(student, book.NorthCodes[0]);
-        Assert.Equal(HttpStatusCode.OK, (await NewStudent().PostAsJsonAsync("/api/queue", new { book.BookId, BranchId = book.North })).StatusCode);
+        var reader = NewReader();
+        await BorrowOkAsync(reader, book.NorthCodes[0]);
+        Assert.Equal(HttpStatusCode.OK, (await NewReader().PostAsJsonAsync("/api/queue", new { book.BookId, BranchId = book.North })).StatusCode);
 
-        var loan = Assert.Single(await GetMyLoansAsync(student));
+        var loan = Assert.Single(await GetMyLoansAsync(reader));
 
         Assert.Equal((false, 2, false), (loan.IsOverdue, loan.ExtensionsLeft, loan.CanExtend));
     }
@@ -459,11 +459,11 @@ public class LoanTests
     public async Task GetMine_ReturnedLoan_CannotBeExtended()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
-        await BorrowOkAsync(student, book.NorthCodes[0]);
-        await ReturnAsync(student, book.NorthCodes[0]);
+        var reader = NewReader();
+        await BorrowOkAsync(reader, book.NorthCodes[0]);
+        await ReturnAsync(reader, book.NorthCodes[0]);
 
-        var loan = Assert.Single(await GetMyLoansAsync(student));
+        var loan = Assert.Single(await GetMyLoansAsync(reader));
 
         Assert.Equal((LoanStatus.ReturnPending, false), (loan.Status, loan.CanExtend));
     }
@@ -474,14 +474,14 @@ public class LoanTests
     public async Task Confirm_AsLibrarian_PutsTheCopyBackOnTheShelf()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
-        await BorrowOkAsync(student, book.NorthCodes[0]);
-        await ReturnAsync(student, book.NorthCodes[0]);
+        var reader = NewReader();
+        await BorrowOkAsync(reader, book.NorthCodes[0]);
+        await ReturnAsync(reader, book.NorthCodes[0]);
 
         var response = await ConfirmAsync(LibrarianClient(), book.NorthCodes[0]);
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        var scan = await ScanOkAsync(NewStudent(), book.NorthCodes[0]);
+        var scan = await ScanOkAsync(NewReader(), book.NorthCodes[0]);
         Assert.Equal((CopyState.Available, CopyAction.Borrow), (scan.State, scan.Action));
         Assert.DoesNotContain(await GetPendingAsync(), p => p.BookId == book.BookId);
     }
@@ -490,9 +490,9 @@ public class LoanTests
     public async Task Confirm_WhenSomeoneQueues_ReservesTheCopyForThem()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var borrower = NewStudent();
+        var borrower = NewReader();
         await BorrowOkAsync(borrower, book.NorthCodes[0]);
-        var waiting = NewStudent();
+        var waiting = NewReader();
         Assert.Equal(HttpStatusCode.OK, (await waiting.PostAsJsonAsync("/api/queue", new { book.BookId, BranchId = book.North })).StatusCode);
         await ReturnAsync(borrower, book.NorthCodes[0]);
 
@@ -507,7 +507,7 @@ public class LoanTests
     public async Task Confirm_CopyNotReturned_Returns409()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        await BorrowOkAsync(NewStudent(), book.NorthCodes[0]);
+        await BorrowOkAsync(NewReader(), book.NorthCodes[0]);
 
         var response = await ConfirmAsync(LibrarianClient(), book.NorthCodes[0]);
 
@@ -515,11 +515,11 @@ public class LoanTests
     }
 
     [Fact]
-    public async Task Confirm_AsStudent_Returns403()
+    public async Task Confirm_AsReader_Returns403()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
 
-        var response = await ConfirmAsync(NewStudent(), book.NorthCodes[0]);
+        var response = await ConfirmAsync(NewReader(), book.NorthCodes[0]);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -530,9 +530,9 @@ public class LoanTests
     public async Task Pending_FlagsAMismatchAfter5Days()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
-        await BorrowOkAsync(student, book.NorthCodes[0]);
-        await ReturnAsync(student, book.NorthCodes[0]);
+        var reader = NewReader();
+        await BorrowOkAsync(reader, book.NorthCodes[0]);
+        await ReturnAsync(reader, book.NorthCodes[0]);
 
         _factory.Clock.Advance(TimeSpan.FromDays(5) - TimeSpan.FromMinutes(1));
         var early = Assert.Single(await GetPendingAsync(), p => p.BookId == book.BookId);
@@ -545,9 +545,9 @@ public class LoanTests
     }
 
     [Fact]
-    public async Task Pending_AsStudent_Returns403()
+    public async Task Pending_AsReader_Returns403()
     {
-        var response = await NewStudent().GetAsync("/api/loans/pending");
+        var response = await NewReader().GetAsync("/api/loans/pending");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -556,15 +556,15 @@ public class LoanTests
     public async Task Lost_Mismatch_MarksTheCopyLost()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
-        var loan = await BorrowOkAsync(student, book.NorthCodes[0]);
-        await ReturnAsync(student, book.NorthCodes[0]);
+        var reader = NewReader();
+        var loan = await BorrowOkAsync(reader, book.NorthCodes[0]);
+        await ReturnAsync(reader, book.NorthCodes[0]);
         _factory.Clock.Advance(TimeSpan.FromDays(5));
 
         var response = await LibrarianClient().PostAsync($"/api/loans/{loan.Id}/lost", null);
 
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
-        Assert.Equal(CopyState.Lost, (await ScanOkAsync(student, book.NorthCodes[0])).State);
+        Assert.Equal(CopyState.Lost, (await ScanOkAsync(reader, book.NorthCodes[0])).State);
         Assert.DoesNotContain(await GetPendingAsync(), p => p.BookId == book.BookId);
     }
 
@@ -572,10 +572,10 @@ public class LoanTests
     public async Task Lost_LastCopyAtTheBranch_RemovesTheQueueThere()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var reader = NewStudent();
+        var reader = NewReader();
         var loan = await BorrowOkAsync(reader, book.NorthCodes[0]);
         await ReturnAsync(reader, book.NorthCodes[0]);
-        var waiting = NewStudent();
+        var waiting = NewReader();
         Assert.Equal(HttpStatusCode.OK, (await waiting.PostAsJsonAsync("/api/queue", new { book.BookId, BranchId = book.North })).StatusCode);
         _factory.Clock.Advance(TimeSpan.FromDays(5));
 
@@ -588,11 +588,11 @@ public class LoanTests
     public async Task Lost_WithAnotherCopyAtTheBranch_KeepsTheQueue()
     {
         var book = await AddBookAsync(copiesAtNorth: 2);
-        await BorrowOkAsync(NewStudent(), book.NorthCodes[1]);
-        var reader = NewStudent();
+        await BorrowOkAsync(NewReader(), book.NorthCodes[1]);
+        var reader = NewReader();
         var loan = await BorrowOkAsync(reader, book.NorthCodes[0]);
         await ReturnAsync(reader, book.NorthCodes[0]);
-        var waiting = NewStudent();
+        var waiting = NewReader();
         Assert.Equal(HttpStatusCode.OK, (await waiting.PostAsJsonAsync("/api/queue", new { book.BookId, BranchId = book.North })).StatusCode);
         _factory.Clock.Advance(TimeSpan.FromDays(5));
 
@@ -605,9 +605,9 @@ public class LoanTests
     public async Task Lost_BeforeItIsAMismatch_Returns409()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);
-        var student = NewStudent();
-        var loan = await BorrowOkAsync(student, book.NorthCodes[0]);
-        await ReturnAsync(student, book.NorthCodes[0]);
+        var reader = NewReader();
+        var loan = await BorrowOkAsync(reader, book.NorthCodes[0]);
+        await ReturnAsync(reader, book.NorthCodes[0]);
 
         var response = await LibrarianClient().PostAsync($"/api/loans/{loan.Id}/lost", null);
 
@@ -615,9 +615,9 @@ public class LoanTests
     }
 
     [Fact]
-    public async Task Lost_AsStudent_Returns403()
+    public async Task Lost_AsReader_Returns403()
     {
-        var response = await NewStudent().PostAsync("/api/loans/1/lost", null);
+        var response = await NewReader().PostAsync("/api/loans/1/lost", null);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
@@ -640,7 +640,7 @@ public class LoanTests
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
-    private HttpClient NewStudent() => _factory.CreateClientAs($"test-{Guid.NewGuid()}");
+    private HttpClient NewReader() => _factory.CreateClientAs($"test-{Guid.NewGuid()}");
 
     private HttpClient LibrarianClient() => _factory.CreateClientAs(Librarian);
 
