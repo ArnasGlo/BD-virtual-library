@@ -4,6 +4,8 @@ import { MdArrowBack } from 'react-icons/md'
 import { Link, useParams } from 'react-router'
 import { getBook } from '../../api/books.ts'
 import { ApiError } from '../../api/client.ts'
+import { staffRoles } from '../../auth/roles.ts'
+import { useAuth } from '../../auth/useAuth.ts'
 import type { QueueEntry, Reservation } from '../../api/reservations.ts'
 import BookCover from '../../components/BookCover.tsx'
 import { languageLabels } from '../../components/languageLabels.ts'
@@ -12,6 +14,7 @@ import { useApiData } from '../../hooks/useApiData.ts'
 import { useSelectedBranch } from '../../hooks/useSelectedBranch.ts'
 import BranchCopiesList from './BranchCopiesList.tsx'
 import HoldAction from './HoldAction.tsx'
+import QrLabelsButton from './QrLabelsButton.tsx'
 import classes from './BookDetailsPage.module.css'
 
 const text = {
@@ -27,6 +30,7 @@ const text = {
 
 function BookDetailsPage() {
   const { id } = useParams()
+  const { user } = useAuth()
   const [homeBranchId] = useSelectedBranch()
   const [chosenBranchId, setChosenBranchId] = useState<number | null>(null)
   // A non-numeric id becomes NaN; the API's {id:int} route answers 404, shown as "not found".
@@ -172,6 +176,9 @@ function BookDetailsPage() {
               reloadMine()
             }}
           />
+          {staffRoles.includes(user.role) && book.branches.length > 0 && (
+            <QrLabelsButton bookId={book.id} branches={book.branches} />
+          )}
         </div>
       </div>
     </>
