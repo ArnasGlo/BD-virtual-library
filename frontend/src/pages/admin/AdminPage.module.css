@@ -1,0 +1,43 @@
+.intro {
+  max-width: 720px;
+}
+
+.table th {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--app-text-muted);
+}
+
+.table td {
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.book {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.cover {
+  flex: none;
+  width: 40px;
+  height: 60px;
+}
+
+.preview {
+  flex: none;
+  width: 70px;
+  height: 105px;
+}
+
+.suggestion {
+  max-width: 360px;
+}
+
+/* Readers paste long URLs; they must wrap instead of widening the table. */
+.link {
+  display: block;
+  overflow-wrap: anywhere;
+}

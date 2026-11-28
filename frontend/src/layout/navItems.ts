@@ -1,5 +1,6 @@
 import type { IconType } from 'react-icons'
 import {
+  MdAdminPanelSettings,
   MdAssignmentReturn,
   MdHistory,
   MdHowToVote,
@@ -27,6 +28,12 @@ export const navItems: NavItem[] = [
     label: 'Grąžinimai',
     path: '/returns',
     icon: MdAssignmentReturn,
+    roles: staffRoles,
+  },
+  {
+    label: 'Administravimas',
+    path: '/admin',
+    icon: MdAdminPanelSettings,
     roles: staffRoles,
   },
 ]

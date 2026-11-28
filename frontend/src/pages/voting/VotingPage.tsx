@@ -15,13 +15,10 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '../../api/client.ts'
 import { getCurrentRound, getWinners, vote } from '../../api/voting.ts'
-import type {
-  VotingRound,
-  VotingWinner,
-  WishlistStatus,
-} from '../../api/voting.ts'
+import type { VotingRound, VotingWinner } from '../../api/voting.ts'
 import BookCover from '../../components/BookCover.tsx'
 import { formatDate } from '../../components/formatDateTime.ts'
+import { wishlistStatusLabels } from '../../components/statusLabels.ts'
 import SuggestBookModal from '../../components/SuggestBookModal.tsx'
 import { useApiData } from '../../hooks/useApiData.ts'
 import { roundEnd, roundTitle, withVote } from './round.ts'
@@ -48,13 +45,6 @@ const text = {
   round: 'Ratas',
   status: 'Būsena',
   toCatalog: 'Žiūrėti kataloge',
-}
-
-const statusLabels: Record<WishlistStatus, { label: string; color: string }> = {
-  Proposed: { label: 'Balsuojama', color: 'gray' },
-  Won: { label: 'Laimėjo', color: 'brand' },
-  Ordered: { label: 'Užsakyta', color: 'yellow' },
-  InLibrary: { label: 'Bibliotekoje', color: 'green' },
 }
 
 type VotingData = { round: VotingRound; winners: VotingWinner[] }
@@ -243,10 +233,10 @@ function VotingPage() {
                     </Table.Td>
                     <Table.Td>
                       <Badge
-                        color={statusLabels[winner.status].color}
+                        color={wishlistStatusLabels[winner.status].color}
                         variant="light"
                       >
-                        {statusLabels[winner.status].label}
+                        {wishlistStatusLabels[winner.status].label}
                       </Badge>
                       {winner.bookId !== null && (
                         <Anchor

@@ -11,8 +11,8 @@ import {
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { getMySuggestions } from '../../api/suggestions.ts'
-import type { SuggestionStatus } from '../../api/suggestions.ts'
 import { formatDate } from '../../components/formatDateTime.ts'
+import { suggestionStatusLabels } from '../../components/statusLabels.ts'
 import SuggestBookModal from '../../components/SuggestBookModal.tsx'
 import { useApiData } from '../../hooks/useApiData.ts'
 import classes from './MyBooksPage.module.css'
@@ -27,13 +27,6 @@ const text = {
   suggestedOn: 'Pasiūlyta',
   status: 'Būsena',
 }
-
-const statusLabels: Record<SuggestionStatus, { label: string; color: string }> =
-  {
-    New: { label: 'Naujas', color: 'gray' },
-    AddedToWishlist: { label: 'Įtrauktas į sąrašą', color: 'green' },
-    Dismissed: { label: 'Atmestas', color: 'red' },
-  }
 
 // Its own load, so a failure here doesn't hide your loans and reservations above.
 function MySuggestions() {
@@ -83,10 +76,10 @@ function MySuggestions() {
                 <Table.Td>{formatDate(suggestion.createdAt)}</Table.Td>
                 <Table.Td>
                   <Badge
-                    color={statusLabels[suggestion.status].color}
+                    color={suggestionStatusLabels[suggestion.status].color}
                     variant="light"
                   >
-                    {statusLabels[suggestion.status].label}
+                    {suggestionStatusLabels[suggestion.status].label}
                   </Badge>
                 </Table.Td>
               </Table.Tr>

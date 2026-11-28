@@ -16,6 +16,7 @@ const ScanPage = lazy(() => import('./pages/scan/ScanPage.tsx'))
 const ReturnsPage = lazy(() => import('./pages/returns/ReturnsPage.tsx'))
 const LabelsPage = lazy(() => import('./pages/labels/LabelsPage.tsx'))
 const VotingPage = lazy(() => import('./pages/voting/VotingPage.tsx'))
+const AdminPage = lazy(() => import('./pages/admin/AdminPage.tsx'))
 
 function App() {
   return (
@@ -50,6 +51,14 @@ function App() {
               element={
                 <RequireRole roles={staffRoles}>
                   <ReturnsPage />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="admin"
+              element={
+                <RequireRole roles={staffRoles}>
+                  <AdminPage />
                 </RequireRole>
               }
             />

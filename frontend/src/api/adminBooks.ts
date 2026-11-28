@@ -24,3 +24,20 @@ export function getBookCopies(bookId: number, signal?: AbortSignal) {
     'Nepavyko įkelti egzempliorių.',
   )
 }
+
+// Mirrors BookLookupDto in the backend. coverUrl is Google's image, only for a preview: the server downloads the
+// cover itself when the form is saved.
+export type BookLookup = {
+  title: string
+  author: string
+  year: number | null
+  coverUrl: string | null
+}
+
+export function lookupIsbn(isbn: string) {
+  return apiFetch<BookLookup>(
+    `/api/admin/books/lookup?isbn=${encodeURIComponent(isbn)}`,
+    {},
+    'Nepavyko rasti knygos pagal ISBN.',
+  )
+}
