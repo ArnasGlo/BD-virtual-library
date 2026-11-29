@@ -21,6 +21,7 @@ import { formatCopyCode } from '../../components/copyCode.ts'
 import { formatDateTime } from '../../components/formatDateTime.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import MarkLostModal from './MarkLostModal.tsx'
+import OverdueSection from './OverdueSection.tsx'
 import classes from './ReturnsPage.module.css'
 
 const text = {
@@ -44,7 +45,7 @@ const text = {
   lost: 'Prarasta',
 }
 
-// Staff page: confirm returns by scanning the book, or from the list; mark a mismatch lost.
+// Staff page: confirm returns by scanning the book, or from the list; mark a mismatch or an overdue loan lost.
 function ReturnsPage() {
   const {
     data: pending,
@@ -219,6 +220,7 @@ function ReturnsPage() {
         }}
         onOutdated={reload}
       />
+      <OverdueSection />
     </>
   )
 }

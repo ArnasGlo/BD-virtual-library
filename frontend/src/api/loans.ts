@@ -100,3 +100,22 @@ export function markLost(loanId: number) {
     'Nepavyko pažymėti prarastu.',
   )
 }
+
+// Mirrors OverdueLoanDto in the backend: an active loan past its due date, the most overdue first.
+export type OverdueLoan = {
+  loanId: number
+  code: string
+  bookId: number
+  title: string
+  readerName: string
+  branchNameLt: string
+  dueAt: string
+}
+
+export function getOverdueLoans(signal?: AbortSignal) {
+  return apiFetch<OverdueLoan[]>(
+    '/api/loans/overdue',
+    { signal },
+    'Nepavyko įkelti vėluojančių paskolų.',
+  )
+}

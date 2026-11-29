@@ -17,6 +17,7 @@ const ReturnsPage = lazy(() => import('./pages/returns/ReturnsPage.tsx'))
 const LabelsPage = lazy(() => import('./pages/labels/LabelsPage.tsx'))
 const VotingPage = lazy(() => import('./pages/voting/VotingPage.tsx'))
 const AdminPage = lazy(() => import('./pages/admin/AdminPage.tsx'))
+const BookFormPage = lazy(() => import('./pages/admin/BookFormPage.tsx'))
 
 function App() {
   return (
@@ -59,6 +60,23 @@ function App() {
               element={
                 <RequireRole roles={staffRoles}>
                   <AdminPage />
+                </RequireRole>
+              }
+            />
+            {/* Keyed apart, so creating a book (new → its id) mounts the edit page fresh with the save message. */}
+            <Route
+              path="admin/books/new"
+              element={
+                <RequireRole roles={staffRoles}>
+                  <BookFormPage key="new" />
+                </RequireRole>
+              }
+            />
+            <Route
+              path="admin/books/:id"
+              element={
+                <RequireRole roles={staffRoles}>
+                  <BookFormPage key="edit" />
                 </RequireRole>
               }
             />

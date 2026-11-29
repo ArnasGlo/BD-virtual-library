@@ -33,6 +33,11 @@ public class LoansController(ILoanService loans) : ControllerBase
         Ok(await loans.GetPendingAsync(ct));
 
     [Authorize(Policy = Policies.Librarian)]
+    [HttpGet("overdue")]
+    public async Task<ActionResult<List<OverdueLoanDto>>> GetOverdueAsync(CancellationToken ct) =>
+        Ok(await loans.GetOverdueAsync(ct));
+
+    [Authorize(Policy = Policies.Librarian)]
     [HttpPost("{id:int}/lost")]
     public async Task<ActionResult> MarkLostAsync(int id, CancellationToken ct) =>
         this.ToActionResult(await loans.MarkLostAsync(id, ct));

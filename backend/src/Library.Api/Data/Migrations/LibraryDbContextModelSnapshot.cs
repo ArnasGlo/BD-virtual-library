@@ -39,6 +39,13 @@ namespace Library.Api.Data.Migrations
                     b.Property<int>("CategoryId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("CoverContentType")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<byte[]>("CoverImage")
+                        .HasColumnType("bytea");
+
                     b.Property<string>("CoverUrl")
                         .IsRequired()
                         .HasMaxLength(500)

@@ -14,5 +14,6 @@ public interface ILoanService
     // Staff only (the controller enforces the role).
     Task<Result> ConfirmReturnAsync(Guid librarianId, string code, CancellationToken ct);
     Task<List<PendingReturnDto>> GetPendingAsync(CancellationToken ct);
+    Task<List<OverdueLoanDto>> GetOverdueAsync(CancellationToken ct);
     Task<Result> MarkLostAsync(int loanId, CancellationToken ct);
 }

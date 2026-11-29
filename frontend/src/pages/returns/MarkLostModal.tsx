@@ -15,12 +15,15 @@ const text = {
   failed: 'Nepavyko',
 }
 
+// A mismatch from the pending returns or an overdue loan never brought back.
+type LostRow = Pick<PendingReturn, 'loanId' | 'title' | 'code'>
+
 type MarkLostModalProps = {
   opened: boolean
-  row: PendingReturn | null
+  row: LostRow | null
   onClose: () => void
-  onDone: (row: PendingReturn) => void
-  // 404/409: the return was confirmed (or marked lost) by someone else meanwhile.
+  onDone: (row: LostRow) => void
+  // 404/409: someone else confirmed the return, marked it lost, or the reader returned it meanwhile.
   onOutdated: () => void
 }
 
@@ -42,7 +45,7 @@ function MarkLostModal({
     }
   }
 
-  async function handleConfirm(row: PendingReturn) {
+  async function handleConfirm(row: LostRow) {
     setBusy(true)
     setError(null)
     try {

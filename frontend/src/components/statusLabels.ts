@@ -1,3 +1,4 @@
+import type { CopyState } from '../api/copies.ts'
 import type { SuggestionStatus } from '../api/suggestions.ts'
 import type { WishlistStatus } from '../api/voting.ts'
 
@@ -15,4 +16,14 @@ export const suggestionStatusLabels: Record<SuggestionStatus, StatusLabel> = {
   New: { label: 'Naujas', color: 'gray' },
   AddedToWishlist: { label: 'Įtrauktas į sąrašą', color: 'green' },
   Dismissed: { label: 'Atmestas', color: 'red' },
+}
+
+// The scan page and the staff copies list.
+export const copyStateLabels: Record<CopyState, StatusLabel> = {
+  Available: { label: 'Laisva', color: 'green' },
+  Reserved: { label: 'Rezervuota', color: 'brand' },
+  Borrowed: { label: 'Paskolinta', color: 'gray' },
+  Overdue: { label: 'Vėluoja', color: 'red' },
+  ReturnPending: { label: 'Laukia patvirtinimo', color: 'yellow' },
+  Lost: { label: 'Prarasta', color: 'red' },
 }

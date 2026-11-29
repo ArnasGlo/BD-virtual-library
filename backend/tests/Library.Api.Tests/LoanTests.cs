@@ -615,6 +615,88 @@ public class LoanTests
     }
 
     [Fact]
+    public async Task Overdue_ListsActiveLoansPastTheirDueDate()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 2);
+        var late = await BorrowOkAsync(NewReader(), book.NorthCodes[0]);
+        _factory.Clock.Advance(TimeSpan.FromDays(20));
+        var onTime = await BorrowOkAsync(NewReader(), book.NorthCodes[1]);
+        _factory.Clock.Advance(TimeSpan.FromDays(11));
+
+        var overdue = await GetOverdueAsync();
+
+        var row = Assert.Single(overdue, o => o.BookId == book.BookId);
+        Assert.Equal((late.Id, book.NorthCodes[0], late.DueAt), (row.LoanId, row.Code, row.DueAt));
+        Assert.DoesNotContain(overdue, o => o.LoanId == onTime.Id);
+    }
+
+    [Fact]
+    public async Task Lost_OverdueLoan_ClosesItAndLiftsTheOverdueBlock()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var other = await AddBookAsync(copiesAtNorth: 1);
+        var reader = NewReader();
+        var loan = await BorrowOkAsync(reader, book.NorthCodes[0]);
+        _factory.Clock.Advance(TimeSpan.FromDays(31));
+        await AssertProblemAsync(await BorrowAsync(reader, other.NorthCodes[0]), HttpStatusCode.Conflict, MessageKeys.HoldsOverdue);
+
+        var response = await LibrarianClient().PostAsync($"/api/loans/{loan.Id}/lost", null);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Equal(CopyState.Lost, (await ScanOkAsync(reader, book.NorthCodes[0])).State);
+        Assert.DoesNotContain(await GetOverdueAsync(), o => o.LoanId == loan.Id);
+        // The loan no longer counts, so the reader may borrow again.
+        await BorrowOkAsync(reader, other.NorthCodes[0]);
+    }
+
+    [Fact]
+    public async Task Lost_OverdueLastCopyAtTheBranch_RemovesTheQueueThere()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var loan = await BorrowOkAsync(NewReader(), book.NorthCodes[0]);
+        var waiting = NewReader();
+        Assert.Equal(HttpStatusCode.OK, (await waiting.PostAsJsonAsync("/api/queue", new { book.BookId, BranchId = book.North })).StatusCode);
+        _factory.Clock.Advance(TimeSpan.FromDays(31));
+
+        await LibrarianClient().PostAsync($"/api/loans/{loan.Id}/lost", null);
+
+        Assert.Empty((await GetMyReservationsAsync(waiting)).Queue);
+    }
+
+    [Fact]
+    public async Task Lost_LoanNotYetOverdue_Returns409()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var loan = await BorrowOkAsync(NewReader(), book.NorthCodes[0]);
+
+        var response = await LibrarianClient().PostAsync($"/api/loans/{loan.Id}/lost", null);
+
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.LoanNotOverdue);
+    }
+
+    [Fact]
+    public async Task Lost_ClosedLoan_Returns409()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var reader = NewReader();
+        var loan = await BorrowOkAsync(reader, book.NorthCodes[0]);
+        await ReturnAsync(reader, book.NorthCodes[0]);
+        Assert.Equal(HttpStatusCode.NoContent, (await ConfirmAsync(LibrarianClient(), book.NorthCodes[0])).StatusCode);
+
+        var response = await LibrarianClient().PostAsync($"/api/loans/{loan.Id}/lost", null);
+
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.LoanNotActive);
+    }
+
+    [Fact]
+    public async Task Overdue_AsReader_Returns403()
+    {
+        var response = await NewReader().GetAsync("/api/loans/overdue");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Lost_AsReader_Returns403()
     {
         var response = await NewReader().PostAsync("/api/loans/1/lost", null);
@@ -629,6 +711,7 @@ public class LoanTests
     [InlineData("POST", "/api/loans/1/extend")]
     [InlineData("POST", "/api/loans/confirm")]
     [InlineData("GET", "/api/loans/pending")]
+    [InlineData("GET", "/api/loans/overdue")]
     [InlineData("POST", "/api/loans/1/lost")]
     [InlineData("GET", "/api/me/loans")]
     public async Task Loans_WhenAnonymous_Returns401(string method, string path)
@@ -699,6 +782,9 @@ public class LoanTests
 
     private static Task<HttpResponseMessage> ConfirmAsync(HttpClient client, string code) =>
         client.PostAsJsonAsync("/api/loans/confirm", new { code });
+
+    private async Task<List<OverdueLoanDto>> GetOverdueAsync() =>
+        (await LibrarianClient().GetFromJsonAsync<List<OverdueLoanDto>>("/api/loans/overdue", LibraryApiFactory.Json))!;
 
     private async Task<List<PendingReturnDto>> GetPendingAsync() =>
         (await LibrarianClient().GetFromJsonAsync<List<PendingReturnDto>>("/api/loans/pending", LibraryApiFactory.Json))!;

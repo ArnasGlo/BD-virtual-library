@@ -8,6 +8,7 @@ import type { Loan } from '../../api/loans.ts'
 import BookCover from '../../components/BookCover.tsx'
 import QrScanner from '../../components/QrScanner.tsx'
 import { formatDateTime } from '../../components/formatDateTime.ts'
+import { copyStateLabels } from '../../components/statusLabels.ts'
 import classes from './ScanPage.module.css'
 
 const text = {
@@ -25,15 +26,6 @@ const text = {
   returned: 'Knyga grąžinta',
   returnedBody:
     'Padėkite knygą į grąžinimo vietą. Bibliotekininkas patvirtins grąžinimą; iki tol už knygą atsakote jūs.',
-}
-
-const stateLabels: Record<CopyState, string> = {
-  Available: 'Laisva',
-  Reserved: 'Rezervuota',
-  Borrowed: 'Paskolinta',
-  Overdue: 'Vėluoja',
-  ReturnPending: 'Laukia patvirtinimo',
-  Lost: 'Prarasta',
 }
 
 // Why there is no button. Available never lands here: a free copy can always be offered for borrowing.
@@ -132,7 +124,7 @@ function ScanPage() {
                 <strong>{step.copy.branchNameLt}</strong>
               </Text>
               <Badge variant="light" mt="sm">
-                {stateLabels[step.copy.state]}
+                {copyStateLabels[step.copy.state].label}
               </Badge>
             </div>
           </div>

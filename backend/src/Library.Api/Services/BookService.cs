@@ -85,4 +85,10 @@ public class BookService(LibraryDbContext db) : IBookService
 
         return book with { Branches = branches };
     }
+
+    public Task<CoverImageDto?> GetCoverAsync(int id, CancellationToken ct) =>
+        db.Books.AsNoTracking()
+            .Where(b => b.Id == id && b.CoverImage != null && b.CoverContentType != null)
+            .Select(b => new CoverImageDto(b.CoverImage!, b.CoverContentType!))
+            .SingleOrDefaultAsync(ct);
 }

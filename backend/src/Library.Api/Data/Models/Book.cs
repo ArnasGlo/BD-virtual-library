@@ -9,7 +9,10 @@ public class Book
     public int? Year { get; set; }
     public BookLanguage Language { get; set; }
     public string? Description { get; set; }
+    // An outside link (Open Library), or the link to CoverImage when staff stored one (BookCover.Url).
     public required string CoverUrl { get; set; }
+    public byte[]? CoverImage { get; set; }
+    public string? CoverContentType { get; set; }
 
     public int CategoryId { get; set; }
     public Category Category { get; set; } = null!;
