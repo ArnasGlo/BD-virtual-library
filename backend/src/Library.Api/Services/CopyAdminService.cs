@@ -23,12 +23,21 @@ public class CopyAdminService(LibraryDbContext db, HoldRules holds, TimeProvider
             return new ServiceError(ErrorKind.NotFound, MessageKeys.BranchNotFound);
         }
 
+        // People may be queuing here while every copy is out, so each new copy goes to the next one waiting first,
+        // as a found copy does; only the rest go on the shelf.
+        var now = time.GetUtcNow();
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
         var copies = Enumerable.Range(0, count).Select(_ => new Copy { Code = CopyCode.NewCode(), BookId = bookId, BranchId = branchId }).ToList();
         db.Copies.AddRange(copies);
-        await db.SaveChangesAsync(ct);
+        foreach (var copy in copies)
+        {
+            await holds.ReleaseCopyAsync(copy, now, ct);
+            // The next copy must not see the person this one went to.
+            await db.SaveChangesAsync(ct);
+        }
 
-        // A queue at this branch exists only while it holds a copy, so new copies never leave anyone waiting.
-        return copies.Select(c => new StaffCopyDto(c.Id, c.Code, branchId, branch.NameLt, c.State, CanDelete: true)).ToList();
+        await transaction.CommitAsync(ct);
+        return copies.Select(c => new StaffCopyDto(c.Id, c.Code, branchId, branch.NameLt, c.State, CanDelete: c.State == CopyState.Available)).ToList();
     }
 
     // Only a mistake can be deleted: a copy nobody ever borrowed or reserved. One with history that leaves the

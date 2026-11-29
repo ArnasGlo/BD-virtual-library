@@ -261,6 +261,25 @@ public class BookFormTests(ReservationApiFactory factory)
     }
 
     [Fact]
+    public async Task Delete_CopyAddedAfterTheCheck_Returns409()
+    {
+        var book = await AddBookAsync(factory);
+        using var scope = factory.Services.CreateScope();
+        // Another librarian adds a copy between the check and the delete.
+        scope.ServiceProvider.GetRequiredService<LibraryDbContext>().SavingChanges += (_, _) =>
+        {
+            using var other = factory.Services.CreateScope();
+            var db = other.ServiceProvider.GetRequiredService<LibraryDbContext>();
+            db.Copies.Add(new Copy { Code = CopyCode.NewCode(), BookId = book.BookId, BranchId = book.North });
+            db.SaveChanges();
+        };
+
+        var result = await scope.ServiceProvider.GetRequiredService<IBookAdminService>().DeleteAsync(book.BookId, CancellationToken.None);
+
+        Assert.Equal(new ServiceError(ErrorKind.Conflict, MessageKeys.BookInUse), result.Error);
+    }
+
+    [Fact]
     public async Task Create_AsReader_Returns403()
     {
         var response = await factory.CreateClientAs($"test-{Guid.NewGuid()}").PostAsync("/api/admin/books", Form(await ValidFieldsAsync()));

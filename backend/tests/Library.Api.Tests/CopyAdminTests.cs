@@ -39,6 +39,28 @@ public class CopyAdminTests
         Assert.Equal(3, Assert.Single(details!.Branches).FreeCopies);
     }
 
+    [Fact]
+    public async Task Add_WithAQueueAtTheBranch_ReservesTheNewCopiesForThoseWaiting()
+    {
+        // The only copy at North is on loan, so two readers queue there.
+        var book = await AddBookAsync(_factory, copiesAtNorth: 1);
+        Assert.Equal(HttpStatusCode.OK, (await NewReader().PostAsJsonAsync("/api/loans", new { Code = book.NorthCodes[0] })).StatusCode);
+        var first = NewReader();
+        var second = NewReader();
+        Assert.Equal(HttpStatusCode.OK, (await first.PostAsJsonAsync("/api/queue", new { book.BookId, BranchId = book.North })).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await second.PostAsJsonAsync("/api/queue", new { book.BookId, BranchId = book.North })).StatusCode);
+
+        var response = await Staff().PostAsJsonAsync($"/api/admin/books/{book.BookId}/copies", new { BranchId = book.North, Count = 3 });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var added = (await response.Content.ReadFromJsonAsync<List<StaffCopyDto>>(LibraryApiFactory.Json))!;
+        Assert.Equal([CopyState.Reserved, CopyState.Reserved, CopyState.Available], added.Select(c => c.State));
+        // A reserved copy has history now, so it can no longer be deleted.
+        Assert.Equal([false, false, true], added.Select(c => c.CanDelete));
+        Assert.Single((await GetMineAsync(first)).Reservations);
+        Assert.Single((await GetMineAsync(second)).Reservations);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(21)]

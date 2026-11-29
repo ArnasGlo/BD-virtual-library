@@ -1,7 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using Library.Api.Data;
+using Library.Api.Data.Models;
 using Library.Api.Dtos;
 using Library.Api.Services;
+using Microsoft.Extensions.DependencyInjection;
 using static Library.Api.Tests.TestData;
 
 namespace Library.Api.Tests;
@@ -110,6 +113,25 @@ public class CategoryAdminTests(ReservationApiFactory factory)
         var response = await Staff().DeleteAsync($"/api/admin/categories/{details!.Category.Id}");
 
         await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.CategoryInUse);
+    }
+
+    [Fact]
+    public async Task Delete_BookAddedAfterTheCheck_Returns409()
+    {
+        var created = await CreateOkAsync(Unique("Lenktynės"), Unique("Race"));
+        using var scope = factory.Services.CreateScope();
+        // Another librarian saves a book in this category between the check and the delete.
+        scope.ServiceProvider.GetRequiredService<LibraryDbContext>().SavingChanges += (_, _) =>
+        {
+            using var other = factory.Services.CreateScope();
+            var db = other.ServiceProvider.GetRequiredService<LibraryDbContext>();
+            db.Books.Add(new Book { Title = "Nauja", Author = "A", Language = BookLanguage.Lt, CoverUrl = "https://example.com/c.jpg", CategoryId = created.Id });
+            db.SaveChanges();
+        };
+
+        var result = await scope.ServiceProvider.GetRequiredService<ICategoryService>().DeleteAsync(created.Id, CancellationToken.None);
+
+        Assert.Equal(new ServiceError(ErrorKind.Conflict, MessageKeys.CategoryInUse), result.Error);
     }
 
     [Theory]
