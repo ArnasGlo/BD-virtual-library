@@ -8,9 +8,11 @@ export type StaffCopy = {
   branchId: number
   branchNameLt: string
   state: CopyState
+  // Never loaned or reserved, so deleting it loses no history.
+  canDelete: boolean
 }
 
-// Mirrors BookCopiesDto in the backend: the copies that need a label (not Lost), by branch then code.
+// Mirrors BookCopiesDto in the backend: every copy, Lost ones too, by branch then code.
 export type BookCopies = {
   bookId: number
   title: string

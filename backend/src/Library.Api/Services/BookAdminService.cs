@@ -66,7 +66,7 @@ public class BookAdminService(LibraryDbContext db, IGoogleBooksClient googleBook
         return Result.Success;
     }
 
-    // Copies that need a label: a Lost one isn't on any shelf, a borrowed one comes back and keeps its label.
+    // Every copy, Lost ones too (they can be marked found). The label page leaves Lost ones out.
     public async Task<Result<BookCopiesDto>> GetCopiesAsync(int bookId, CancellationToken ct)
     {
         var title = await db.Books.Where(b => b.Id == bookId).Select(b => b.Title).SingleOrDefaultAsync(ct);
@@ -76,9 +76,10 @@ public class BookAdminService(LibraryDbContext db, IGoogleBooksClient googleBook
         }
 
         var copies = await db.Copies.AsNoTracking()
-            .Where(c => c.BookId == bookId && c.State != CopyState.Lost)
+            .Where(c => c.BookId == bookId)
             .OrderBy(c => EF.Functions.Collate(c.Branch.NameLt, Collations.Lithuanian)).ThenBy(c => c.Code)
-            .Select(c => new StaffCopyDto(c.Id, c.Code, c.BranchId, c.Branch.NameLt, c.State))
+            .Select(c => new StaffCopyDto(c.Id, c.Code, c.BranchId, c.Branch.NameLt, c.State,
+                !db.Loans.Any(l => l.CopyId == c.Id) && !db.Reservations.Any(r => r.CopyId == c.Id)))
             .ToListAsync(ct);
 
         return new BookCopiesDto(bookId, title, copies);

@@ -24,6 +24,8 @@ public static class MessageKeys
     public const string TitleAlreadyHeld = "holds.titleAlreadyHeld";
     public const string HoldLimitReached = "holds.limitReached";
     public const string CopyNotFound = "copies.notFound";
+    public const string CopyInUse = "copies.inUse";
+    public const string CopyNotLost = "copies.notLost";
     public const string CopyNotAvailable = "loans.copyNotAvailable";
     public const string OtherCopyReserved = "loans.otherCopyReserved";
     public const string LoanCopyTaken = "loans.copyTaken";
@@ -36,6 +38,7 @@ public static class MessageKeys
     public const string QueueWaiting = "loans.queueWaiting";
     public const string NotReturnPending = "loans.notReturnPending";
     public const string NotMismatch = "loans.notMismatch";
+    public const string LoanNotOverdue = "loans.notOverdue";
     public const string WishlistItemNotFound = "wishlist.notFound";
     public const string WishlistItemInUse = "wishlist.inUse";
     public const string WishlistStatusNotAllowed = "wishlist.statusNotAllowed";

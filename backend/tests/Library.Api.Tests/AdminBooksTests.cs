@@ -15,7 +15,7 @@ public class AdminBooksTests(ReservationApiFactory factory)
     [Theory]
     [InlineData("dev-librarian-1")]
     [InlineData("dev-admin-1")]
-    public async Task Copies_AsStaff_ListsCopiesOnTheShelfByBranchThenCode(string staff)
+    public async Task Copies_AsStaff_ListsEveryCopyByBranchThenCode(string staff)
     {
         var book = await TestData.AddBookAsync(factory, copiesAtNorth: 3, copiesAtSouth: 1);
         await SetStateAsync(book.NorthCodes[1], CopyState.Borrowed);
@@ -27,12 +27,17 @@ public class AdminBooksTests(ReservationApiFactory factory)
         var result = (await response.Content.ReadFromJsonAsync<BookCopiesDto>(LibraryApiFactory.Json))!;
         Assert.Equal(book.BookId, result.BookId);
         Assert.StartsWith("Knyga ", result.Title);
-        // "Pietų" sorts before "Šiaurės" in Lithuanian. The borrowed copy keeps its label; the Lost one gets none.
+        // "Pietų" sorts before "Šiaurės" in Lithuanian. Lost copies are listed too, so they can be marked found.
+        var states = new Dictionary<string, CopyState>
+        {
+            [book.NorthCodes[0]] = CopyState.Available,
+            [book.NorthCodes[1]] = CopyState.Borrowed,
+            [book.NorthCodes[2]] = CopyState.Lost,
+        };
         Assert.Equal(
             [
                 (book.South, book.SouthCodes[0], CopyState.Available),
-                .. book.NorthCodes.Take(2).Order(StringComparer.Ordinal).Select(code =>
-                    (book.North, code, code == book.NorthCodes[1] ? CopyState.Borrowed : CopyState.Available)),
+                .. book.NorthCodes.Order(StringComparer.Ordinal).Select(code => (book.North, code, states[code])),
             ],
             result.Copies.Select(c => (c.BranchId, c.Code, c.State)));
         Assert.StartsWith("Pietų", result.Copies[0].BranchNameLt);

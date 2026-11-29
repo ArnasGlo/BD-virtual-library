@@ -10,7 +10,7 @@ namespace Library.Api.Controllers;
 [ApiController]
 [Route("api/admin/books")]
 [Authorize(Policy = Policies.Librarian)]
-public class AdminBooksController(IBookAdminService books, IGoogleBooksClient googleBooks) : ControllerBase
+public class AdminBooksController(IBookAdminService books, ICopyAdminService copies, IGoogleBooksClient googleBooks) : ControllerBase
 {
     // The 2 MB cover plus the other fields.
     private const int MaxRequestBytes = GoogleBooksClient.MaxCoverBytes + 64 * 1024;
@@ -43,4 +43,8 @@ public class AdminBooksController(IBookAdminService books, IGoogleBooksClient go
     [HttpGet("{bookId:int}/copies")]
     public async Task<ActionResult<BookCopiesDto>> GetCopiesAsync(int bookId, CancellationToken ct) =>
         this.ToActionResult(await books.GetCopiesAsync(bookId, ct));
+
+    [HttpPost("{bookId:int}/copies")]
+    public async Task<ActionResult<List<StaffCopyDto>>> AddCopiesAsync(int bookId, AddCopiesRequest request, CancellationToken ct) =>
+        this.ToActionResult(await copies.AddAsync(bookId, request.BranchId!.Value, request.Count!.Value, ct));
 }

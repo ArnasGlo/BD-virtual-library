@@ -73,9 +73,11 @@ function LabelsPage() {
     )
   }
 
-  // Which copies need a label is the backend's rule; the page only keeps the chosen branches.
+  // A Lost copy is on no shelf; a borrowed one comes back and keeps its label.
   const labels = data.copies.filter(
-    (copy) => branchIds.length === 0 || branchIds.includes(copy.branchId),
+    (copy) =>
+      copy.state !== 'Lost' &&
+      (branchIds.length === 0 || branchIds.includes(copy.branchId)),
   )
   const sheets = Array.from(
     { length: Math.ceil(labels.length / labelsPerSheet) },

@@ -19,6 +19,7 @@ const copies: BookCopies = {
       branchId: 1,
       branchNameLt: 'Didlaukio g.',
       state: 'Available',
+      canDelete: false,
     },
     {
       id: 2,
@@ -26,6 +27,15 @@ const copies: BookCopies = {
       branchId: 1,
       branchNameLt: 'Didlaukio g.',
       state: 'Borrowed',
+      canDelete: false,
+    },
+    {
+      id: 3,
+      code: 'LOST2345EFGH6789',
+      branchId: 1,
+      branchNameLt: 'Didlaukio g.',
+      state: 'Lost',
+      canDelete: false,
     },
     {
       id: 4,
@@ -33,6 +43,7 @@ const copies: BookCopies = {
       branchId: 2,
       branchNameLt: 'Saltoniškių g.',
       state: 'Available',
+      canDelete: false,
     },
   ],
 }
@@ -63,7 +74,7 @@ test('prints a label for every copy of the chosen branches', async () => {
 
   await screen.findByRole('heading', { name: 'QR lipdukai: Altorių šešėly' })
   expect(getBookCopies).toHaveBeenCalledWith(7, expect.any(AbortSignal))
-  // The other branch's copy is left out; the borrowed one gets its label.
+  // The other branch's copy and the Lost one are left out; the borrowed one gets its label.
   expect(labels()).toHaveLength(2)
   const [first, second] = labels()
   expect(first).toHaveTextContent('K7QX-2ABC-3DEF-4GHJ')

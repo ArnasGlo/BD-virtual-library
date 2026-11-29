@@ -221,8 +221,21 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
             .ToListAsync(ct);
     }
 
-    // Only a mismatch: a book not found on the shelf days after its return scan. The person's limit slot was
-    // already freed by the return; compensation happens outside the app (VIKO rule 25.2).
+    // Active loans past their due date (by date, not the stored copy state), the most overdue first.
+    public async Task<List<OverdueLoanDto>> GetOverdueAsync(CancellationToken ct)
+    {
+        var now = time.GetUtcNow();
+        return await db.Loans.AsNoTracking()
+            .Where(l => l.Status == LoanStatus.Active && l.DueAt < now)
+            .OrderBy(l => l.DueAt).ThenBy(l => l.Id)
+            .Select(l => new OverdueLoanDto(
+                l.Id, l.Copy.Code, l.Copy.BookId, l.Copy.Book.Title, l.User.DisplayName, l.Copy.Branch.NameLt, l.DueAt))
+            .ToListAsync(ct);
+    }
+
+    // A mismatch (not found on the shelf days after its return scan) or an overdue loan never brought back.
+    // Closing the loan as Lost frees the person's limit slot and lifts the overdue block; compensation happens
+    // outside the app (VIKO rule 25.2).
     public async Task<Result> MarkLostAsync(int loanId, CancellationToken ct)
     {
         var loan = await db.Loans.Include(l => l.Copy).SingleOrDefaultAsync(l => l.Id == loanId, ct);
@@ -231,9 +244,16 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
             return new ServiceError(ErrorKind.NotFound, MessageKeys.LoanNotFound);
         }
 
-        if (loan.Status != LoanStatus.ReturnPending || loan.ReturnedAt > MismatchCutoff())
+        var refusal = loan.Status switch
         {
-            return new ServiceError(ErrorKind.Conflict, MessageKeys.NotMismatch);
+            LoanStatus.ReturnPending when loan.ReturnedAt > MismatchCutoff() => MessageKeys.NotMismatch,
+            LoanStatus.Active when loan.DueAt >= time.GetUtcNow() => MessageKeys.LoanNotOverdue,
+            LoanStatus.ReturnPending or LoanStatus.Active => null,
+            _ => MessageKeys.LoanNotActive,
+        };
+        if (refusal is not null)
+        {
+            return new ServiceError(ErrorKind.Conflict, refusal);
         }
 
         loan.Status = LoanStatus.Lost;
@@ -254,8 +274,8 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
         }
         catch (DbUpdateException e) when (HoldRules.IsLostRace(e))
         {
-            // Another librarian confirmed it (found on the shelf) at the same moment.
-            return new ServiceError(ErrorKind.Conflict, MessageKeys.NotMismatch);
+            // At the same moment another librarian confirmed it, or the reader scanned the return.
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.LoanNotActive);
         }
 
         return Result.Success;
