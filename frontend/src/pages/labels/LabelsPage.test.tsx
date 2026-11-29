@@ -87,6 +87,15 @@ test('prints a label for every copy of the chosen branches', async () => {
   ).toBeInTheDocument()
 })
 
+test('prints only the chosen copies when the copies list asks for them', async () => {
+  renderPage('/books/7/labels?copy=2&copy=4')
+
+  await screen.findByText('2 lipd.', { exact: false })
+  const [first, second] = labels()
+  expect(first).toHaveTextContent('ABCD-2345-EFGH-6789')
+  expect(second).toHaveTextContent('SALT-2345-EFGH-6789')
+})
+
 test('without a branch choice, every branch gets labels', async () => {
   renderPage('/books/7/labels')
 

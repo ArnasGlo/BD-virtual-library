@@ -1,22 +1,24 @@
 import { Tabs, Title } from '@mantine/core'
 import { useSearchParams } from 'react-router'
+import BooksTab from './BooksTab.tsx'
 import SuggestionsTab from './SuggestionsTab.tsx'
 import WishlistTab from './WishlistTab.tsx'
 
 const text = {
   title: 'Administravimas',
+  books: 'Knygos',
   wishlist: 'Pageidaujamos knygos',
   suggestions: 'Pasiūlymai',
 }
 
-type AdminTab = 'wishlist' | 'suggestions'
+const tabs = ['books', 'wishlist', 'suggestions'] as const
+type AdminTab = (typeof tabs)[number]
 
-// Staff page with one tab per area, as designed in the aprašas. Milestone 10 adds books, categories and users.
+// Staff page with one tab per area, as designed in the aprašas. Books is the first and default one.
 // The tab is in the URL, so a reload or a shared link opens the same one.
 function AdminPage() {
   const [params, setParams] = useSearchParams()
-  const tab: AdminTab =
-    params.get('tab') === 'suggestions' ? 'suggestions' : 'wishlist'
+  const tab: AdminTab = tabs.find((t) => t === params.get('tab')) ?? 'books'
 
   return (
     <>
@@ -28,15 +30,19 @@ function AdminPage() {
         value={tab}
         keepMounted={false}
         onChange={(value) =>
-          setParams(value === 'suggestions' ? { tab: value } : {}, {
+          setParams(value && value !== 'books' ? { tab: value } : {}, {
             replace: true,
           })
         }
       >
         <Tabs.List mb="lg">
+          <Tabs.Tab value="books">{text.books}</Tabs.Tab>
           <Tabs.Tab value="wishlist">{text.wishlist}</Tabs.Tab>
           <Tabs.Tab value="suggestions">{text.suggestions}</Tabs.Tab>
         </Tabs.List>
+        <Tabs.Panel value="books">
+          <BooksTab />
+        </Tabs.Panel>
         <Tabs.Panel value="wishlist">
           <WishlistTab />
         </Tabs.Panel>

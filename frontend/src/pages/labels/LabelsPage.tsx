@@ -35,6 +35,8 @@ function LabelsPage() {
   const { id } = useParams()
   const [searchParams] = useSearchParams()
   const branchIds = searchParams.getAll('branch').map(Number)
+  // Set by the staff copies list to reprint single labels or print just the copies added.
+  const copyIds = searchParams.getAll('copy').map(Number)
   const { data, error } = useApiData(
     (signal) => getBookCopies(Number(id), signal),
     [id],
@@ -77,7 +79,8 @@ function LabelsPage() {
   const labels = data.copies.filter(
     (copy) =>
       copy.state !== 'Lost' &&
-      (branchIds.length === 0 || branchIds.includes(copy.branchId)),
+      (branchIds.length === 0 || branchIds.includes(copy.branchId)) &&
+      (copyIds.length === 0 || copyIds.includes(copy.id)),
   )
   const sheets = Array.from(
     { length: Math.ceil(labels.length / labelsPerSheet) },

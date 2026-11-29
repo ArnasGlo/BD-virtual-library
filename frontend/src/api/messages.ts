@@ -3,6 +3,16 @@ export const messages: Record<string, string> = {
   'users.notFound': 'Naudotojas nerastas.',
   'users.cannotChangeOwnRole': 'Savo rolės pakeisti negalite.',
   'books.notFound': 'Knyga nerasta.',
+  'books.inUse':
+    'Šios knygos ištrinti negalima: ji turi egzempliorių arba su ja susieta pageidaujama knyga.',
+  'books.isbnTaken': 'Knyga su tokiu ISBN kataloge jau yra.',
+  'books.coverRequired':
+    'Pasirinkite viršelį: įkelkite paveikslėlį, nurodykite nuorodą arba imkite iš Google Books.',
+  'books.coverInvalid':
+    'Viršelis turi būti JPG, PNG arba WebP paveikslėlis iki 2 MB, o nuoroda – prasidėti https://.',
+  'books.coverNotFound':
+    'Google Books šiam ISBN viršelio neturi. Įkelkite paveikslėlį arba nurodykite nuorodą.',
+  'categories.notFound': 'Kategorija nerasta.',
   'branches.notFound': 'Padalinys nerastas.',
   'reservations.noFreeCopy':
     'Šiame padalinyje laisvų egzempliorių nėra. Galite stoti į eilę.',
@@ -21,6 +31,9 @@ export const messages: Record<string, string> = {
   'holds.limitReached':
     'Pasiekėte didžiausią leidžiamą knygų skaičių (paskolos, rezervacijos ir vietos eilėje kartu).',
   'copies.notFound': 'Egzempliorius su tokiu kodu nerastas. Patikrinkite kodą.',
+  'copies.inUse':
+    'Šio egzemplioriaus ištrinti negalima: jis jau buvo skolintas arba rezervuotas. Jei jo nebėra, pažymėkite prarastu.',
+  'copies.notLost': 'Šis egzempliorius nepažymėtas prarastu.',
   'loans.copyNotAvailable':
     'Šio egzemplioriaus dabar pasiskolinti negalima: jis paskolintas arba rezervuotas kitam skaitytojui.',
   'loans.otherCopyReserved':
@@ -37,6 +50,7 @@ export const messages: Record<string, string> = {
     'Šios knygos laukia kitas skaitytojas, todėl paskolos pratęsti negalima.',
   'loans.notReturnPending':
     'Šis egzempliorius nelaukia grąžinimo patvirtinimo.',
+  'loans.notOverdue': 'Ši paskola dar nevėluoja.',
   'loans.notMismatch':
     'Prarastu galima pažymėti tik grąžinimą, nepatvirtintą per 5 dienas.',
   'voting.roundClosed':

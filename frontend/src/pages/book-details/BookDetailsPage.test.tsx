@@ -143,13 +143,24 @@ test('after someone else took the last copy, the button offers the queue', async
   expect(getMyReservations).toHaveBeenCalledTimes(2)
 })
 
-test('readers get no QR labels button', async () => {
+test('readers get no QR labels or edit button', async () => {
   renderPage()
 
   await screen.findByRole('heading', { name: book.title })
   expect(
     screen.queryByRole('button', { name: 'QR lipdukai' }),
   ).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('link', { name: 'Redaguoti knygą' }),
+  ).not.toBeInTheDocument()
+})
+
+test('staff can open the book in the admin form', async () => {
+  renderPage('Admin')
+
+  expect(
+    await screen.findByRole('link', { name: 'Redaguoti knygą' }),
+  ).toHaveAttribute('href', '/admin/books/7')
 })
 
 test('staff pick branches and open the label sheet for them', async () => {

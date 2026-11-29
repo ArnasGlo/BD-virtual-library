@@ -1,6 +1,14 @@
-import { Alert, Anchor, Badge, Skeleton, Text, Title } from '@mantine/core'
+import {
+  Alert,
+  Anchor,
+  Badge,
+  Button,
+  Skeleton,
+  Text,
+  Title,
+} from '@mantine/core'
 import { useState } from 'react'
-import { MdArrowBack } from 'react-icons/md'
+import { MdArrowBack, MdEdit } from 'react-icons/md'
 import { Link, useParams } from 'react-router'
 import { getBook } from '../../api/books.ts'
 import { ApiError } from '../../api/client.ts'
@@ -23,6 +31,7 @@ const text = {
   notFound: 'Knyga nerasta',
   notFoundHint: 'Tokios knygos kataloge nėra.',
   details: 'Informacija',
+  edit: 'Redaguoti knygą',
   language: 'Kalba',
   year: 'Išleista',
   isbn: 'ISBN',
@@ -178,6 +187,18 @@ function BookDetailsPage() {
           />
           {staffRoles.includes(user.role) && book.branches.length > 0 && (
             <QrLabelsButton bookId={book.id} branches={book.branches} />
+          )}
+          {staffRoles.includes(user.role) && (
+            <Button
+              component={Link}
+              to={`/admin/books/${book.id}`}
+              variant="default"
+              fullWidth
+              mt="md"
+              leftSection={<MdEdit size={18} aria-hidden="true" />}
+            >
+              {text.edit}
+            </Button>
           )}
         </div>
       </div>

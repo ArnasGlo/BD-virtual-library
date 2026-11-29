@@ -41,3 +41,8 @@
   display: block;
   overflow-wrap: anywhere;
 }
+
+.code {
+  font-family: var(--mantine-font-family-monospace);
+  white-space: nowrap;
+}
