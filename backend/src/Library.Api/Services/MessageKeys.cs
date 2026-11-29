@@ -12,6 +12,8 @@ public static class MessageKeys
     public const string CoverInvalid = "books.coverInvalid";
     public const string CoverNotFound = "books.coverNotFound";
     public const string CategoryNotFound = "categories.notFound";
+    public const string CategoryNameTaken = "categories.nameTaken";
+    public const string CategoryInUse = "categories.inUse";
     public const string BranchNotFound = "branches.notFound";
     public const string NoFreeCopy = "reservations.noFreeCopy";
     public const string CopyTaken = "reservations.copyTaken";

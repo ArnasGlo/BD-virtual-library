@@ -1,7 +1,12 @@
 import { fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ApiError } from '../../api/client.ts'
-import { confirmReturn, getPendingReturns, markLost } from '../../api/loans.ts'
+import {
+  confirmReturn,
+  getOverdueLoans,
+  getPendingReturns,
+  markLost,
+} from '../../api/loans.ts'
 import type { PendingReturn } from '../../api/loans.ts'
 import { FakeScanner } from '../../test/fakeScanner.tsx'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
@@ -36,6 +41,7 @@ const recent: PendingReturn = {
 
 beforeEach(() => {
   vi.mocked(getPendingReturns).mockResolvedValue([old, recent])
+  vi.mocked(getOverdueLoans).mockResolvedValue([])
 })
 
 afterEach(() => {

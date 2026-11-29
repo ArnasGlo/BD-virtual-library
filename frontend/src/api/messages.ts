@@ -13,6 +13,9 @@ export const messages: Record<string, string> = {
   'books.coverNotFound':
     'Google Books šiam ISBN viršelio neturi. Įkelkite paveikslėlį arba nurodykite nuorodą.',
   'categories.notFound': 'Kategorija nerasta.',
+  'categories.nameTaken': 'Kategorija tokiu pavadinimu jau yra.',
+  'categories.inUse':
+    'Šios kategorijos ištrinti negalima: joje yra knygų. Pirmiausia perkelkite jas į kitą kategoriją.',
   'branches.notFound': 'Padalinys nerastas.',
   'reservations.noFreeCopy':
     'Šiame padalinyje laisvų egzempliorių nėra. Galite stoti į eilę.',
