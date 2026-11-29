@@ -3,6 +3,7 @@ using Library.Api.Data.Models;
 using Library.Api.Data.Seed;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 
 namespace Library.Api.Tests;
 
@@ -74,5 +75,25 @@ public class SeedTests(LibraryApiFactory factory)
         Assert.False(await db.Copies.AnyAsync(c => c.State != CopyState.Available));
         Assert.False(await db.Users.AnyAsync());
         Assert.False(await db.WishlistItems.AnyAsync());
+    }
+
+    [Fact]
+    public async Task SeedAsync_WithPeople_OpensThisMonthsRoundAndClosesLastMonthsWithAnOrderedWinner()
+    {
+        await using var db = factory.CreateEmptyDatabase("seed_voting");
+        await db.Database.EnsureDeletedAsync();
+        await db.Database.MigrateAsync();
+        var midNovember = new DateTimeOffset(2026, 11, 16, 10, 0, 0, TimeSpan.FromHours(2));
+
+        await DemoSeeder.SeedAsync(db, new FakeTimeProvider(midNovember.ToUniversalTime()), withPeople: true, CancellationToken.None);
+
+        var rounds = await db.VotingRounds.OrderBy(r => r.Month)
+            .Select(r => new { r.Month, r.ClosedAt, Winner = r.WinnerItem == null ? null : new { r.WinnerItem.Title, r.WinnerItem.Status } })
+            .ToListAsync();
+        Assert.Equal([new DateOnly(2026, 10, 1), new DateOnly(2026, 11, 1)], rounds.Select(r => r.Month));
+        // Closed when November began in Vilnius (UTC+2).
+        Assert.Equal(new DateTimeOffset(2026, 10, 31, 22, 0, 0, TimeSpan.Zero), rounds[0].ClosedAt);
+        Assert.Equal(("Atomic Habits", WishlistStatus.Ordered), (rounds[0].Winner!.Title, rounds[0].Winner!.Status));
+        Assert.Null(rounds[1].ClosedAt);
     }
 }

@@ -1,0 +1,32 @@
+.table th {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--app-text-muted);
+}
+
+.table td {
+  font-size: 14px;
+  vertical-align: middle;
+}
+
+.book {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.cover {
+  flex: none;
+  width: 40px;
+  height: 60px;
+}
+
+.table .votes {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.actions {
+  text-align: right;
+}

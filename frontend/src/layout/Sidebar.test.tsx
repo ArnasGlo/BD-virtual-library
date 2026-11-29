@@ -25,7 +25,7 @@ function renderAs(role: UserRole) {
   )
 }
 
-test('readers see their books and the scan page but not the staff returns page', () => {
+test('readers see their books and the scan page but not the staff pages', () => {
   renderAs('Reader')
 
   expect(screen.getByRole('link', { name: 'Mano knygos' })).toHaveAttribute(
@@ -36,10 +36,13 @@ test('readers see their books and the scan page but not the staff returns page',
   expect(
     screen.queryByRole('link', { name: 'Grąžinimai' }),
   ).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('link', { name: 'Administravimas' }),
+  ).not.toBeInTheDocument()
 })
 
 test.each<UserRole>(['Librarian', 'Admin'])(
-  '%s sees the returns page',
+  '%s sees the returns and administration pages',
   (role) => {
     renderAs(role)
 
@@ -47,5 +50,8 @@ test.each<UserRole>(['Librarian', 'Admin'])(
       'href',
       '/returns',
     )
+    expect(
+      screen.getByRole('link', { name: 'Administravimas' }),
+    ).toHaveAttribute('href', '/admin')
   },
 )

@@ -3,16 +3,17 @@ import coverPlaceholder from '../assets/cover-placeholder.svg'
 import classes from './BookCover.module.css'
 
 type BookCoverProps = {
-  coverUrl: string
+  // Null when there is no cover (a wishlist item without an ISBN): the placeholder is shown.
+  coverUrl: string | null
   // Sets the size for the place it is used.
   className: string
 }
 
-// Open Library sometimes has no image for an ISBN; the placeholder keeps the grid even.
+// Open Library sometimes has no image for an ISBN, and a wishlist item may have none; the placeholder keeps rows even.
 function BookCover({ coverUrl, className }: BookCoverProps) {
   return (
     <Image
-      src={coverUrl}
+      src={coverUrl ?? undefined}
       fallbackSrc={coverPlaceholder}
       alt=""
       radius="md"

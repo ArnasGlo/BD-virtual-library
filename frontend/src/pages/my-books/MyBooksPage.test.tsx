@@ -9,11 +9,14 @@ import {
   leaveQueue,
 } from '../../api/reservations.ts'
 import type { QueueEntry, Reservation } from '../../api/reservations.ts'
+import { createSuggestion, getMySuggestions } from '../../api/suggestions.ts'
+import type { Suggestion } from '../../api/suggestions.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import MyBooksPage from './MyBooksPage.tsx'
 
 vi.mock('../../api/reservations.ts')
 vi.mock('../../api/loans.ts')
+vi.mock('../../api/suggestions.ts')
 
 const loan: MyLoan = {
   id: 40,
@@ -75,6 +78,7 @@ beforeEach(() => {
     reservations: [reservation],
     queue: [entry],
   })
+  vi.mocked(getMySuggestions).mockResolvedValue([])
 })
 
 afterEach(() => {
@@ -354,4 +358,74 @@ test('shows a load error', async () => {
   expect(
     await screen.findByText('Nepavyko įkelti rezervacijų.'),
   ).toBeInTheDocument()
+})
+
+const suggestion: Suggestion = {
+  id: 3,
+  title: 'Klara and the Sun',
+  author: 'Kazuo Ishiguro',
+  linkOrIsbn: null,
+  note: null,
+  status: 'AddedToWishlist',
+  createdAt: '2026-11-20T10:00:00Z',
+  suggestedBy: 'Ieva',
+}
+
+test('lists my suggestions with what staff did with them', async () => {
+  vi.mocked(getMySuggestions).mockResolvedValue([
+    suggestion,
+    { ...suggestion, id: 2, title: 'Haris Poteris', status: 'Dismissed' },
+    { ...suggestion, id: 1, title: 'Baltaragio malūnas', status: 'New' },
+  ])
+  renderWithRouter(<MyBooksPage />)
+
+  await screen.findByText('Klara and the Sun')
+  expect(row('Klara and the Sun')).toHaveTextContent('Įtrauktas į sąrašą')
+  expect(row('Klara and the Sun')).toHaveTextContent('2026-11-20')
+  expect(row('Haris Poteris')).toHaveTextContent('Atmestas')
+  expect(row('Baltaragio malūnas')).toHaveTextContent('Naujas')
+})
+
+test('a new suggestion appears at the top of my suggestions', async () => {
+  vi.mocked(getMySuggestions).mockResolvedValue([suggestion])
+  vi.mocked(createSuggestion).mockResolvedValue({
+    ...suggestion,
+    id: 4,
+    title: 'Baltaragio malūnas',
+    author: null,
+    status: 'New',
+  })
+  renderWithRouter(<MyBooksPage />)
+
+  await screen.findByText('Klara and the Sun')
+  fireEvent.click(screen.getByRole('button', { name: 'Pasiūlyti knygą' }))
+  const dialog = await screen.findByRole('dialog')
+  fireEvent.change(within(dialog).getByLabelText(/Pavadinimas/), {
+    target: { value: 'Baltaragio malūnas' },
+  })
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Pasiūlyti' }))
+
+  await vi.waitFor(() =>
+    expect(row('Baltaragio malūnas')).toHaveTextContent('Naujas'),
+  )
+  const section = screen.getByRole('heading', { name: 'Mano pasiūlymai' })
+    .parentElement!.parentElement!
+  const titles = within(section)
+    .getAllByRole('row')
+    .slice(1)
+    .map((r) => r.textContent)
+  expect(titles[0]).toContain('Baltaragio malūnas')
+  expect(titles[1]).toContain('Klara and the Sun')
+})
+
+test('a failed suggestions load does not hide my loans', async () => {
+  vi.mocked(getMySuggestions).mockRejectedValue(
+    new Error('Nepavyko įkelti pasiūlymų.'),
+  )
+  renderWithRouter(<MyBooksPage />)
+
+  expect(
+    await screen.findByText('Nepavyko įkelti pasiūlymų.'),
+  ).toBeInTheDocument()
+  expect(row('A Game of Thrones')).toBeInTheDocument()
 })
