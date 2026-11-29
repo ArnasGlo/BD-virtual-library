@@ -247,6 +247,63 @@ public class WishlistAdminTests(VotingApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task List_ShowsTheBallotFirstThenTheWinnersInTheOrderStaffHandleThem()
+    {
+        // Statuses are stored as text, so sorting by the column alone would put them in alphabetical order.
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
+            var now = factory.Clock.GetUtcNow();
+            foreach (var (status, age) in new[]
+            {
+                (WishlistStatus.InLibrary, 4), (WishlistStatus.Won, 3), (WishlistStatus.Ordered, 2),
+                (WishlistStatus.Proposed, 5), (WishlistStatus.Proposed, 1),
+            })
+            {
+                db.WishlistItems.Add(new WishlistItem { Title = $"{status} {age}", Author = "A", Status = status, CreatedAt = now.AddDays(-age) });
+            }
+
+            await db.SaveChangesAsync();
+        }
+
+        var items = await Staff().GetFromJsonAsync<List<WishlistItemDto>>("/api/admin/wishlist", LibraryApiFactory.Json);
+
+        Assert.Equal(["Proposed 1", "Proposed 5", "Won 3", "Ordered 2", "InLibrary 4"], items!.Select(i => i.Title));
+    }
+
+    [Fact]
+    public async Task SaveWithBlankIsbn_StoresNoIsbnAndNeverAsksGoogle()
+    {
+        var before = Google.Requests.Count();
+
+        var created = await CreateOkAsync(isbn: "");
+        var updated = await UpdateOkAsync(created.Id, isbn: "");
+
+        Assert.Equal((null, null), (created.Isbn, updated.Isbn));
+        Assert.Equal(before, Google.Requests.Count());
+    }
+
+    [Fact]
+    public async Task DeleteWhileSomeoneVotes_EitherWinsButNeverFails()
+    {
+        // The vote can land between the delete's "nobody voted" check and the delete itself.
+        for (var i = 0; i < 15; i++)
+        {
+            var item = await CreateOkAsync(null);
+
+            var deleting = Staff().DeleteAsync($"/api/admin/wishlist/{item.Id}");
+            var voting = NewReader().PutAsJsonAsync("/api/voting/current/vote", new { WishlistItemId = item.Id });
+            await Task.WhenAll(deleting, voting);
+            var (delete, vote) = (await deleting, await voting);
+
+            var outcome = (delete.StatusCode, vote.StatusCode);
+            Assert.True(
+                outcome is (HttpStatusCode.NoContent or HttpStatusCode.Conflict, HttpStatusCode.NoContent or HttpStatusCode.NotFound),
+                $"delete {outcome.Item1}, vote {outcome.Item2}");
+        }
+    }
+
+    [Fact]
     public async Task Delete_NobodyVoted_RemovesIt()
     {
         var item = await CreateOkAsync(null);

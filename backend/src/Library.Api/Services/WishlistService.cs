@@ -2,6 +2,7 @@ using Library.Api.Data;
 using Library.Api.Data.Models;
 using Library.Api.Dtos;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace Library.Api.Services;
 
@@ -9,7 +10,13 @@ namespace Library.Api.Services;
 public class WishlistService(LibraryDbContext db, TimeProvider time, IGoogleBooksClient googleBooks) : IWishlistService
 {
     public async Task<IReadOnlyList<WishlistItemDto>> GetAllAsync(CancellationToken ct) =>
-        await ToDtos(db.WishlistItems.OrderBy(w => w.Status).ThenByDescending(w => w.CreatedAt).ThenByDescending(w => w.Id), await OpenRoundIdAsync(ct))
+        await ToDtos(
+                db.WishlistItems
+                    // The ballot first, then winners in the order staff handle them. Statuses are stored as text, so
+                    // ordering by the column itself would be alphabetical.
+                    .OrderBy(w => w.Status == WishlistStatus.Proposed ? 0 : w.Status == WishlistStatus.Won ? 1 : w.Status == WishlistStatus.Ordered ? 2 : 3)
+                    .ThenByDescending(w => w.CreatedAt).ThenByDescending(w => w.Id),
+                await OpenRoundIdAsync(ct))
             .ToListAsync(ct);
 
     public async Task<WishlistItemDto> CreateAsync(SaveWishlistItemRequest request, CancellationToken ct)
@@ -31,8 +38,9 @@ public class WishlistService(LibraryDbContext db, TimeProvider time, IGoogleBook
             return new ServiceError(ErrorKind.NotFound, MessageKeys.WishlistItemNotFound);
         }
 
-        var isbnChanged = item.Isbn != request.Isbn;
+        var oldIsbn = item.Isbn;
         Apply(item, request);
+        var isbnChanged = item.Isbn != oldIsbn;
         // A new ISBN means a new cover. Saving again also retries a download that failed the first time.
         if (isbnChanged || (item.Isbn is not null && item.CoverImage is null))
         {
@@ -63,7 +71,16 @@ public class WishlistService(LibraryDbContext db, TimeProvider time, IGoogleBook
             .Where(s => s.WishlistItemId == id)
             .ExecuteUpdateAsync(s => s.SetProperty(b => b.WishlistItemId, (int?)null).SetProperty(b => b.Status, SuggestionStatus.New), ct);
         db.WishlistItems.Remove(item);
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException e) when (e.InnerException is PostgresException { SqlState: PostgresErrorCodes.RestrictViolation })
+        {
+            // A vote landed after the check above; the item now has history after all.
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.WishlistItemInUse);
+        }
+
         await transaction.CommitAsync(ct);
         return Result.Success;
     }
@@ -108,7 +125,7 @@ public class WishlistService(LibraryDbContext db, TimeProvider time, IGoogleBook
     {
         item.Title = request.Title.Trim();
         item.Author = request.Author.Trim();
-        item.Isbn = request.Isbn;
+        item.Isbn = string.IsNullOrWhiteSpace(request.Isbn) ? null : request.Isbn;
         item.Note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim();
     }
 

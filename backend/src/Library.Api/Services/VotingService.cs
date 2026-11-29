@@ -62,12 +62,21 @@ public class VotingService(LibraryDbContext db, TimeProvider time, IOptions<Libr
         // One statement, so two requests at once (double click, two tabs) can't both insert: the unique
         // (round, user) index turns the second one into an update of the first one's row.
         var now = time.GetUtcNow();
-        await db.Database.ExecuteSqlAsync($"""
-            INSERT INTO "Votes" ("RoundId", "UserId", "WishlistItemId", "CastAt")
-            VALUES ({round.Id}, {userId}, {wishlistItemId}, {now})
-            ON CONFLICT ("RoundId", "UserId")
-            DO UPDATE SET "WishlistItemId" = excluded."WishlistItemId", "CastAt" = excluded."CastAt"
-            """, ct);
+        try
+        {
+            await db.Database.ExecuteSqlAsync($"""
+                INSERT INTO "Votes" ("RoundId", "UserId", "WishlistItemId", "CastAt")
+                VALUES ({round.Id}, {userId}, {wishlistItemId}, {now})
+                ON CONFLICT ("RoundId", "UserId")
+                DO UPDATE SET "WishlistItemId" = excluded."WishlistItemId", "CastAt" = excluded."CastAt"
+                """, ct);
+        }
+        catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.ForeignKeyViolation)
+        {
+            // Staff deleted the item after the check above.
+            return new ServiceError(ErrorKind.NotFound, MessageKeys.WishlistItemNotFound);
+        }
+
         return Result.Success;
     }
 
