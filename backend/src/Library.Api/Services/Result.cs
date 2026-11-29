@@ -3,6 +3,9 @@ namespace Library.Api.Services;
 public enum ErrorKind
 {
     NotFound,
+
+    // The request breaks a rule that the attributes on the request class cannot express (e.g. an uploaded file).
+    Invalid,
     Conflict,
 
     // An outside service (Google Books) failed; trying again later may work.

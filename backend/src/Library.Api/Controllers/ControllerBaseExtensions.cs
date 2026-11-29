@@ -15,6 +15,7 @@ public static class ControllerBaseExtensions
         controller.Problem(detail: error.MessageKey, statusCode: error.Kind switch
         {
             ErrorKind.NotFound => StatusCodes.Status404NotFound,
+            ErrorKind.Invalid => StatusCodes.Status400BadRequest,
             ErrorKind.Conflict => StatusCodes.Status409Conflict,
             ErrorKind.Unavailable => StatusCodes.Status503ServiceUnavailable,
             _ => throw new ArgumentOutOfRangeException(nameof(error), error.Kind, null),

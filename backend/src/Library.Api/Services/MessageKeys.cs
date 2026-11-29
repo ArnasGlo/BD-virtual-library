@@ -6,6 +6,12 @@ public static class MessageKeys
     public const string UserNotFound = "users.notFound";
     public const string CannotChangeOwnRole = "users.cannotChangeOwnRole";
     public const string BookNotFound = "books.notFound";
+    public const string BookInUse = "books.inUse";
+    public const string IsbnTaken = "books.isbnTaken";
+    public const string CoverRequired = "books.coverRequired";
+    public const string CoverInvalid = "books.coverInvalid";
+    public const string CoverNotFound = "books.coverNotFound";
+    public const string CategoryNotFound = "categories.notFound";
     public const string BranchNotFound = "branches.notFound";
     public const string NoFreeCopy = "reservations.noFreeCopy";
     public const string CopyTaken = "reservations.copyTaken";
