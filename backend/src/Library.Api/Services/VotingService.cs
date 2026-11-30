@@ -80,6 +80,19 @@ public class VotingService(LibraryDbContext db, TimeProvider time, IOptions<Libr
         return Result.Success;
     }
 
+    // Back to no vote, under the same rule as voting: only while this month's round is open. No vote is not an error.
+    public async Task<Result> WithdrawVoteAsync(Guid userId, CancellationToken ct)
+    {
+        var round = await OpenRoundAsync(ct);
+        if (round?.Month != ThisMonth())
+        {
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.VotingRoundClosed);
+        }
+
+        await db.Votes.Where(v => v.RoundId == round.Id && v.UserId == userId).ExecuteDeleteAsync(ct);
+        return Result.Success;
+    }
+
     public async Task<IReadOnlyList<VotingWinnerDto>> GetWinnersAsync(CancellationToken ct) =>
         await db.VotingRounds.AsNoTracking()
             .Where(r => r.WinnerItem != null)

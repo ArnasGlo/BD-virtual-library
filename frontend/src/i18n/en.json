@@ -156,6 +156,7 @@
     "updateUserRole": "Couldn't change the role.",
     "getCurrentRound": "Couldn't load the voting.",
     "vote": "Couldn't vote.",
+    "withdrawVote": "Could not withdraw the vote.",
     "getWinners": "Couldn't load the winners."
   },
   "signInPage": {
@@ -622,7 +623,7 @@
   },
   "votingPage": {
     "title": "Voting: {{month}}",
-    "rules": "You have one vote in this round; you can change it until {{end}} inclusive. The book with the most votes wins; on a tie, the one suggested earlier.",
+    "rules": "You have one vote in this round; you can change or withdraw it until {{end}} inclusive. The book with the most votes wins; on a tie, the one suggested earlier.",
     "closed": "Voting for this month is over, results coming soon.",
     "loadFailed": "Could not load the vote",
     "voteFailed": "Could not vote",
@@ -635,6 +636,7 @@
     "proposed": "Suggested {{date}}",
     "myVote": "Your vote",
     "vote": "Vote",
+    "withdraw": "Withdraw vote",
     "winners": "Winners of earlier rounds",
     "round": "Round",
     "status": "Status",

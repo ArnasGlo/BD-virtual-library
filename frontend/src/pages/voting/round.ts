@@ -31,7 +31,11 @@ export function roundEnd(month: string) {
 
 // The round after your vote moved to itemId. The rows keep their order until the next load, so the row you just
 // clicked doesn't jump away under the pointer.
-export function withVote(round: VotingRound, itemId: number): VotingRound {
+// itemId null: the vote was withdrawn.
+export function withVote(
+  round: VotingRound,
+  itemId: number | null,
+): VotingRound {
   const previous = round.myVoteItemId
   return {
     ...round,

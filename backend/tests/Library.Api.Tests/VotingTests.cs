@@ -64,6 +64,48 @@ public class VotingTests(VotingApiFactory factory) : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Withdraw_RemovesOnlyMyVote()
+    {
+        var item = await AddItemAsync();
+        var (reader, other) = (NewReader(), NewReader());
+        await VoteAsync(reader, item);
+        await VoteAsync(other, item);
+
+        var response = await reader.DeleteAsync("/api/voting/current/vote");
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var round = await GetCurrentAsync(reader);
+        Assert.Null(round.MyVoteItemId);
+        Assert.Equal(1, Assert.Single(round.Items).Votes);
+        Assert.Equal(item, (await GetCurrentAsync(other)).MyVoteItemId);
+    }
+
+    [Fact]
+    public async Task Withdraw_WithoutAVote_ChangesNothing()
+    {
+        await AddItemAsync();
+
+        var response = await NewReader().DeleteAsync("/api/voting/current/vote");
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Withdraw_AfterMonthEndBeforeTheJobClosedTheRound_Returns409AndKeepsTheVote()
+    {
+        // Like voting: once the month has ended in Vilnius the result is fixed, even before the job closes the round.
+        var item = await AddItemAsync();
+        var reader = NewReader();
+        await VoteAsync(reader, item);
+        factory.StartClockAt(new DateTimeOffset(2026, 12, 1, 0, 10, 0, _vilniusWinter));
+
+        var response = await reader.DeleteAsync("/api/voting/current/vote");
+
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, MessageKeys.VotingRoundClosed);
+        Assert.Equal(1, Assert.Single((await GetCurrentAsync(reader)).Items).Votes);
+    }
+
+    [Fact]
     public async Task Current_ListsProposedItemsByVotesThenOldestFirst()
     {
         var oldest = await AddItemAsync(daysAgo: 30);

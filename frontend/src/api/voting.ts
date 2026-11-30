@@ -49,6 +49,14 @@ export function vote(wishlistItemId: number) {
   )
 }
 
+export function withdrawVote() {
+  return apiFetch<null>(
+    '/api/voting/current/vote',
+    { method: 'DELETE' },
+    'api.withdrawVote',
+  )
+}
+
 export function getWinners(signal?: AbortSignal) {
   return apiFetch<VotingWinner[]>(
     '/api/voting/winners',
