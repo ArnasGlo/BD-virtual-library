@@ -28,7 +28,7 @@ function CategorySubmenu({ onNavigate }: CategorySubmenuProps) {
   // On the catalog the other filters stay, so picking a category refines the current list.
   function categoryUrl(id: number | null) {
     const params = new URLSearchParams(
-      pathname === '/' ? searchParams : undefined,
+      pathname === '/catalog' ? searchParams : undefined,
     )
     if (id === null) {
       params.delete('category')
@@ -37,7 +37,7 @@ function CategorySubmenu({ onNavigate }: CategorySubmenuProps) {
     }
     params.delete('page')
     const query = params.toString()
-    return query ? `/?${query}` : '/'
+    return query ? `/catalog?${query}` : '/catalog'
   }
 
   return (

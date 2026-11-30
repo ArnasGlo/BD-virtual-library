@@ -171,7 +171,7 @@ function MyBooksPage() {
     content = (
       <>
         <Text c="dimmed">{text.empty}</Text>
-        <Anchor component={Link} to="/" mt="sm" display="inline-block">
+        <Anchor component={Link} to="/catalog" mt="sm" display="inline-block">
           {text.toCatalog}
         </Anchor>
       </>

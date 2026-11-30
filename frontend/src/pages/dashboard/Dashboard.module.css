@@ -1,0 +1,88 @@
+/* As many 200px+ columns as fit, so the tiles wrap on narrow screens. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+/* Tiles and cards share one frame. The min-height keeps a tile without a caption as tall as the others. */
+.tile,
+.card {
+  padding: 16px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--app-surface);
+}
+
+.tile {
+  min-height: 104px;
+}
+
+.link:hover {
+  border-color: var(--app-border-strong);
+  background: var(--app-fill-subtle);
+}
+
+.label {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--app-text-muted);
+}
+
+.value {
+  margin: 4px 0;
+  font-size: 24px;
+  line-height: 32px;
+}
+
+.highlighted {
+  color: var(--mantine-color-yellow-9);
+}
+
+.cardHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.cardTitle {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+.loans {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loan {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+}
+
+.loan + .loan {
+  border-top: 1px solid var(--app-border);
+}
+
+.loanText {
+  flex: 1;
+  min-width: 0;
+}
+
+.cover {
+  width: 32px;
+  height: 48px;
+  flex-shrink: 0;
+}
+
+/* Side by side when there is room for both charts. */
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 16px;
+}

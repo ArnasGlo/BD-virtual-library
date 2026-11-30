@@ -346,7 +346,7 @@ test('says when you hold nothing', async () => {
   ).toBeInTheDocument()
   expect(
     screen.getByRole('link', { name: 'Ieškoti knygų kataloge' }),
-  ).toHaveAttribute('href', '/')
+  ).toHaveAttribute('href', '/catalog')
 })
 
 test('shows a load error', async () => {

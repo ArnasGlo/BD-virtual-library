@@ -21,7 +21,7 @@ type SidebarProps = {
 function Sidebar({ onNavigate }: SidebarProps) {
   const { user, signOut } = useAuth()
   // A book's page belongs to the catalog, so the catalog stays highlighted there.
-  const onCatalog = useMatch('/') !== null
+  const onCatalog = useMatch('/catalog') !== null
   const onBook = useMatch('/books/:id') !== null
   const inCatalog = onCatalog || onBook
 
@@ -47,7 +47,7 @@ function Sidebar({ onNavigate }: SidebarProps) {
         {navItems
           .filter((item) => !item.roles || item.roles.includes(user.role))
           .map((item) => {
-            const isCatalog = item.path === '/'
+            const isCatalog = item.path === '/catalog'
             const active = isCatalog && inCatalog
             return (
               <Fragment key={item.path}>

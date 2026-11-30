@@ -1,10 +1,12 @@
 import { MantineProvider } from '@mantine/core'
 import { fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest'
 import { getBooks } from './api/books.ts'
 import { getBranches } from './api/branches.ts'
 import { getCategories } from './api/categories.ts'
 import { ApiError } from './api/client.ts'
+import { getDashboard } from './api/dashboard.ts'
+import { getMyLoans } from './api/loans.ts'
 import { getMe } from './api/users.ts'
 import App from './App.tsx'
 import { setDevUser } from './auth/session.ts'
@@ -14,6 +16,14 @@ vi.mock('./api/users.ts')
 vi.mock('./api/books.ts')
 vi.mock('./api/categories.ts')
 vi.mock('./api/branches.ts')
+vi.mock('./api/dashboard.ts')
+vi.mock('./api/loans.ts')
+
+// The home page is a lazy chunk. Importing it up front keeps its first load (slow when the whole suite runs in
+// parallel) out of the time findByRole waits for after sign-in.
+beforeAll(async () => {
+  await import('./pages/dashboard/DashboardPage.tsx')
+})
 
 beforeEach(() => {
   vi.mocked(getBooks).mockResolvedValue({
@@ -24,6 +34,18 @@ beforeEach(() => {
   })
   vi.mocked(getCategories).mockResolvedValue([])
   vi.mocked(getBranches).mockResolvedValue([])
+  vi.mocked(getDashboard).mockResolvedValue({
+    borrowedCount: 0,
+    dueSoonCount: 0,
+    overdueCount: 0,
+    readThisYear: 0,
+    readLastYear: 0,
+    mostUrgentLoan: null,
+    booksPerMonth: [],
+    topCategories: [],
+    library: null,
+  })
+  vi.mocked(getMyLoans).mockResolvedValue([])
 })
 
 afterEach(() => {
@@ -62,9 +84,9 @@ test('signing in as a dev user shows their name and role', async () => {
 
   fireEvent.click(await screen.findByRole('button', { name: /Rasa Vaitkienė/ }))
 
-  // The sign-in page also lists names and roles, so wait for the catalog first.
+  // The sign-in page also lists names and roles, so wait for the home page first.
   expect(
-    await screen.findByRole('heading', { name: 'Katalogas' }),
+    await screen.findByRole('heading', { name: 'Pradžia' }),
   ).toBeInTheDocument()
   expect(screen.getByText('Rasa Vaitkienė')).toBeInTheDocument()
   expect(screen.getByText('rasa.vaitkiene@example.com')).toBeInTheDocument()

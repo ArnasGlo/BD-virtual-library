@@ -22,6 +22,18 @@ export default defineConfig({
         // Libraries change less often than app code, so their chunks stay cached across deploys.
         codeSplitting: {
           groups: [
+            // Only the dashboard draws charts, so recharts stays out of the shared Mantine chunk. Its helper
+            // libraries get a chunk of their own, which keeps both under the 500 kB warning.
+            {
+              name: 'charts',
+              test: /node_modules[\\/](@mantine[\\/]charts|recharts)[\\/]/,
+              priority: 1,
+            },
+            {
+              name: 'charts-vendor',
+              test: /node_modules[\\/](d3-[^\\/]+|victory-vendor|@reduxjs|redux|reselect|immer|es-toolkit|decimal\.js-light)[\\/]/,
+              priority: 2,
+            },
             { name: 'msal', test: /node_modules[\\/]@azure/ },
             { name: 'mantine', test: /node_modules[\\/]@mantine/ },
             {

@@ -7,6 +7,7 @@ import { staffRoles } from './auth/roles.ts'
 import AppLayout from './layout/AppLayout.tsx'
 
 // Each page is its own chunk, loaded when first opened.
+const DashboardPage = lazy(() => import('./pages/dashboard/DashboardPage.tsx'))
 const CatalogPage = lazy(() => import('./pages/catalog/CatalogPage.tsx'))
 const BookDetailsPage = lazy(
   () => import('./pages/book-details/BookDetailsPage.tsx'),
@@ -42,7 +43,8 @@ function App() {
             }
           />
           <Route element={<AppLayout />}>
-            <Route index element={<CatalogPage />} />
+            <Route index element={<DashboardPage />} />
+            <Route path="catalog" element={<CatalogPage />} />
             <Route path="books/:id" element={<BookDetailsPage />} />
             <Route path="my-books" element={<MyBooksPage />} />
             <Route path="scan" element={<ScanPage />} />

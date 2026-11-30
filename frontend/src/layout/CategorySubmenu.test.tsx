@@ -13,10 +13,10 @@ test('links each category to the filtered catalog and marks the selected one', a
     { id: 6, nameLt: 'Mokslas', nameEn: 'Science' },
   ])
 
-  renderWithRouter(<CategorySubmenu />, '/?category=6')
+  renderWithRouter(<CategorySubmenu />, '/catalog?category=6')
 
   const history = await screen.findByRole('link', { name: 'Istorija' })
-  expect(history).toHaveAttribute('href', '/?category=5')
+  expect(history).toHaveAttribute('href', '/catalog?category=5')
   expect(screen.getByRole('link', { name: 'Mokslas' })).toHaveClass(
     classes.submenuItemActive,
   )
@@ -30,14 +30,17 @@ test('category links keep the other catalog filters', async () => {
     { id: 5, nameLt: 'Istorija', nameEn: 'History' },
   ])
 
-  renderWithRouter(<CategorySubmenu />, '/?search=putinas&category=6&page=2')
+  renderWithRouter(
+    <CategorySubmenu />,
+    '/catalog?search=putinas&category=6&page=2',
+  )
 
   expect(await screen.findByRole('link', { name: 'Istorija' })).toHaveAttribute(
     'href',
-    '/?search=putinas&category=5',
+    '/catalog?search=putinas&category=5',
   )
   expect(screen.getByRole('link', { name: 'Visos knygos' })).toHaveAttribute(
     'href',
-    '/?search=putinas',
+    '/catalog?search=putinas',
   )
 })
