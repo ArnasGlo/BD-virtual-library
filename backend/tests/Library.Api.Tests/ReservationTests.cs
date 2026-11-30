@@ -339,6 +339,34 @@ public class ReservationTests
     }
 
     [Fact]
+    public async Task CancelWhileTheSweepExpiresIt_EitherWinsButNeverFails()
+    {
+        // The sweep can expire the reservation between the cancel's "still active" check and its save.
+        for (var i = 0; i < 20; i++)
+        {
+            _factory.ResetClock();
+            var book = await AddBookAsync(copiesAtNorth: 1);
+            var reader = NewReader();
+            var reservation = await ReserveOkAsync(reader, book.BookId, book.North);
+            _factory.Clock.Advance(_untilThursdayMidnight);
+
+            var cancelling = reader.PostAsync($"/api/reservations/{reservation.Id}/cancel", null);
+            await Task.WhenAll(cancelling, SweepAsync());
+
+            var cancel = await cancelling;
+            Assert.True(cancel.StatusCode is HttpStatusCode.NoContent or HttpStatusCode.Conflict, $"cancel {cancel.StatusCode}");
+            if (cancel.StatusCode == HttpStatusCode.Conflict)
+            {
+                await AssertProblemAsync(cancel, HttpStatusCode.Conflict, MessageKeys.ReservationNotActive);
+            }
+
+            Assert.Empty((await GetMineAsync(reader)).Reservations);
+            var details = await reader.GetFromJsonAsync<BookDetailsDto>($"/api/books/{book.BookId}", LibraryApiFactory.Json);
+            Assert.Equal(1, Assert.Single(details!.Branches).FreeCopies);
+        }
+    }
+
+    [Fact]
     public async Task Sweep_ExpiredReservation_PassesTheCopyToTheQueue_AndASecondRunChangesNothing()
     {
         var book = await AddBookAsync(copiesAtNorth: 1);

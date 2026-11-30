@@ -83,7 +83,16 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, HoldRule
 
         reservation.Status = ReservationStatus.Cancelled;
         await holds.ReleaseCopyAsync(reservation.Copy, time.GetUtcNow(), ct);
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException e) when (HoldRules.IsLostRace(e))
+        {
+            // The sweep expired it (or a borrow picked it up) after the check above: the copy is already handled.
+            return new ServiceError(ErrorKind.Conflict, MessageKeys.ReservationNotActive);
+        }
+
         return Result.Success;
     }
 
