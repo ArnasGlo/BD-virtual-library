@@ -171,7 +171,9 @@ test('lists active loans only, and links to all my books', async () => {
 
   renderWithRouter(<DashboardPage />)
 
-  const card = await screen.findByRole('region', { name: 'Mano paskolos' })
+  const card = await screen.findByRole('region', {
+    name: 'Mano pasiskolintos knygos',
+  })
   expect(
     await within(card).findByRole('link', { name: 'Anykščių šilelis' }),
   ).toHaveAttribute('href', '/books/13')

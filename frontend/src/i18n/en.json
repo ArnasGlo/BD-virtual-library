@@ -504,7 +504,7 @@
     "myBooks": "My books"
   },
   "myLoansCard": {
-    "title": "My loans",
+    "title": "My borrowed books",
     "all": "All my books",
     "loadFailed": "Could not load loans",
     "empty": "You have no borrowed books right now.",

@@ -504,7 +504,7 @@
     "myBooks": "Mano knygos"
   },
   "myLoansCard": {
-    "title": "Mano paskolos",
+    "title": "Mano pasiskolintos knygos",
     "all": "Visos mano knygos",
     "loadFailed": "Nepavyko įkelti paskolų",
     "empty": "Šiuo metu neturite pasiskolintų knygų.",
