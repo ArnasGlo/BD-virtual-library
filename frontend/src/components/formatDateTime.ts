@@ -23,7 +23,7 @@ const dateFormat: Intl.DateTimeFormatOptions = {
   day: '2-digit',
 }
 
-// The day only (YYYY-MM-DD), for when something was proposed or suggested.
+// The day only (2026-11-30 in Lithuanian, 30/11/2026 in English), for when something was proposed or suggested.
 export function formatDate(value: string) {
   return new Intl.DateTimeFormat(localeTag(), dateFormat).format(
     new Date(value),

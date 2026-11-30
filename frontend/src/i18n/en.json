@@ -454,7 +454,7 @@
     "open": "QR labels",
     "title": "Print QR labels",
     "hint": "Choose the branches whose copies need labels.",
-    "copies": "{{n}} copies",
+    "copies": "Copies: {{n}}",
     "cancel": "Cancel",
     "generate": "Generate",
     "close": "Close"
@@ -496,10 +496,10 @@
   "dueBanner": {
     "overdueTitle": "Your book is overdue",
     "overdueTitleMany": "Overdue books: {{count}}",
-    "overdue": "\"{{title}}\" is {{daysLate}} days late. Until you return it, you cannot borrow or reserve.",
+    "overdue": "\"{{title}}\" is overdue (days late: {{daysLate}}). Until you return it, you cannot borrow or reserve.",
     "overdueToday": "\"{{title}}\" was due already. Until you return it, you cannot borrow or reserve.",
     "dueTitle": "Return date is near",
-    "due": "\"{{title}}\" is due in {{daysLeft}} days.",
+    "due": "\"{{title}}\" is due soon (days left: {{daysLeft}}).",
     "dueToday": "\"{{title}}\" is due today.",
     "myBooks": "My books"
   },
@@ -523,7 +523,7 @@
   "labelsPage": {
     "back": "Back to the book",
     "title": "QR labels",
-    "count": "{{n}} labels",
+    "count": "Labels: {{n}}",
     "hint": "Print on A4 paper without scaling (100%).",
     "print": "Print",
     "loadFailed": "Could not load copies",
@@ -654,5 +654,8 @@
     "back": "Go back",
     "close": "Close",
     "failed": "Failed"
+  },
+  "copyCodeTail": {
+    "hint": "Look for the label whose code ends in"
   }
 }

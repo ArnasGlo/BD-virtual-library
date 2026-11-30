@@ -2,6 +2,7 @@ import { screen } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { getCategories } from '../api/categories.ts'
 import { renderWithRouter } from '../test/renderWithRouter.tsx'
+import i18n from '../i18n/index.ts'
 import CategorySubmenu from './CategorySubmenu.tsx'
 import classes from './Sidebar.module.css'
 
@@ -43,4 +44,24 @@ test('category links keep the other catalog filters', async () => {
     'href',
     '/catalog?search=putinas',
   )
+})
+
+test('in English the categories show English names in English alphabetical order', async () => {
+  // Sorted by the Lithuanian name, as the backend sends them.
+  vi.mocked(getCategories).mockResolvedValue([
+    { id: 1, nameLt: 'Fantastika', nameEn: 'Fantasy & Sci-fi' },
+    { id: 2, nameLt: 'Istorija', nameEn: 'History' },
+    { id: 3, nameLt: 'Verslas ir ekonomika', nameEn: 'Business & Economics' },
+  ])
+  await i18n.changeLanguage('en')
+
+  renderWithRouter(<CategorySubmenu />, '/catalog')
+
+  await screen.findByRole('link', { name: 'History' })
+  expect(screen.getAllByRole('link').map((l) => l.textContent)).toEqual([
+    'All books',
+    'Business & Economics',
+    'Fantasy & Sci-fi',
+    'History',
+  ])
 })

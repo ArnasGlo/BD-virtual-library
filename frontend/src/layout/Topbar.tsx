@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useLocalized } from '../i18n/useLocalized.ts'
+import { useLocalized, useSortedByName } from '../i18n/useLocalized.ts'
 import { Burger, Select, TextInput } from '@mantine/core'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -88,6 +88,7 @@ function SearchBox({ initial }: SearchBoxProps) {
 function BranchPicker() {
   const { t } = useTranslation(undefined, { keyPrefix: 'topbar' })
   const localized = useLocalized()
+  const sortedByName = useSortedByName()
   const [branchId, setBranchId] = useSelectedBranch()
   const [, setSearchParams] = useSearchParams()
   const { data: branches } = useApiData(getBranches, [])
@@ -119,7 +120,7 @@ function BranchPicker() {
       aria-label={t('branch')}
       data={[
         { value: allBranches, label: t('allBranches') },
-        ...(branches ?? []).map((b) => ({
+        ...sortedByName(branches ?? []).map((b) => ({
           value: String(b.id),
           label: localized(b.nameLt, b.nameEn),
         })),

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useLocalized } from '../i18n/useLocalized.ts'
+import { useLocalized, useSortedByName } from '../i18n/useLocalized.ts'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { getCategories } from '../api/categories.ts'
 import { useApiData } from '../hooks/useApiData.ts'
@@ -19,6 +19,7 @@ type CategorySubmenuProps = {
 function CategorySubmenu({ onNavigate }: CategorySubmenuProps) {
   const { t } = useTranslation(undefined, { keyPrefix: 'categorySubmenu' })
   const localized = useLocalized()
+  const sortedByName = useSortedByName()
   const [searchParams] = useSearchParams()
   const { pathname } = useLocation()
   const selected = searchParams.get('category')
@@ -48,17 +49,17 @@ function CategorySubmenu({ onNavigate }: CategorySubmenuProps) {
       >
         {t('all')}
       </Link>
-      {/* Already sorted by the backend. */}
-      {categories?.map((category) => (
-        <Link
-          key={category.id}
-          to={categoryUrl(category.id)}
-          onClick={onNavigate}
-          className={itemClass(selected === String(category.id))}
-        >
-          {localized(category.nameLt, category.nameEn)}
-        </Link>
-      ))}
+      {categories &&
+        sortedByName(categories).map((category) => (
+          <Link
+            key={category.id}
+            to={categoryUrl(category.id)}
+            onClick={onNavigate}
+            className={itemClass(selected === String(category.id))}
+          >
+            {localized(category.nameLt, category.nameEn)}
+          </Link>
+        ))}
       {error && <p className={classes.submenuError}>{t('loadFailed')}</p>}
     </div>
   )

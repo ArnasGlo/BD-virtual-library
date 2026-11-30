@@ -14,7 +14,7 @@ const day: Intl.DateTimeFormatOptions = {
   timeZone: 'UTC',
 }
 
-// "2026 m. lapkritis"
+// "2026 m. lapkritis" / "November 2026"
 export function roundTitle(month: string) {
   return new Intl.DateTimeFormat(localeTag(), monthTitle).format(
     new Date(`${month}T00:00:00Z`),

@@ -654,5 +654,8 @@
     "back": "Grįžti",
     "close": "Uždaryti",
     "failed": "Nepavyko"
+  },
+  "copyCodeTail": {
+    "hint": "Ieškokite lipduko, kurio kodas baigiasi"
   }
 }
