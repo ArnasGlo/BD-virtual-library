@@ -59,7 +59,7 @@ function SearchBox({ initial }: SearchBoxProps) {
     event.preventDefault()
     // On the catalog the other filters stay; from another page the search starts fresh.
     const params = new URLSearchParams(
-      pathname === '/' ? searchParams : undefined,
+      pathname === '/catalog' ? searchParams : undefined,
     )
     const search = value.trim()
     if (search) {
@@ -68,7 +68,7 @@ function SearchBox({ initial }: SearchBoxProps) {
       params.delete('search')
     }
     params.delete('page')
-    navigate(`/?${params}`)
+    navigate(`/catalog?${params}`)
   }
 
   return (

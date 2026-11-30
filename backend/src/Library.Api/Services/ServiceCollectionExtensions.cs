@@ -24,6 +24,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IVotingService, VotingService>();
         services.AddScoped<IWishlistService, WishlistService>();
         services.AddScoped<ISuggestionService, SuggestionService>();
+        services.AddScoped<IDashboardService, DashboardService>();
 
         services.AddOptions<GoogleBooksOptions>().BindConfiguration(GoogleBooksOptions.SectionName);
         services.AddHttpClient<IGoogleBooksClient, GoogleBooksClient>(http =>

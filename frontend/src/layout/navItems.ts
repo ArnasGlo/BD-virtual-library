@@ -2,6 +2,7 @@ import type { IconType } from 'react-icons'
 import {
   MdAdminPanelSettings,
   MdAssignmentReturn,
+  MdDashboard,
   MdHistory,
   MdHowToVote,
   MdMenuBook,
@@ -20,7 +21,8 @@ export type NavItem = {
 
 // The sidebar renders this list; a new page adds an entry here and a route in App.tsx.
 export const navItems: NavItem[] = [
-  { label: 'Katalogas', path: '/', icon: MdMenuBook },
+  { label: 'Pradžia', path: '/', icon: MdDashboard },
+  { label: 'Katalogas', path: '/catalog', icon: MdMenuBook },
   { label: 'Mano knygos', path: '/my-books', icon: MdHistory },
   { label: 'Skenuoti QR', path: '/scan', icon: MdQrCodeScanner },
   { label: 'Balsavimas', path: '/voting', icon: MdHowToVote },

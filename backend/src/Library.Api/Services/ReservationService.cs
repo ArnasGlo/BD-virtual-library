@@ -67,24 +67,38 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, HoldRule
 
     public async Task<Result> CancelAsync(Guid userId, int reservationId, CancellationToken ct)
     {
-        // Filtered by owner, so someone else's reservation looks the same as one that doesn't exist.
-        var reservation = await db.Reservations
-            .Include(r => r.Copy)
-            .SingleOrDefaultAsync(r => r.Id == reservationId && r.UserId == userId, ct);
-        if (reservation is null)
+        // Something changed the copy between the read and the save: the sweep expired the reservation, a borrow
+        // picked it up, or staff touched the copy. Reading again tells which: a finished reservation answers below,
+        // one still active is cancelled on fresh data.
+        const int attempts = 2;
+        for (var attempt = 1; ; attempt++)
         {
-            return new ServiceError(ErrorKind.NotFound, MessageKeys.ReservationNotFound);
-        }
+            // Filtered by owner, so someone else's reservation looks the same as one that doesn't exist.
+            var reservation = await db.Reservations
+                .Include(r => r.Copy)
+                .SingleOrDefaultAsync(r => r.Id == reservationId && r.UserId == userId, ct);
+            if (reservation is null)
+            {
+                return new ServiceError(ErrorKind.NotFound, MessageKeys.ReservationNotFound);
+            }
 
-        if (reservation.Status != ReservationStatus.Active)
-        {
-            return new ServiceError(ErrorKind.Conflict, MessageKeys.ReservationNotActive);
-        }
+            if (reservation.Status != ReservationStatus.Active)
+            {
+                return new ServiceError(ErrorKind.Conflict, MessageKeys.ReservationNotActive);
+            }
 
-        reservation.Status = ReservationStatus.Cancelled;
-        await holds.ReleaseCopyAsync(reservation.Copy, time.GetUtcNow(), ct);
-        await db.SaveChangesAsync(ct);
-        return Result.Success;
+            reservation.Status = ReservationStatus.Cancelled;
+            await holds.ReleaseCopyAsync(reservation.Copy, time.GetUtcNow(), ct);
+            try
+            {
+                await db.SaveChangesAsync(ct);
+                return Result.Success;
+            }
+            catch (DbUpdateException e) when (HoldRules.IsLostRace(e) && attempt < attempts)
+            {
+                db.ChangeTracker.Clear();
+            }
+        }
     }
 
     public async Task<Result<QueueEntryDto>> JoinQueueAsync(Guid userId, int bookId, int branchId, CancellationToken ct)

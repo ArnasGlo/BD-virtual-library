@@ -21,14 +21,14 @@ function renderTopbar(url: string) {
 }
 
 test('search keeps the catalog filters and goes back to the first page', () => {
-  renderTopbar('/?category=5&page=3')
+  renderTopbar('/catalog?category=5&page=3')
 
   const box = screen.getByRole('searchbox')
   fireEvent.change(box, { target: { value: '  putinas ' } })
   fireEvent.submit(screen.getByRole('search'))
 
   expect(screen.getByTestId('location')).toHaveTextContent(
-    '/?category=5&search=putinas',
+    '/catalog?category=5&search=putinas',
   )
 })
 
@@ -39,7 +39,9 @@ test('search from a book page starts a fresh catalog search', () => {
   fireEvent.change(box, { target: { value: 'putinas' } })
   fireEvent.submit(screen.getByRole('search'))
 
-  expect(screen.getByTestId('location')).toHaveTextContent('/?search=putinas')
+  expect(screen.getByTestId('location')).toHaveTextContent(
+    '/catalog?search=putinas',
+  )
 })
 
 test('a remembered branch that no longer exists is forgotten', async () => {

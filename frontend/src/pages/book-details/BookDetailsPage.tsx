@@ -57,7 +57,7 @@ function BookDetailsPage() {
   } = useApiData((signal) => getMyHolds(signal), [])
 
   const backLink = (
-    <Anchor component={Link} to="/" className={classes.back}>
+    <Anchor component={Link} to="/catalog" className={classes.back}>
       <MdArrowBack size={16} aria-hidden="true" />
       {text.back}
     </Anchor>
