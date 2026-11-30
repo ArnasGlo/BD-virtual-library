@@ -52,15 +52,47 @@ public static class DemoSeeder
         db.AddRange(copies);
         if (withPeople)
         {
-            AddPeopleAndActivity(db, copies, time.GetUtcNow());
+            AddPeopleAndActivity(db, copies, time.GetUtcNow(), withFakeAdmin: true);
         }
 
         await db.SaveChangesAsync(ct);
     }
 
-    private static void AddPeopleAndActivity(LibraryDbContext db, List<Copy> copies, DateTimeOffset now)
+    // Live demo, run by hand after seed-catalog (notes/deploy.md): the real account the demo is recorded with becomes
+    // Admin and gets activity of its own, next to the fake people from the local seed (minus their fake admin) and
+    // about two years of returned loans so the dashboard charts have something to show. Runs once.
+    public static async Task SeedDemoAsync(LibraryDbContext db, TimeProvider time, string accountEmail, CancellationToken ct)
     {
-        var (ieva, mantas, lukas, librarian, admin) = Users(now);
+        var account = await db.Users.SingleOrDefaultAsync(u => u.Email.ToLower() == accountEmail.ToLower(), ct)
+            ?? throw new InvalidOperationException($"No user {accountEmail}: sign in once with that account first.");
+        if (await db.Users.AnyAsync(u => u.ExternalId.StartsWith("dev-"), ct))
+        {
+            throw new InvalidOperationException("The demo people already exist: wipe the database to seed again.");
+        }
+
+        var copies = await db.Copies.Include(c => c.Book).ThenInclude(b => b.Category).Include(c => c.Branch)
+            .OrderBy(c => c.Id).ToListAsync(ct);
+        if (copies.Count == 0 || copies.Any(c => c.State != CopyState.Available))
+        {
+            throw new InvalidOperationException("Expected a freshly seeded catalog (seed-catalog) with every copy on the shelf.");
+        }
+
+        var now = time.GetUtcNow();
+        account.Role = UserRole.Admin;
+        // The app is already running on live, so its voting job has opened this month's round.
+        var openRound = await db.VotingRounds.SingleOrDefaultAsync(r => r.Month == VilniusMonth(now), ct);
+        // Older than the oldest history below, so nobody borrowed before their account existed.
+        var people = AddPeopleAndActivity(db, copies, now, withFakeAdmin: false, openRound, peopleCreatedAt: now.AddDays(-740));
+        AddAccountActivity(db, account, people, now);
+        AddReadingHistory(db, copies, people, account, now);
+        await db.SaveChangesAsync(ct);
+    }
+
+    private static People AddPeopleAndActivity(
+        LibraryDbContext db, List<Copy> copies, DateTimeOffset now, bool withFakeAdmin,
+        VotingRound? openRound = null, DateTimeOffset? peopleCreatedAt = null)
+    {
+        var (ieva, mantas, lukas, librarian, admin) = Users(peopleCreatedAt ?? now);
 
         // A title with a single copy at a branch: Ieva has it, so Lukas waits in that queue.
         var onlyCopy = copies.GroupBy(c => (c.Book, c.Branch)).First(g => g.Count() == 1).Single();
@@ -98,8 +130,7 @@ public static class DemoSeeder
         var wishlist = WishlistItems(now);
         // Rounds follow the Vilnius calendar month; votes are minutes old so they fall inside it on any seed date.
         var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Vilnius");
-        var vilnius = TimeZoneInfo.ConvertTime(now, zone);
-        var round = new VotingRound { Month = new DateOnly(vilnius.Year, vilnius.Month, 1) };
+        var round = openRound ?? new VotingRound { Month = VilniusMonth(now) };
         var votes = new List<Vote>
         {
             new() { Round = round, User = ieva, WishlistItem = wishlist[0], CastAt = now.AddMinutes(-4) },
@@ -148,7 +179,12 @@ public static class DemoSeeder
             },
         };
 
-        db.AddRange(ieva, mantas, lukas, librarian, admin);
+        db.AddRange(ieva, mantas, lukas, librarian);
+        if (withFakeAdmin)
+        {
+            db.Add(admin);
+        }
+
         db.AddRange(loans);
         db.Add(reservation);
         db.Add(queueEntry);
@@ -156,7 +192,95 @@ public static class DemoSeeder
         db.Add(lastWinner);
         db.AddRange(votes);
         db.AddRange(suggestions);
+        return new People(ieva, mantas, lukas, librarian, onlyCopy, CopyOfAnotherBook);
     }
+
+    // Kept within the hold limit (5) with room to spare: the video reserves and borrows live. Due soon rather than
+    // overdue, since an overdue loan would block both.
+    private static void AddAccountActivity(LibraryDbContext db, User account, People people, DateTimeOffset now)
+    {
+        // Due in 3 days, the most the banner counts as soon: run the seed on the recording day (notes/deploy.md).
+        db.Add(Borrowed(people.CopyOfAnotherBook(), account, now.AddDays(-27)));
+        // A day old, so it waits for confirmation without being a mismatch yet (Mantas has that one).
+        db.Add(ReturnPending(people.CopyOfAnotherBook(), account, borrowedAt: now.AddDays(-21), returnedAt: now.AddDays(-1)));
+
+        var reservedCopy = people.CopyOfAnotherBook();
+        reservedCopy.State = CopyState.Reserved;
+        db.Add(new Reservation { Copy = reservedCopy, User = account, CreatedAt = now.AddHours(-3), ExpiresAt = now.AddDays(2) });
+
+        // Second in the queue behind Lukas.
+        db.Add(new QueueEntry { Book = people.OnlyCopy.Book, Branch = people.OnlyCopy.Branch, User = account, CreatedAt = now.AddDays(-1) });
+
+        db.Add(new BookSuggestion
+        {
+            User = account,
+            Title = "Onyx Storm",
+            Author = "Rebecca Yarros",
+            Note = "Trečioji serijos knyga, Fourth Wing ir Iron Flame jau yra.",
+            CreatedAt = now.AddDays(-1),
+        });
+    }
+
+    // Returned and confirmed loans spread over about two years, each person leaning to a few categories, so the
+    // per-month chart, the favourite categories and "this year vs last year" all have data. Copies stay on the shelf.
+    private static void AddReadingHistory(LibraryDbContext db, List<Copy> copies, People people, User account, DateTimeOffset now)
+    {
+        var random = new Random(RandomSeed);
+        var readers = new (User User, int Reads, string[] Categories)[]
+        {
+            (account, 26, ["IT & Programming", "Fantasy & Sci-fi", "Crime & Thrillers", "Psychology & Self-help", "Fiction"]),
+            (people.Ieva, 14, ["Lithuanian literature", "Fiction", "Biography & Memoir"]),
+            (people.Mantas, 10, ["Business & Economics", "IT & Programming", "History"]),
+            (people.Lukas, 10, ["Fantasy & Sci-fi", "Science", "Crime & Thrillers"]),
+        };
+        var usedCopies = new HashSet<Copy>();
+
+        foreach (var (user, reads, categories) in readers)
+        {
+            var readBooks = new HashSet<Book>();
+            for (var i = 0; i < reads; i++)
+            {
+                // Earlier categories in the list come up more often, so the favourites chart has a clear order.
+                var category = categories[Math.Min(random.Next(categories.Length), random.Next(categories.Length))];
+                var unread = copies.Where(c => c.State == CopyState.Available && categories.Contains(c.Book.Category.NameEn)
+                    && !usedCopies.Contains(c) && !readBooks.Contains(c.Book)).ToList();
+                // A small category runs out of unread titles; then any of the person's categories will do.
+                var choices = unread.Where(c => c.Book.Category.NameEn == category).ToList() is { Count: > 0 } inCategory
+                    ? inCategory
+                    : unread;
+                if (choices.Count == 0)
+                {
+                    throw new InvalidOperationException($"No unread books left in {string.Join(", ", categories)} for {user.DisplayName}.");
+                }
+
+                var copy = choices[random.Next(choices.Count)];
+                usedCopies.Add(copy);
+                readBooks.Add(copy.Book);
+
+                var borrowedAt = now.AddDays(-random.Next(12, 720)).AddHours(-random.Next(24));
+                var returnedAt = Min(borrowedAt.AddDays(random.Next(4, 29)), now.AddDays(-2));
+                db.Add(new Loan
+                {
+                    Copy = copy,
+                    User = user,
+                    BorrowedAt = borrowedAt,
+                    DueAt = borrowedAt.AddDays(30),
+                    ReturnedAt = returnedAt,
+                    ConfirmedAt = returnedAt.AddDays(1),
+                    ConfirmedBy = people.Librarian,
+                    Status = LoanStatus.Closed,
+                });
+            }
+        }
+    }
+
+    private static DateOnly VilniusMonth(DateTimeOffset now)
+    {
+        var vilnius = TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById("Europe/Vilnius"));
+        return new DateOnly(vilnius.Year, vilnius.Month, 1);
+    }
+
+    private static DateTimeOffset Min(DateTimeOffset a, DateTimeOffset b) => a < b ? a : b;
 
     private static Loan Borrowed(Copy copy, User user, DateTimeOffset borrowedAt)
     {
@@ -234,6 +358,10 @@ public static class DemoSeeder
         new() { Title = "Designing Data-Intensive Applications", Author = "Martin Kleppmann", CreatedAt = now.AddDays(-12) },
         new() { Title = "Tomorrow, and Tomorrow, and Tomorrow", Author = "Gabrielle Zevin", CreatedAt = now.AddDays(-8) },
     ];
+
+    // What the demo seed builds on. CopyOfAnotherBook hands out copies of titles nobody holds yet, so no hold breaks
+    // the one-hold-per-title rule.
+    private sealed record People(User Ieva, User Mantas, User Lukas, User Librarian, Copy OnlyCopy, Func<Copy> CopyOfAnotherBook);
 
     private sealed record SeedBook(string Title, string Author, int? Year, string? Isbn, BookLanguage Language, string Category, string CoverUrl);
 }
