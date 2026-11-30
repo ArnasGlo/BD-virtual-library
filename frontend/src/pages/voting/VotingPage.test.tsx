@@ -2,7 +2,12 @@ import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { ApiError } from '../../api/client.ts'
 import { createSuggestion } from '../../api/suggestions.ts'
-import { getCurrentRound, getWinners, vote } from '../../api/voting.ts'
+import {
+  getCurrentRound,
+  getWinners,
+  vote,
+  withdrawVote,
+} from '../../api/voting.ts'
 import type { VotingRound, VotingWinner } from '../../api/voting.ts'
 import { renderWithRouter } from '../../test/renderWithRouter.tsx'
 import VotingPage from './VotingPage.tsx'
@@ -59,6 +64,7 @@ beforeEach(() => {
   vi.mocked(getCurrentRound).mockResolvedValue(round)
   vi.mocked(getWinners).mockResolvedValue(winners)
   vi.mocked(vote).mockResolvedValue(null)
+  vi.mocked(withdrawVote).mockResolvedValue(null)
 })
 
 afterEach(() => {
@@ -109,6 +115,27 @@ test('voting moves my vote and both counts', async () => {
   expect(row('Petro imperatorė')).toHaveTextContent('0')
 })
 
+test('withdrawing my vote lowers the count and lets me vote for that book again', async () => {
+  renderWithRouter(<VotingPage />)
+
+  fireEvent.click(
+    within(await screenRow('Petro imperatorė')).getByRole('button', {
+      name: 'Atšaukti balsą',
+    }),
+  )
+
+  await waitFor(() =>
+    expect(
+      within(row('Petro imperatorė')).getByRole('button', {
+        name: 'Balsuoti',
+      }),
+    ).toBeInTheDocument(),
+  )
+  expect(withdrawVote).toHaveBeenCalled()
+  expect(row('Petro imperatorė')).toHaveTextContent('0')
+  expect(screen.queryByText('Jūsų balsas')).not.toBeInTheDocument()
+})
+
 test('a refused vote shows why and loads the round again', async () => {
   vi.mocked(vote).mockRejectedValue(
     new ApiError(409, 'Balsavimas šiam mėnesiui baigtas, rezultatai netrukus.'),
@@ -136,6 +163,9 @@ test('after month end, before the round is closed, voting is off', async () => {
   ).toBeInTheDocument()
   expect(
     screen.queryByRole('button', { name: 'Balsuoti' }),
+  ).not.toBeInTheDocument()
+  expect(
+    screen.queryByRole('button', { name: 'Atšaukti balsą' }),
   ).not.toBeInTheDocument()
 })
 

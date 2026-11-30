@@ -15,7 +15,12 @@ import { useDisclosure } from '@mantine/hooks'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '../../api/client.ts'
-import { getCurrentRound, getWinners, vote } from '../../api/voting.ts'
+import {
+  getCurrentRound,
+  getWinners,
+  vote,
+  withdrawVote,
+} from '../../api/voting.ts'
 import type { VotingRound, VotingWinner } from '../../api/voting.ts'
 import BookCover from '../../components/BookCover.tsx'
 import { formatDate } from '../../components/formatDateTime.ts'
@@ -46,15 +51,19 @@ function VotingPage() {
   const [suggestedTitle, setSuggestedTitle] = useState<string | null>(null)
   const [suggestOpened, suggest] = useDisclosure(false)
 
-  async function handleVote(itemId: number) {
+  // withdraw: back to no vote; itemId is still the row, for its loading state.
+  async function handleVote(itemId: number, withdraw = false) {
     if (!data) {
       return
     }
     setVotingId(itemId)
     setVoteError(null)
     try {
-      await vote(itemId)
-      setData({ ...data, round: withVote(data.round, itemId) })
+      await (withdraw ? withdrawVote() : vote(itemId))
+      setData({
+        ...data,
+        round: withVote(data.round, withdraw ? null : itemId),
+      })
     } catch (err) {
       setVoteError((err as Error).message)
       // The round closed or the book left voting since the page loaded: show the list as it is now.
@@ -156,9 +165,23 @@ function VotingPage() {
                     </Table.Td>
                     <Table.Td className={classes.actions}>
                       {mine ? (
-                        <Badge color="green" variant="light">
-                          {t('myVote')}
-                        </Badge>
+                        <Group gap="xs" justify="flex-end" wrap="nowrap">
+                          <Badge color="green" variant="light">
+                            {t('myVote')}
+                          </Badge>
+                          {round.isOpen && (
+                            <Button
+                              variant="subtle"
+                              color="gray"
+                              size="xs"
+                              loading={votingId === item.id}
+                              disabled={votingId !== null}
+                              onClick={() => handleVote(item.id, true)}
+                            >
+                              {t('withdraw')}
+                            </Button>
+                          )}
+                        </Group>
                       ) : (
                         round.isOpen && (
                           <Button

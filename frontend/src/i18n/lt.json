@@ -156,6 +156,7 @@
     "updateUserRole": "Nepavyko pakeisti rolės.",
     "getCurrentRound": "Nepavyko įkelti balsavimo.",
     "vote": "Nepavyko balsuoti.",
+    "withdrawVote": "Nepavyko atšaukti balso.",
     "getWinners": "Nepavyko įkelti laimėtojų."
   },
   "signInPage": {
@@ -622,7 +623,7 @@
   },
   "votingPage": {
     "title": "Balsavimas: {{month}}",
-    "rules": "Turite vieną balsą šiame rate; jį galite pakeisti iki {{end}} imtinai. Laimi daugiausiai balsų surinkusi knyga, o lygiųjų atveju – anksčiau pasiūlyta.",
+    "rules": "Turite vieną balsą šiame rate; jį galite pakeisti ar atšaukti iki {{end}} imtinai. Laimi daugiausiai balsų surinkusi knyga, o lygiųjų atveju – anksčiau pasiūlyta.",
     "closed": "Balsavimas šiam mėnesiui baigtas, rezultatai netrukus.",
     "loadFailed": "Nepavyko įkelti balsavimo",
     "voteFailed": "Nepavyko balsuoti",
@@ -635,6 +636,7 @@
     "proposed": "Pasiūlyta {{date}}",
     "myVote": "Jūsų balsas",
     "vote": "Balsuoti",
+    "withdraw": "Atšaukti balsą",
     "winners": "Ankstesnių ratų laimėtojai",
     "round": "Ratas",
     "status": "Būsena",

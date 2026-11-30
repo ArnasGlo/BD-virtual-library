@@ -18,6 +18,10 @@ public class VotingController(IVotingService voting) : ControllerBase
     public async Task<ActionResult> VoteAsync(VoteRequest request, CancellationToken ct) =>
         this.ToActionResult(await voting.VoteAsync(User.GetUserId(), request.WishlistItemId!.Value, ct));
 
+    [HttpDelete("current/vote")]
+    public async Task<ActionResult> WithdrawVoteAsync(CancellationToken ct) =>
+        this.ToActionResult(await voting.WithdrawVoteAsync(User.GetUserId(), ct));
+
     [HttpGet("winners")]
     public async Task<ActionResult<IReadOnlyList<VotingWinnerDto>>> GetWinnersAsync(CancellationToken ct) =>
         Ok(await voting.GetWinnersAsync(ct));
