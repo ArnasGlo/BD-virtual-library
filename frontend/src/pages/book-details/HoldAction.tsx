@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { useLocalized } from '../../i18n/useLocalized.ts'
 import { Alert, Anchor, Button, Text } from '@mantine/core'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -10,23 +12,6 @@ import { formatDateTime } from '../../components/formatDateTime.ts'
 import type { MyHolds } from '../../components/myHolds.ts'
 import { formatPickupDeadline } from '../../components/pickupDeadline.ts'
 import classes from './HoldAction.module.css'
-
-const text = {
-  reserve: 'Rezervuoti',
-  joinQueue: 'Stoti į eilę',
-  reserved: 'Knyga rezervuota',
-  reservedAt: (branch: string, date: string) =>
-    `${branch}, atsiimkite iki ${date} imtinai.`,
-  queued: 'Laukiate eilėje',
-  queuedAt: (branch: string, position: number) =>
-    `${branch}, vieta eilėje: ${position}.`,
-  borrowed: 'Knyga paskolinta',
-  overdue: 'Vėluojate grąžinti knygą',
-  dueAt: (branch: string, date: string) => `${branch}, grąžinkite iki ${date}.`,
-  myBooks: 'Mano knygos',
-  mineFailed: 'Nepavyko patikrinti jūsų knygų',
-  failed: 'Nepavyko',
-}
 
 type HoldActionProps = {
   bookId: number
@@ -49,12 +34,14 @@ function HoldAction({
   onQueued,
   onRefused,
 }: HoldActionProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'holdAction' })
+  const localized = useLocalized()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   if (mineError) {
     return (
-      <Alert color="red" title={text.mineFailed} className={classes.root}>
+      <Alert color="red" title={t('mineFailed')} className={classes.root}>
         {mineError.message}
       </Alert>
     )
@@ -62,7 +49,7 @@ function HoldAction({
 
   const myBooks = (
     <Anchor component={Link} to="/my-books" className={classes.link}>
-      {text.myBooks}
+      {t('myBooks')}
     </Anchor>
   )
 
@@ -74,11 +61,14 @@ function HoldAction({
     return (
       <Alert
         color={loan.isOverdue ? 'red' : 'brand'}
-        title={loan.isOverdue ? text.overdue : text.borrowed}
+        title={loan.isOverdue ? t('overdue') : t('borrowed')}
         className={classes.root}
       >
         <Text size="sm">
-          {text.dueAt(loan.branchNameLt, formatDateTime(loan.dueAt))}
+          {t('dueAt', {
+            branch: localized(loan.branchNameLt, loan.branchNameEn),
+            date: formatDateTime(loan.dueAt),
+          })}
         </Text>
         {myBooks}
       </Alert>
@@ -88,12 +78,15 @@ function HoldAction({
   const reservation = mine?.reservations.find((r) => r.bookId === bookId)
   if (reservation) {
     return (
-      <Alert color="brand" title={text.reserved} className={classes.root}>
+      <Alert color="brand" title={t('reserved')} className={classes.root}>
         <Text size="sm">
-          {text.reservedAt(
-            reservation.branchNameLt,
-            formatPickupDeadline(reservation.expiresAt),
-          )}
+          {t('reservedAt', {
+            branch: localized(
+              reservation.branchNameLt,
+              reservation.branchNameEn,
+            ),
+            date: formatPickupDeadline(reservation.expiresAt),
+          })}
         </Text>
         <CopyCodeTail tail={reservation.copyCodeTail} />
         {myBooks}
@@ -104,9 +97,12 @@ function HoldAction({
   const entry = mine?.queue.find((q) => q.bookId === bookId)
   if (entry) {
     return (
-      <Alert color="brand" title={text.queued} className={classes.root}>
+      <Alert color="brand" title={t('queued')} className={classes.root}>
         <Text size="sm">
-          {text.queuedAt(entry.branchNameLt, entry.position)}
+          {t('queuedAt', {
+            branch: localized(entry.branchNameLt, entry.branchNameEn),
+            position: entry.position,
+          })}
         </Text>
         {myBooks}
       </Alert>
@@ -141,7 +137,7 @@ function HoldAction({
   return (
     <div className={classes.root}>
       {error && (
-        <Alert color="red" title={text.failed} mb="sm">
+        <Alert color="red" title={t('failed')} mb="sm">
           {error}
         </Alert>
       )}
@@ -152,7 +148,7 @@ function HoldAction({
         disabled={!mine}
         onClick={() => handleClick(branch.branchId)}
       >
-        {hasFreeCopy ? text.reserve : text.joinQueue}
+        {hasFreeCopy ? t('reserve') : t('joinQueue')}
       </Button>
     </div>
   )

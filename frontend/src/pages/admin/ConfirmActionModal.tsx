@@ -1,12 +1,7 @@
+import { useTranslation } from 'react-i18next'
 import { Alert, Button, Group, Modal, Text } from '@mantine/core'
 import { useState } from 'react'
 import { ApiError } from '../../api/client.ts'
-
-const text = {
-  back: 'Grįžti',
-  close: 'Uždaryti',
-  failed: 'Nepavyko',
-}
 
 export type ConfirmAction = {
   title: string
@@ -34,6 +29,7 @@ function ConfirmActionModal({
   onDone,
   onOutdated,
 }: ConfirmActionModalProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'confirmActionModal' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -69,19 +65,19 @@ function ConfirmActionModal({
       onClose={handleClose}
       title={action?.title}
       centered
-      closeButtonProps={{ 'aria-label': text.close, disabled: busy }}
+      closeButtonProps={{ 'aria-label': t('close'), disabled: busy }}
     >
       {action && (
         <>
           <Text size="sm">{action.body}</Text>
           {error && (
-            <Alert color="red" title={text.failed} mt="md">
+            <Alert color="red" title={t('failed')} mt="md">
               {error}
             </Alert>
           )}
           <Group justify="flex-end" mt="lg">
             <Button variant="default" onClick={handleClose} disabled={busy}>
-              {text.back}
+              {t('back')}
             </Button>
             <Button
               color={action.color}

@@ -6,4 +6,4 @@ namespace Library.Api.Dtos;
 public record BookCopiesDto(int BookId, string Title, List<StaffCopyDto> Copies);
 
 // CanDelete: never loaned or reserved, so deleting it loses no history.
-public record StaffCopyDto(int Id, string Code, int BranchId, string BranchNameLt, CopyState State, bool CanDelete);
+public record StaffCopyDto(int Id, string Code, int BranchId, string BranchNameLt, string BranchNameEn, CopyState State, bool CanDelete);

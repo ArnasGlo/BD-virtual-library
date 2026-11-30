@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { useLocalized } from '../../i18n/useLocalized.ts'
 import {
   Alert,
   Anchor,
@@ -28,44 +30,12 @@ import type { StaffCopy } from '../../api/adminBooks.ts'
 import { getBranches } from '../../api/branches.ts'
 import type { Branch } from '../../api/branches.ts'
 import { formatCopyCode } from '../../components/copyCode.ts'
-import { copyStateLabels } from '../../components/statusLabels.ts'
+import { copyStateColors } from '../../components/statusColors.ts'
+import { useLabels } from '../../i18n/useLabels.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import ConfirmActionModal from './ConfirmActionModal.tsx'
 import type { ConfirmAction } from './ConfirmActionModal.tsx'
 import classes from './AdminPage.module.css'
-
-const text = {
-  title: 'Egzemplioriai',
-  add: 'Pridėti egzempliorių',
-  addTitle: 'Nauji egzemplioriai',
-  branch: 'Padalinys',
-  count: 'Kiekis',
-  branchRequired: 'Pasirinkite padalinį.',
-  cancel: 'Atšaukti',
-  close: 'Uždaryti',
-  failed: 'Nepavyko',
-  loadFailed: 'Nepavyko įkelti egzempliorių',
-  empty:
-    'Egzempliorių dar nėra. Pridėkite juos, kad knygą būtų galima rezervuoti ir pasiskolinti.',
-  code: 'Kodas',
-  state: 'Būsena',
-  label: 'Lipdukas',
-  delete: 'Ištrinti',
-  found: 'Rasta',
-  added: (n: number) => `Pridėta egzempliorių: ${n}.`,
-  printNew: 'Spausdinti jų lipdukus',
-  deleteAction: (code: string): Omit<ConfirmAction, 'run'> => ({
-    title: 'Ištrinti egzempliorių?',
-    body: `Egzempliorius ${code} bus pašalintas. Ištrinti galima tik niekada neskolintą ir nerezervuotą egzempliorių.`,
-    confirmLabel: 'Ištrinti',
-    color: 'red',
-  }),
-  foundAction: (code: string): Omit<ConfirmAction, 'run'> => ({
-    title: 'Pažymėti rastu?',
-    body: `Egzempliorius ${code} grįš į lentyną. Jei šiame padalinyje kas nors laukia eilėje, jis bus rezervuotas pirmajam.`,
-    confirmLabel: 'Pažymėti rastu',
-  }),
-}
 
 // Opens the label page with just these copies.
 function labelsLink(bookId: number, copies: StaffCopy[]) {
@@ -79,6 +49,9 @@ type CopiesSectionProps = {
 }
 
 function CopiesSection({ bookId, onChanged }: CopiesSectionProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'copiesSection' })
+  const labels = useLabels()
+  const localized = useLocalized()
   const { data, error, reload } = useApiData(
     (signal) => getBookCopies(bookId, signal),
     [bookId],
@@ -105,7 +78,7 @@ function CopiesSection({ bookId, onChanged }: CopiesSectionProps) {
   let content
   if (error) {
     content = (
-      <Alert color="red" title={text.loadFailed}>
+      <Alert color="red" title={t('loadFailed')}>
         {error.message}
       </Alert>
     )
@@ -116,30 +89,31 @@ function CopiesSection({ bookId, onChanged }: CopiesSectionProps) {
       </Center>
     )
   } else if (data.copies.length === 0) {
-    content = <Text c="dimmed">{text.empty}</Text>
+    content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
       <Table.ScrollContainer minWidth={640}>
         <Table verticalSpacing="sm" className={classes.table}>
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>{text.branch}</Table.Th>
-              <Table.Th>{text.code}</Table.Th>
-              <Table.Th>{text.state}</Table.Th>
+              <Table.Th>{t('branch')}</Table.Th>
+              <Table.Th>{t('code')}</Table.Th>
+              <Table.Th>{t('state')}</Table.Th>
               <Table.Th />
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
             {data.copies.map((copy) => {
               const code = formatCopyCode(copy.code)
-              const state = copyStateLabels[copy.state]
               return (
                 <Table.Tr key={copy.id}>
-                  <Table.Td>{copy.branchNameLt}</Table.Td>
+                  <Table.Td>
+                    {localized(copy.branchNameLt, copy.branchNameEn)}
+                  </Table.Td>
                   <Table.Td className={classes.code}>{code}</Table.Td>
                   <Table.Td>
-                    <Badge color={state.color} variant="light">
-                      {state.label}
+                    <Badge color={copyStateColors[copy.state]} variant="light">
+                      {labels.copyState(copy.state)}
                     </Badge>
                   </Table.Td>
                   <Table.Td>
@@ -149,12 +123,14 @@ function CopiesSection({ bookId, onChanged }: CopiesSectionProps) {
                           size="xs"
                           onClick={() =>
                             ask(`found-${copy.id}`, {
-                              ...text.foundAction(code),
+                              title: t('foundAction.title'),
+                              body: t('foundAction.body', { code }),
+                              confirmLabel: t('foundAction.confirmLabel'),
                               run: () => markCopyFound(copy.id),
                             })
                           }
                         >
-                          {text.found}
+                          {t('found')}
                         </Button>
                       ) : (
                         <Button
@@ -163,7 +139,7 @@ function CopiesSection({ bookId, onChanged }: CopiesSectionProps) {
                           size="xs"
                           variant="default"
                         >
-                          {text.label}
+                          {t('label')}
                         </Button>
                       )}
                       {copy.canDelete && (
@@ -173,12 +149,15 @@ function CopiesSection({ bookId, onChanged }: CopiesSectionProps) {
                           color="red"
                           onClick={() =>
                             ask(`delete-${copy.id}`, {
-                              ...text.deleteAction(code),
+                              title: t('deleteAction.title'),
+                              body: t('deleteAction.body', { code }),
+                              confirmLabel: t('deleteAction.confirmLabel'),
+                              color: 'red',
                               run: () => deleteCopy(copy.id),
                             })
                           }
                         >
-                          {text.delete}
+                          {t('delete')}
                         </Button>
                       )}
                     </Group>
@@ -196,7 +175,7 @@ function CopiesSection({ bookId, onChanged }: CopiesSectionProps) {
     <section>
       <Group justify="space-between" mb="md">
         <Title order={2} size="h3">
-          {text.title}
+          {t('title')}
         </Title>
         <Button
           variant="default"
@@ -206,7 +185,7 @@ function CopiesSection({ bookId, onChanged }: CopiesSectionProps) {
             add.open()
           }}
         >
-          {text.add}
+          {t('add')}
         </Button>
       </Group>
       {added && (
@@ -216,9 +195,9 @@ function CopiesSection({ bookId, onChanged }: CopiesSectionProps) {
           withCloseButton
           onClose={() => setAdded(null)}
         >
-          {text.added(added.length)}{' '}
+          {t('added', { n: added.length })}{' '}
           <Anchor component={Link} to={labelsLink(bookId, added)}>
-            {text.printNew}
+            {t('printNew')}
           </Anchor>
         </Alert>
       )}
@@ -266,6 +245,8 @@ function AddCopiesModal({
   onAdd,
   onClose,
 }: AddCopiesModalProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'copiesSection' })
+  const localized = useLocalized()
   const [branchId, setBranchId] = useState<string | null>(null)
   const [count, setCount] = useState<number | string>(1)
   const [branchError, setBranchError] = useState<string | null>(null)
@@ -275,7 +256,7 @@ function AddCopiesModal({
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (!branchId) {
-      setBranchError(text.branchRequired)
+      setBranchError(t('branchRequired'))
       return
     }
     setBusy(true)
@@ -292,19 +273,19 @@ function AddCopiesModal({
     <Modal
       opened={opened}
       onClose={() => !busy && onClose()}
-      title={text.addTitle}
+      title={t('addTitle')}
       centered
-      closeButtonProps={{ 'aria-label': text.close, disabled: busy }}
+      closeButtonProps={{ 'aria-label': t('close'), disabled: busy }}
     >
       <form onSubmit={handleSubmit} noValidate>
         <Stack>
           <Select
-            label={text.branch}
+            label={t('branch')}
             required
             searchable
             data={branches.map((b) => ({
               value: String(b.id),
-              label: b.nameLt,
+              label: localized(b.nameLt, b.nameEn),
             }))}
             value={branchId}
             error={branchError}
@@ -315,7 +296,7 @@ function AddCopiesModal({
           />
           {/* At most 20 at once, as AddCopiesRequest allows. */}
           <NumberInput
-            label={text.count}
+            label={t('count')}
             min={1}
             max={20}
             clampBehavior="strict"
@@ -325,16 +306,16 @@ function AddCopiesModal({
             onChange={setCount}
           />
           {error && (
-            <Alert color="red" title={text.failed}>
+            <Alert color="red" title={t('failed')}>
               {error}
             </Alert>
           )}
           <Group justify="flex-end">
             <Button variant="default" onClick={onClose} disabled={busy}>
-              {text.cancel}
+              {t('cancel')}
             </Button>
             <Button type="submit" loading={busy}>
-              {text.add}
+              {t('add')}
             </Button>
           </Group>
         </Stack>

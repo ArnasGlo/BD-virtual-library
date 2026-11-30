@@ -99,6 +99,7 @@ test('after reserving, the copy is taken and the reservation is shown', async ()
     coverUrl: book.coverUrl,
     branchId: 1,
     branchNameLt: 'Didlaukio g.',
+    branchNameEn: 'Didlaukio g.',
     expiresAt: '2026-11-26T00:00:00+02:00',
     copyCodeTail: 'K7QX',
   })

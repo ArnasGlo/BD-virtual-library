@@ -10,6 +10,7 @@ public record LoanDto(
     string CoverUrl,
     int BranchId,
     string BranchNameLt,
+    string BranchNameEn,
     DateTimeOffset BorrowedAt,
     DateTimeOffset DueAt,
     int ExtensionCount,

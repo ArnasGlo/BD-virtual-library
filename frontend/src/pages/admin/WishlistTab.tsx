@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Alert,
   Anchor,
@@ -26,47 +27,14 @@ import type {
 import { ApiError } from '../../api/client.ts'
 import BookCover from '../../components/BookCover.tsx'
 import { formatDate } from '../../components/formatDateTime.ts'
-import { wishlistStatusLabels } from '../../components/statusLabels.ts'
+import { wishlistStatusColors } from '../../components/statusColors.ts'
+import { useLabels } from '../../i18n/useLabels.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import ConfirmActionModal from './ConfirmActionModal.tsx'
 import type { ConfirmAction } from './ConfirmActionModal.tsx'
 import InLibraryModal from './InLibraryModal.tsx'
 import WishlistItemModal from './WishlistItemModal.tsx'
 import classes from './AdminPage.module.css'
-
-const text = {
-  intro:
-    'Knygos, už kurias skaitytojai balsuoja. Pridėta knyga iš karto patenka į šio mėnesio balsavimą. Laimėjusią knygą pažymėkite „Užsakyta“, o atkeliavusią – „Bibliotekoje“.',
-  add: 'Pridėti knygą',
-  addTitle: 'Nauja pageidaujama knyga',
-  editTitle: 'Redaguoti pageidaujamą knygą',
-  save: 'Išsaugoti',
-  loadFailed: 'Nepavyko įkelti pageidaujamų knygų',
-  empty:
-    'Sąrašas tuščias. Pridėkite knygą arba įtraukite skaitytojo pasiūlymą.',
-  book: 'Knyga',
-  status: 'Būsena',
-  votes: 'Balsai šį mėnesį',
-  added: 'Pridėta',
-  edit: 'Redaguoti',
-  delete: 'Ištrinti',
-  order: 'Užsakyta',
-  inLibrary: 'Bibliotekoje',
-  toCatalog: 'Žiūrėti kataloge',
-  addedMessage: (title: string) => `„${title}“ pridėta prie balsavimo.`,
-  savedMessage: (title: string) => `„${title}“ išsaugota.`,
-  deleteAction: (title: string): Omit<ConfirmAction, 'run'> => ({
-    title: 'Ištrinti knygą?',
-    body: `„${title}“ bus pašalinta iš sąrašo. Ištrinti galima tik knygą, už kurią niekas nebalsavo.`,
-    confirmLabel: 'Ištrinti',
-    color: 'red',
-  }),
-  orderAction: (title: string): Omit<ConfirmAction, 'run'> => ({
-    title: 'Pažymėti užsakyta?',
-    body: `„${title}“ bus pažymėta užsakyta. Būsenos atgal pakeisti negalima.`,
-    confirmLabel: 'Pažymėti užsakyta',
-  }),
-}
 
 const emptyItem: WishlistItemInput = {
   title: '',
@@ -78,6 +46,8 @@ const emptyItem: WishlistItemInput = {
 type Editing = { item: WishlistItem | null; key: number }
 
 function WishlistTab() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'wishlistTab' })
+  const labels = useLabels()
   const { data, error, setData, reload } = useApiData(
     (signal) => getWishlist(signal),
     [],
@@ -104,12 +74,12 @@ function WishlistTab() {
       if (item) {
         const saved = await updateWishlistItem(item.id, input)
         setData((data ?? []).map((i) => (i.id === saved.id ? saved : i)))
-        setMessage(text.savedMessage(saved.title))
+        setMessage(t('savedMessage', { title: saved.title }))
       } else {
         const created = await createWishlistItem(input)
         // Newest Proposed item first, as the backend sorts them.
         setData([created, ...(data ?? [])])
-        setMessage(text.addedMessage(created.title))
+        setMessage(t('addedMessage', { title: created.title }))
       }
       form.close()
     } catch (err) {
@@ -128,7 +98,7 @@ function WishlistTab() {
   let content
   if (error) {
     content = (
-      <Alert color="red" title={text.loadFailed}>
+      <Alert color="red" title={t('loadFailed')}>
         {error.message}
       </Alert>
     )
@@ -139,17 +109,17 @@ function WishlistTab() {
       </Center>
     )
   } else if (data.length === 0) {
-    content = <Text c="dimmed">{text.empty}</Text>
+    content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
       <Table.ScrollContainer minWidth={820}>
         <Table verticalSpacing="md" className={classes.table}>
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>{text.book}</Table.Th>
-              <Table.Th>{text.status}</Table.Th>
-              <Table.Th>{text.votes}</Table.Th>
-              <Table.Th>{text.added}</Table.Th>
+              <Table.Th>{t('book')}</Table.Th>
+              <Table.Th>{t('status')}</Table.Th>
+              <Table.Th>{t('votes')}</Table.Th>
+              <Table.Th>{t('added')}</Table.Th>
               <Table.Th />
             </Table.Tr>
           </Table.Thead>
@@ -177,10 +147,10 @@ function WishlistTab() {
                 </Table.Td>
                 <Table.Td>
                   <Badge
-                    color={wishlistStatusLabels[item.status].color}
+                    color={wishlistStatusColors[item.status]}
                     variant="light"
                   >
-                    {wishlistStatusLabels[item.status].label}
+                    {labels.wishlistStatus(item.status)}
                   </Badge>
                   {item.bookId !== null && (
                     <Anchor
@@ -190,7 +160,7 @@ function WishlistTab() {
                       display="block"
                       mt={4}
                     >
-                      {text.toCatalog}
+                      {t('toCatalog')}
                     </Anchor>
                   )}
                 </Table.Td>
@@ -206,12 +176,14 @@ function WishlistTab() {
                         size="xs"
                         onClick={() =>
                           ask(`order-${item.id}`, {
-                            ...text.orderAction(item.title),
+                            title: t('orderAction.title'),
+                            body: t('orderAction.body', { title: item.title }),
+                            confirmLabel: t('orderAction.confirmLabel'),
                             run: () => changeWishlistStatus(item.id, 'Ordered'),
                           })
                         }
                       >
-                        {text.order}
+                        {t('order')}
                       </Button>
                     )}
                     {item.status === 'Ordered' && (
@@ -222,7 +194,7 @@ function WishlistTab() {
                           inLibrary.open()
                         }}
                       >
-                        {text.inLibrary}
+                        {t('inLibrary')}
                       </Button>
                     )}
                     <Button
@@ -230,7 +202,7 @@ function WishlistTab() {
                       variant="default"
                       onClick={() => openForm(item)}
                     >
-                      {text.edit}
+                      {t('edit')}
                     </Button>
                     {item.canDelete && (
                       <Button
@@ -239,12 +211,15 @@ function WishlistTab() {
                         color="red"
                         onClick={() =>
                           ask(`delete-${item.id}`, {
-                            ...text.deleteAction(item.title),
+                            title: t('deleteAction.title'),
+                            body: t('deleteAction.body', { title: item.title }),
+                            confirmLabel: t('deleteAction.confirmLabel'),
+                            color: 'red',
                             run: () => deleteWishlistItem(item.id),
                           })
                         }
                       >
-                        {text.delete}
+                        {t('delete')}
                       </Button>
                     )}
                   </Group>
@@ -261,9 +236,9 @@ function WishlistTab() {
     <>
       <Group justify="space-between" align="flex-start" mb="lg">
         <Text c="dimmed" className={classes.intro}>
-          {text.intro}
+          {t('intro')}
         </Text>
-        <Button onClick={() => openForm(null)}>{text.add}</Button>
+        <Button onClick={() => openForm(null)}>{t('add')}</Button>
       </Group>
       {message && (
         <Alert
@@ -279,8 +254,8 @@ function WishlistTab() {
       <WishlistItemModal
         key={editing.key}
         opened={formOpened}
-        title={editing.item ? text.editTitle : text.addTitle}
-        submitLabel={editing.item ? text.save : text.add}
+        title={editing.item ? t('editTitle') : t('addTitle')}
+        submitLabel={editing.item ? t('save') : t('add')}
         initial={editing.item ?? emptyItem}
         onSave={handleSave}
         onClose={form.close}

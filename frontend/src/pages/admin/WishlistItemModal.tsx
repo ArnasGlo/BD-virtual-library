@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Alert,
   Button,
@@ -15,22 +16,6 @@ import type { WishlistItemInput } from '../../api/adminWishlist.ts'
 import BookCover from '../../components/BookCover.tsx'
 import { cleanIsbn, isIsbn } from './isbn.ts'
 import classes from './AdminPage.module.css'
-
-const text = {
-  isbn: 'ISBN',
-  isbnHint:
-    'Pagal ISBN išsaugant atsisiunčiamas viršelis. Be ISBN knyga rodoma be viršelio.',
-  lookup: 'Užpildyti pagal ISBN',
-  isbnInvalid: 'ISBN turi būti 10 arba 13 skaitmenų (brūkšneliai nesvarbūs).',
-  bookTitle: 'Pavadinimas',
-  author: 'Autorius',
-  note: 'Pastaba darbuotojams',
-  titleRequired: 'Įveskite pavadinimą.',
-  authorRequired: 'Įveskite autorių.',
-  cancel: 'Atšaukti',
-  close: 'Uždaryti',
-  failed: 'Nepavyko',
-}
 
 type WishlistItemModalProps = {
   opened: boolean
@@ -52,6 +37,7 @@ function WishlistItemModal({
   onSave,
   onClose,
 }: WishlistItemModalProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'wishlistItemModal' })
   const [busy, setBusy] = useState(false)
 
   return (
@@ -61,7 +47,7 @@ function WishlistItemModal({
       title={title}
       centered
       size="lg"
-      closeButtonProps={{ 'aria-label': text.close, disabled: busy }}
+      closeButtonProps={{ 'aria-label': t('close'), disabled: busy }}
     >
       <WishlistItemForm
         initial={initial}
@@ -92,6 +78,7 @@ function WishlistItemForm({
   onSave,
   onCancel,
 }: WishlistItemFormProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'wishlistItemModal' })
   const [isbn, setIsbn] = useState(initial.isbn ?? '')
   const [title, setTitle] = useState(initial.title)
   const [author, setAuthor] = useState(initial.author)
@@ -113,7 +100,7 @@ function WishlistItemForm({
   async function handleLookup() {
     const cleaned = cleanIsbn(isbn)
     if (!isIsbn(cleaned)) {
-      setErrors((e) => ({ ...e, isbn: text.isbnInvalid }))
+      setErrors((e) => ({ ...e, isbn: t('isbnInvalid') }))
       return
     }
     setLookingUp(true)
@@ -140,13 +127,13 @@ function WishlistItemForm({
     const cleaned = cleanIsbn(isbn)
     const found: Record<string, string> = {}
     if (cleaned && !isIsbn(cleaned)) {
-      found.isbn = text.isbnInvalid
+      found.isbn = t('isbnInvalid')
     }
     if (!title.trim()) {
-      found.title = text.titleRequired
+      found.title = t('titleRequired')
     }
     if (!author.trim()) {
-      found.author = text.authorRequired
+      found.author = t('authorRequired')
     }
     setErrors(found)
     if (Object.keys(found).length > 0) {
@@ -176,7 +163,7 @@ function WishlistItemForm({
           <Stack flex={1} gap="xs">
             <Group align="flex-end" wrap="nowrap">
               <TextInput
-                label={text.isbn}
+                label={t('isbn')}
                 flex={1}
                 maxLength={20}
                 value={isbn}
@@ -192,11 +179,11 @@ function WishlistItemForm({
                 disabled={busy || !isbn.trim()}
                 onClick={handleLookup}
               >
-                {text.lookup}
+                {t('lookup')}
               </Button>
             </Group>
             <Text size="xs" c="dimmed">
-              {text.isbnHint}
+              {t('isbnHint')}
             </Text>
           </Stack>
           {coverUrl && (
@@ -210,7 +197,7 @@ function WishlistItemForm({
         )}
         {/* Limits match SaveWishlistItemRequest in the backend. */}
         <TextInput
-          label={text.bookTitle}
+          label={t('bookTitle')}
           required
           maxLength={300}
           value={title}
@@ -221,7 +208,7 @@ function WishlistItemForm({
           }}
         />
         <TextInput
-          label={text.author}
+          label={t('author')}
           required
           maxLength={300}
           value={author}
@@ -232,20 +219,20 @@ function WishlistItemForm({
           }}
         />
         <Textarea
-          label={text.note}
+          label={t('note')}
           maxLength={1000}
           rows={3}
           value={note}
           onChange={(e) => setNote(e.currentTarget.value)}
         />
         {error && (
-          <Alert color="red" title={text.failed}>
+          <Alert color="red" title={t('failed')}>
             {error}
           </Alert>
         )}
         <Group justify="flex-end">
           <Button variant="default" onClick={onCancel} disabled={busy}>
-            {text.cancel}
+            {t('cancel')}
           </Button>
           <Button type="submit" loading={busy} disabled={lookingUp}>
             {submitLabel}

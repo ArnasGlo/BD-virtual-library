@@ -1,19 +1,10 @@
+import { useTranslation } from 'react-i18next'
 import { Alert, Button, Group, Modal, Text } from '@mantine/core'
 import { useState } from 'react'
 import { ApiError } from '../../api/client.ts'
 import { markLost } from '../../api/loans.ts'
 import type { PendingReturn } from '../../api/loans.ts'
 import { formatCopyCode } from '../../components/copyCode.ts'
-
-const text = {
-  title: 'Pažymėti prarastu?',
-  body: (title: string, code: string) =>
-    `„${title}“ (${code}) bus pažymėtas prarastu ir išimtas iš apyvartos. Jei knyga vėliau atsiras, ją galima grąžinti į apyvartą.`,
-  confirm: 'Pažymėti prarastu',
-  back: 'Grįžti',
-  close: 'Uždaryti',
-  failed: 'Nepavyko',
-}
 
 // A mismatch from the pending returns or an overdue loan never brought back.
 type LostRow = Pick<PendingReturn, 'loanId' | 'title' | 'code'>
@@ -35,6 +26,7 @@ function MarkLostModal({
   onDone,
   onOutdated,
 }: MarkLostModalProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'markLostModal' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -68,30 +60,30 @@ function MarkLostModal({
     <Modal
       opened={opened}
       onClose={handleClose}
-      title={text.title}
+      title={t('title')}
       centered
-      closeButtonProps={{ 'aria-label': text.close, disabled: busy }}
+      closeButtonProps={{ 'aria-label': t('close'), disabled: busy }}
     >
       {row && (
         <>
           <Text size="sm">
-            {text.body(row.title, formatCopyCode(row.code))}
+            {t('body', { title: row.title, code: formatCopyCode(row.code) })}
           </Text>
           {error && (
-            <Alert color="red" title={text.failed} mt="md">
+            <Alert color="red" title={t('failed')} mt="md">
               {error}
             </Alert>
           )}
           <Group justify="flex-end" mt="lg">
             <Button variant="default" onClick={handleClose} disabled={busy}>
-              {text.back}
+              {t('back')}
             </Button>
             <Button
               color="red"
               loading={busy}
               onClick={() => handleConfirm(row)}
             >
-              {text.confirm}
+              {t('confirm')}
             </Button>
           </Group>
         </>

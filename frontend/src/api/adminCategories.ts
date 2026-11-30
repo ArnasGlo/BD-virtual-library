@@ -18,7 +18,7 @@ export function getAdminCategories(signal?: AbortSignal) {
   return apiFetch<AdminCategory[]>(
     '/api/admin/categories',
     { signal },
-    'Nepavyko įkelti kategorijų.',
+    'api.getAdminCategories',
   )
 }
 
@@ -26,7 +26,7 @@ export function createCategory(category: CategoryInput) {
   return apiFetch<AdminCategory>(
     '/api/admin/categories',
     { method: 'POST', body: JSON.stringify(category) },
-    'Nepavyko išsaugoti kategorijos.',
+    'api.createCategory',
   )
 }
 
@@ -34,7 +34,7 @@ export function updateCategory(id: number, category: CategoryInput) {
   return apiFetch<AdminCategory>(
     `/api/admin/categories/${id}`,
     { method: 'PUT', body: JSON.stringify(category) },
-    'Nepavyko išsaugoti kategorijos.',
+    'api.updateCategory',
   )
 }
 
@@ -42,6 +42,6 @@ export function deleteCategory(id: number) {
   return apiFetch<null>(
     `/api/admin/categories/${id}`,
     { method: 'DELETE' },
-    'Nepavyko ištrinti kategorijos.',
+    'api.deleteCategory',
   )
 }

@@ -23,6 +23,7 @@ const copy: CopyScan = {
   coverUrl: 'https://example.com/clean-code.jpg',
   branchId: 4,
   branchNameLt: branch,
+  branchNameEn: branch,
   state: 'Available',
   action: 'Borrow',
 }
@@ -34,6 +35,7 @@ const loan: Loan = {
   coverUrl: 'https://example.com/clean-code.jpg',
   branchId: 4,
   branchNameLt: branch,
+  branchNameEn: branch,
   borrowedAt: '2026-11-26T12:32:00Z',
   dueAt: '2026-12-26T12:32:00Z',
   extensionCount: 0,

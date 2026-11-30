@@ -1,0 +1,661 @@
+{
+  "language": {
+    "switch": "Kalba",
+    "lt": "LT",
+    "en": "EN"
+  },
+  "role": {
+    "Reader": "Skaitytojas",
+    "Librarian": "Bibliotekininkas",
+    "Admin": "Administratorius"
+  },
+  "bookLanguage": {
+    "Lt": "Lietuvių",
+    "En": "Anglų",
+    "Other": "Kita"
+  },
+  "status": {
+    "wishlist": {
+      "Proposed": "Balsuojama",
+      "Won": "Laimėjo",
+      "Ordered": "Užsakyta",
+      "InLibrary": "Bibliotekoje"
+    },
+    "suggestion": {
+      "New": "Naujas",
+      "AddedToWishlist": "Įtrauktas į sąrašą",
+      "Dismissed": "Atmestas"
+    },
+    "copy": {
+      "Available": "Laisva",
+      "Reserved": "Rezervuota",
+      "Borrowed": "Paskolinta",
+      "Overdue": "Vėluoja",
+      "ReturnPending": "Laukia patvirtinimo",
+      "Lost": "Prarasta"
+    }
+  },
+  "errors": {
+    "users": {
+      "notFound": "Naudotojas nerastas.",
+      "cannotChangeOwnRole": "Savo rolės pakeisti negalite."
+    },
+    "books": {
+      "notFound": "Knyga nerasta.",
+      "inUse": "Šios knygos ištrinti negalima: ji turi egzempliorių arba su ja susieta pageidaujama knyga.",
+      "isbnTaken": "Knyga su tokiu ISBN kataloge jau yra.",
+      "coverRequired": "Pasirinkite viršelį: įkelkite paveikslėlį, nurodykite nuorodą arba imkite iš Google Books.",
+      "coverInvalid": "Viršelis turi būti JPG, PNG arba WebP paveikslėlis iki 2 MB, o nuoroda – prasidėti https://.",
+      "coverNotFound": "Google Books šiam ISBN viršelio neturi. Įkelkite paveikslėlį arba nurodykite nuorodą.",
+      "isbnNotFound": "Pagal šį ISBN Google Books knygos nerado. Užpildykite laukus patys.",
+      "lookupUnavailable": "Google Books šiuo metu nepasiekiamas. Užpildykite laukus patys arba bandykite vėliau."
+    },
+    "categories": {
+      "notFound": "Kategorija nerasta.",
+      "nameTaken": "Kategorija tokiu pavadinimu jau yra.",
+      "inUse": "Šios kategorijos ištrinti negalima: joje yra knygų. Pirmiausia perkelkite jas į kitą kategoriją."
+    },
+    "branches": {
+      "notFound": "Padalinys nerastas."
+    },
+    "reservations": {
+      "noFreeCopy": "Šiame padalinyje laisvų egzempliorių nėra. Galite stoti į eilę.",
+      "copyTaken": "Paskutinį laisvą egzempliorių ką tik rezervavo kitas skaitytojas. Galite stoti į eilę.",
+      "notFound": "Rezervacija nerasta.",
+      "notActive": "Ši rezervacija jau nebegalioja."
+    },
+    "queue": {
+      "copyAvailable": "Šiame padalinyje yra laisvas egzempliorius, jį galite rezervuoti.",
+      "notHeldAtBranch": "Šiame padalinyje šios knygos nėra.",
+      "notFound": "Vieta eilėje nerasta."
+    },
+    "holds": {
+      "overdue": "Turite laiku negrąžintą knygą. Grąžinkite ją, tada galėsite imti ir rezervuoti knygų.",
+      "titleAlreadyHeld": "Šią knygą jau turite: ji jums paskolinta, rezervuota arba laukiate jos eilėje.",
+      "limitReached": "Pasiekėte didžiausią leidžiamą knygų skaičių (paskolos, rezervacijos ir vietos eilėje kartu)."
+    },
+    "copies": {
+      "notFound": "Egzempliorius su tokiu kodu nerastas. Patikrinkite kodą.",
+      "inUse": "Šio egzemplioriaus ištrinti negalima: jis jau buvo skolintas arba rezervuotas. Jei jo nebėra, pažymėkite prarastu.",
+      "notLost": "Šis egzempliorius nepažymėtas prarastu."
+    },
+    "loans": {
+      "copyNotAvailable": "Šio egzemplioriaus dabar pasiskolinti negalima: jis paskolintas arba rezervuotas kitam skaitytojui.",
+      "otherCopyReserved": "Jums rezervuotas kitas šios knygos egzempliorius. Jo kodo pabaigą rasite puslapyje „Mano knygos“.",
+      "copyTaken": "Šį egzempliorių ką tik paėmė kitas skaitytojas.",
+      "notYourLoan": "Šio egzemplioriaus nesate pasiskolinę.",
+      "alreadyReturned": "Šis egzempliorius jau grąžintas ir laukia bibliotekininko patvirtinimo.",
+      "notFound": "Paskola nerasta.",
+      "notActive": "Ši paskola jau grąžinta.",
+      "overdue": "Vėluojančios paskolos pratęsti negalima. Grąžinkite knygą.",
+      "extensionLimit": "Paskolą galima pratęsti ne daugiau kaip 2 kartus.",
+      "queueWaiting": "Šios knygos laukia kitas skaitytojas, todėl paskolos pratęsti negalima.",
+      "notReturnPending": "Šis egzempliorius nelaukia grąžinimo patvirtinimo.",
+      "notOverdue": "Ši paskola dar nevėluoja.",
+      "notMismatch": "Prarastu galima pažymėti tik grąžinimą, nepatvirtintą per 5 dienas."
+    },
+    "voting": {
+      "roundClosed": "Balsavimas šiam mėnesiui baigtas, rezultatai netrukus.",
+      "itemNotOpen": "Už šią knygą balsuoti nebegalima."
+    },
+    "wishlist": {
+      "notFound": "Pageidaujama knyga nerasta.",
+      "inUse": "Šios knygos ištrinti negalima: už ją jau balsuota. Galite ją redaguoti.",
+      "statusNotAllowed": "Šios būsenos nustatyti negalima. Būsena keičiama po vieną žingsnį: Laimėjo → Užsakyta → Bibliotekoje."
+    },
+    "suggestions": {
+      "notFound": "Pasiūlymas nerastas.",
+      "alreadyReviewed": "Šis pasiūlymas jau peržiūrėtas."
+    }
+  },
+  "api": {
+    "getBookCopies": "Nepavyko įkelti egzempliorių.",
+    "lookupIsbn": "Nepavyko rasti knygos pagal ISBN.",
+    "getAdminBook": "Nepavyko įkelti knygos.",
+    "createBook": "Nepavyko išsaugoti knygos.",
+    "updateBook": "Nepavyko išsaugoti knygos.",
+    "deleteBook": "Nepavyko ištrinti knygos.",
+    "addCopies": "Nepavyko pridėti egzempliorių.",
+    "deleteCopy": "Nepavyko ištrinti egzemplioriaus.",
+    "markCopyFound": "Nepavyko pažymėti egzemplioriaus rastu.",
+    "getAdminCategories": "Nepavyko įkelti kategorijų.",
+    "createCategory": "Nepavyko išsaugoti kategorijos.",
+    "updateCategory": "Nepavyko išsaugoti kategorijos.",
+    "deleteCategory": "Nepavyko ištrinti kategorijos.",
+    "getWishlist": "Nepavyko įkelti pageidaujamų knygų.",
+    "createWishlistItem": "Nepavyko pridėti knygos.",
+    "updateWishlistItem": "Nepavyko išsaugoti knygos.",
+    "deleteWishlistItem": "Nepavyko ištrinti knygos.",
+    "changeWishlistStatus": "Nepavyko pakeisti būsenos.",
+    "getBooks": "Nepavyko įkelti knygų.",
+    "getBook": "Nepavyko įkelti knygos.",
+    "getBranches": "Nepavyko įkelti padalinių.",
+    "getCategories": "Nepavyko įkelti kategorijų.",
+    "scanCopy": "Nepavyko patikrinti kodo.",
+    "getDashboard": "Nepavyko įkelti pradžios puslapio.",
+    "borrow": "Nepavyko pasiskolinti.",
+    "getMyLoans": "Nepavyko įkelti paskolų.",
+    "extendLoan": "Nepavyko pratęsti paskolos.",
+    "returnCopy": "Nepavyko grąžinti.",
+    "getPendingReturns": "Nepavyko įkelti grąžinimų.",
+    "confirmReturn": "Nepavyko patvirtinti grąžinimo.",
+    "markLost": "Nepavyko pažymėti prarastu.",
+    "getOverdueLoans": "Nepavyko įkelti vėluojančių paskolų.",
+    "getMyReservations": "Nepavyko įkelti rezervacijų.",
+    "reserve": "Nepavyko rezervuoti.",
+    "cancelReservation": "Nepavyko atšaukti rezervacijos.",
+    "joinQueue": "Nepavyko stoti į eilę.",
+    "leaveQueue": "Nepavyko palikti eilės.",
+    "createSuggestion": "Nepavyko pasiūlyti knygos.",
+    "getMySuggestions": "Nepavyko įkelti pasiūlymų.",
+    "getAllSuggestions": "Nepavyko įkelti pasiūlymų.",
+    "addSuggestionToWishlist": "Nepavyko įtraukti pasiūlymo į sąrašą.",
+    "dismissSuggestion": "Nepavyko atmesti pasiūlymo.",
+    "getMe": "Nepavyko įkelti profilio.",
+    "getUsers": "Nepavyko įkelti naudotojų.",
+    "updateUserRole": "Nepavyko pakeisti rolės.",
+    "getCurrentRound": "Nepavyko įkelti balsavimo.",
+    "vote": "Nepavyko balsuoti.",
+    "getWinners": "Nepavyko įkelti laimėtojų."
+  },
+  "signInPage": {
+    "title": "VIKO biblioteka",
+    "signIn": "Prisijungti su Microsoft",
+    "signInHint": "Prisijunkite su VIKO Microsoft 365 paskyra.",
+    "devHint": "Kūrimo režimas: pasirinkite naudotoją."
+  },
+  "qrScanner": {
+    "noCamera": "Kamera nepasiekiama. Įveskite kodą, užrašytą po QR kodu ant knygos lipduko.",
+    "notCopyCode": "Tai ne bibliotekos egzemplioriaus QR kodas.",
+    "manualLabel": "Arba įveskite kodą ranka",
+    "manualPlaceholder": "XXXX-XXXX-XXXX-XXXX",
+    "manualInvalid": "Kodą sudaro 16 raidžių ir skaitmenų.",
+    "submit": "Tęsti"
+  },
+  "suggestBookModal": {
+    "title": "Pasiūlyti knygą",
+    "intro": "Trūksta knygos? Bibliotekininkai peržiūri pasiūlymus ir tinkamus įtraukia į balsavimą. Pasiūlymo būseną matysite puslapyje „Mano knygos“.",
+    "bookTitle": "Pavadinimas",
+    "author": "Autorius",
+    "linkOrIsbn": "Nuoroda arba ISBN",
+    "linkOrIsbnHint": "Neprivaloma: knygos puslapis internete arba ISBN.",
+    "note": "Pastaba",
+    "notePlaceholder": "Kodėl šios knygos reikia? (neprivaloma)",
+    "titleRequired": "Įveskite knygos pavadinimą.",
+    "submit": "Pasiūlyti",
+    "cancel": "Atšaukti",
+    "close": "Uždaryti",
+    "failed": "Nepavyko"
+  },
+  "categorySubmenu": {
+    "all": "Visos knygos",
+    "loadFailed": "Nepavyko įkelti kategorijų"
+  },
+  "sidebar": {
+    "signOut": "Atsijungti",
+    "nav": {
+      "dashboard": "Pradžia",
+      "catalog": "Katalogas",
+      "myBooks": "Mano knygos",
+      "scan": "Skenuoti QR",
+      "voting": "Balsavimas",
+      "returns": "Grąžinimai",
+      "admin": "Administravimas"
+    }
+  },
+  "topbar": {
+    "search": "Ieškoti pagal pavadinimą ar autorių",
+    "branch": "Padalinys",
+    "allBranches": "Visi padaliniai",
+    "openMenu": "Atidaryti meniu",
+    "closeMenu": "Uždaryti meniu"
+  },
+  "adminPage": {
+    "title": "Administravimas",
+    "books": "Knygos",
+    "categories": "Kategorijos",
+    "users": "Naudotojai",
+    "wishlist": "Pageidaujamos knygos",
+    "suggestions": "Pasiūlymai"
+  },
+  "bookForm": {
+    "isbn": "ISBN",
+    "lookup": "Užpildyti pagal ISBN",
+    "isbnInvalid": "ISBN turi būti 10 arba 13 skaitmenų (brūkšneliai nesvarbūs).",
+    "bookTitle": "Pavadinimas",
+    "author": "Autorius",
+    "year": "Leidimo metai",
+    "language": "Kalba",
+    "category": "Kategorija",
+    "description": "Aprašymas",
+    "cover": "Viršelis",
+    "coverKeep": "Palikti dabartinį",
+    "coverIsbn": "Iš Google Books",
+    "coverFile": "Įkelti failą",
+    "coverUrl": "Nuoroda",
+    "coverIsbnHint": "Išsaugant viršelis atsisiunčiamas iš Google Books pagal ISBN ir laikomas sistemoje.",
+    "coverFileLabel": "Paveikslėlis (JPG, PNG arba WebP, iki 2 MB)",
+    "coverUrlLabel": "Viršelio nuoroda (https://…)",
+    "titleRequired": "Įveskite pavadinimą.",
+    "authorRequired": "Įveskite autorių.",
+    "yearInvalid": "Metai turi būti tarp 1000 ir 2100.",
+    "categoryRequired": "Pasirinkite kategoriją.",
+    "coverIsbnNeeded": "Viršeliui iš Google Books reikia ISBN.",
+    "coverFileNeeded": "Pasirinkite paveikslėlį.",
+    "coverFileInvalid": "Paveikslėlis turi būti JPG, PNG arba WebP, iki 2 MB.",
+    "coverUrlInvalid": "Nuoroda turi prasidėti https://.",
+    "failed": "Nepavyko"
+  },
+  "bookFormPage": {
+    "back": "Atgal į knygų sąrašą",
+    "newTitle": "Nauja knyga",
+    "create": "Sukurti knygą",
+    "save": "Išsaugoti",
+    "toCatalog": "Žiūrėti kataloge",
+    "delete": "Ištrinti knygą",
+    "created": "Knyga sukurta. Dabar pridėkite jos egzempliorių.",
+    "saved": "Pakeitimai išsaugoti.",
+    "loadFailed": "Nepavyko įkelti knygos",
+    "notFound": "Knyga nerasta",
+    "deleteAction": {
+      "title": "Ištrinti knygą?",
+      "body": "„{{title}}“ bus pašalinta iš katalogo. Ištrinti galima tik knygą be egzempliorių.",
+      "confirmLabel": "Ištrinti"
+    }
+  },
+  "booksTab": {
+    "intro": "Katalogo knygos. Atidarykite knygą, kad pakeistumėte jos duomenis, viršelį ar egzempliorius.",
+    "add": "Nauja knyga",
+    "search": "Ieškoti pagal pavadinimą ar autorių",
+    "loadFailed": "Nepavyko įkelti knygų",
+    "empty": "Knygų nerasta.",
+    "book": "Knyga",
+    "category": "Kategorija",
+    "language": "Kalba",
+    "free": "Laisvų egz.",
+    "edit": "Redaguoti"
+  },
+  "categoriesTab": {
+    "intro": "Kategorijos, pagal kurias skaitytojai filtruoja katalogą. Kiekviena knyga priklauso vienai kategorijai. Ištrinti galima tik kategoriją be knygų.",
+    "add": "Nauja kategorija",
+    "addTitle": "Nauja kategorija",
+    "editTitle": "Redaguoti kategoriją",
+    "save": "Išsaugoti",
+    "cancel": "Atšaukti",
+    "close": "Uždaryti",
+    "failed": "Nepavyko",
+    "loadFailed": "Nepavyko įkelti kategorijų",
+    "empty": "Kategorijų dar nėra.",
+    "nameLt": "Pavadinimas lietuviškai",
+    "nameEn": "Pavadinimas angliškai",
+    "books": "Knygų",
+    "edit": "Redaguoti",
+    "delete": "Ištrinti",
+    "required": "Įveskite pavadinimą.",
+    "deleteAction": {
+      "title": "Ištrinti kategoriją?",
+      "body": "Kategorija „{{name}}“ bus pašalinta.",
+      "confirmLabel": "Ištrinti"
+    }
+  },
+  "confirmActionModal": {
+    "back": "Grįžti",
+    "close": "Uždaryti",
+    "failed": "Nepavyko"
+  },
+  "copiesSection": {
+    "title": "Egzemplioriai",
+    "add": "Pridėti egzempliorių",
+    "addTitle": "Nauji egzemplioriai",
+    "branch": "Padalinys",
+    "count": "Kiekis",
+    "branchRequired": "Pasirinkite padalinį.",
+    "cancel": "Atšaukti",
+    "close": "Uždaryti",
+    "failed": "Nepavyko",
+    "loadFailed": "Nepavyko įkelti egzempliorių",
+    "empty": "Egzempliorių dar nėra. Pridėkite juos, kad knygą būtų galima rezervuoti ir pasiskolinti.",
+    "code": "Kodas",
+    "state": "Būsena",
+    "label": "Lipdukas",
+    "delete": "Ištrinti",
+    "found": "Rasta",
+    "added": "Pridėta egzempliorių: {{n}}.",
+    "printNew": "Spausdinti jų lipdukus",
+    "deleteAction": {
+      "title": "Ištrinti egzempliorių?",
+      "body": "Egzempliorius {{code}} bus pašalintas. Ištrinti galima tik niekada neskolintą ir nerezervuotą egzempliorių.",
+      "confirmLabel": "Ištrinti"
+    },
+    "foundAction": {
+      "title": "Pažymėti rastu?",
+      "body": "Egzempliorius {{code}} grįš į lentyną. Jei šiame padalinyje kas nors laukia eilėje, jis bus rezervuotas pirmajam.",
+      "confirmLabel": "Pažymėti rastu"
+    }
+  },
+  "inLibraryModal": {
+    "title": "Knyga jau bibliotekoje",
+    "intro": "Pasirinkite katalogo knygą, kuriai priklauso nupirkta „{{title}}“. Balsavusieji matys nuorodą į ją.",
+    "search": "Ieškoti kataloge",
+    "noBooks": "Kataloge tokios knygos nėra. Pirmiausia ją pridėkite prie katalogo.",
+    "loadFailed": "Nepavyko įkelti knygų",
+    "confirm": "Pažymėti „Bibliotekoje“",
+    "back": "Grįžti",
+    "close": "Uždaryti",
+    "failed": "Nepavyko"
+  },
+  "suggestionsTab": {
+    "intro": "Skaitytojų pasiūlytos knygos. Tinkamą įtraukite į balsavimą (formą galite pataisyti, pvz., įrašyti ISBN viršeliui), netinkamą atmeskite. Skaitytojas būseną mato puslapyje „Mano knygos“.",
+    "loadFailed": "Nepavyko įkelti pasiūlymų",
+    "empty": "Pasiūlymų dar nėra.",
+    "suggestion": "Pasiūlymas",
+    "suggestedBy": "Pasiūlė",
+    "suggestedOn": "Pateikta",
+    "status": "Būsena",
+    "add": "Įtraukti į balsavimą",
+    "addTitle": "Įtraukti pasiūlymą į balsavimą",
+    "dismiss": "Atmesti",
+    "addedMessage": "„{{title}}“ įtraukta į balsavimą.",
+    "dismissAction": {
+      "title": "Atmesti pasiūlymą?",
+      "body": "Pasiūlymas „{{title}}“ bus atmestas. Skaitytojas matys būseną „Atmestas“.",
+      "confirmLabel": "Atmesti"
+    }
+  },
+  "usersTab": {
+    "intro": "Naudotojai atsiranda pirmą kartą prisijungę ir gauna skaitytojo rolę. Čia administratorius skiria bibliotekininko ar administratoriaus rolę. Savo rolės pakeisti negalite.",
+    "search": "Ieškoti pagal vardą ar el. paštą",
+    "loadFailed": "Nepavyko įkelti naudotojų",
+    "empty": "Naudotojų nerasta.",
+    "name": "Vardas",
+    "email": "El. paštas",
+    "role": "Rolė",
+    "roleOf": "{{name}} rolė",
+    "saved": "{{name}} dabar: {{role}}.",
+    "failed": "Nepavyko"
+  },
+  "wishlistItemModal": {
+    "isbn": "ISBN",
+    "isbnHint": "Pagal ISBN išsaugant atsisiunčiamas viršelis. Be ISBN knyga rodoma be viršelio.",
+    "lookup": "Užpildyti pagal ISBN",
+    "isbnInvalid": "ISBN turi būti 10 arba 13 skaitmenų (brūkšneliai nesvarbūs).",
+    "bookTitle": "Pavadinimas",
+    "author": "Autorius",
+    "note": "Pastaba darbuotojams",
+    "titleRequired": "Įveskite pavadinimą.",
+    "authorRequired": "Įveskite autorių.",
+    "cancel": "Atšaukti",
+    "close": "Uždaryti",
+    "failed": "Nepavyko"
+  },
+  "wishlistTab": {
+    "intro": "Knygos, už kurias skaitytojai balsuoja. Pridėta knyga iš karto patenka į šio mėnesio balsavimą. Laimėjusią knygą pažymėkite „Užsakyta“, o atkeliavusią – „Bibliotekoje“.",
+    "add": "Pridėti knygą",
+    "addTitle": "Nauja pageidaujama knyga",
+    "editTitle": "Redaguoti pageidaujamą knygą",
+    "save": "Išsaugoti",
+    "loadFailed": "Nepavyko įkelti pageidaujamų knygų",
+    "empty": "Sąrašas tuščias. Pridėkite knygą arba įtraukite skaitytojo pasiūlymą.",
+    "book": "Knyga",
+    "status": "Būsena",
+    "votes": "Balsai šį mėnesį",
+    "added": "Pridėta",
+    "edit": "Redaguoti",
+    "delete": "Ištrinti",
+    "order": "Užsakyta",
+    "inLibrary": "Bibliotekoje",
+    "toCatalog": "Žiūrėti kataloge",
+    "addedMessage": "„{{title}}“ pridėta prie balsavimo.",
+    "savedMessage": "„{{title}}“ išsaugota.",
+    "deleteAction": {
+      "title": "Ištrinti knygą?",
+      "body": "„{{title}}“ bus pašalinta iš sąrašo. Ištrinti galima tik knygą, už kurią niekas nebalsavo.",
+      "confirmLabel": "Ištrinti"
+    },
+    "orderAction": {
+      "title": "Pažymėti užsakyta?",
+      "body": "„{{title}}“ bus pažymėta užsakyta. Būsenos atgal pakeisti negalima.",
+      "confirmLabel": "Pažymėti užsakyta"
+    }
+  },
+  "bookDetailsPage": {
+    "back": "Katalogas",
+    "loadFailed": "Nepavyko įkelti knygos",
+    "notFound": "Knyga nerasta",
+    "notFoundHint": "Tokios knygos kataloge nėra.",
+    "details": "Informacija",
+    "edit": "Redaguoti knygą",
+    "language": "Kalba",
+    "year": "Išleista",
+    "isbn": "ISBN"
+  },
+  "branchCopiesList": {
+    "title": "Egzemplioriai",
+    "none": "Šios knygos egzempliorių bibliotekoje nėra.",
+    "free": "Laisva {{free}} iš {{total}}",
+    "noneFree": "Visi {{total}} užimti",
+    "yourBranch": "Jūsų padalinys"
+  },
+  "holdAction": {
+    "reserve": "Rezervuoti",
+    "joinQueue": "Stoti į eilę",
+    "reserved": "Knyga rezervuota",
+    "reservedAt": "{{branch}}, atsiimkite iki {{date}} imtinai.",
+    "queued": "Laukiate eilėje",
+    "queuedAt": "{{branch}}, vieta eilėje: {{position}}.",
+    "borrowed": "Knyga paskolinta",
+    "overdue": "Vėluojate grąžinti knygą",
+    "dueAt": "{{branch}}, grąžinkite iki {{date}}.",
+    "myBooks": "Mano knygos",
+    "mineFailed": "Nepavyko patikrinti jūsų knygų",
+    "failed": "Nepavyko"
+  },
+  "qrLabelsButton": {
+    "open": "QR lipdukai",
+    "title": "QR lipdukų spausdinimas",
+    "hint": "Pasirinkite padalinius, kurių egzemplioriams spausdinti lipdukus.",
+    "copies": "{{n}} egz.",
+    "cancel": "Atšaukti",
+    "generate": "Generuoti",
+    "close": "Uždaryti"
+  },
+  "bookCard": {
+    "free": "Laisva: {{count}}",
+    "none": "Nėra laisvų"
+  },
+  "catalogPage": {
+    "title": "Katalogas",
+    "language": "Kalba",
+    "allLanguages": "Visos kalbos",
+    "availableOnly": "Tik laisvos",
+    "sort": "Rikiuoti",
+    "loadFailed": "Nepavyko įkelti knygų",
+    "empty": "Knygų nerasta.",
+    "found": "Rasta knygų: {{count}}",
+    "sortBy": {
+      "Title": "Pagal pavadinimą",
+      "Author": "Pagal autorių",
+      "Newest": "Naujausios"
+    }
+  },
+  "dashboardPage": {
+    "title": "Pradžia",
+    "loadFailed": "Nepavyko įkelti pradžios puslapio",
+    "retry": "Bandyti dar kartą",
+    "borrowed": "Paimta dabar",
+    "dueSoon": "Grąžinti per 3 d.",
+    "readThisYear": "Perskaityta šiais metais",
+    "vsLastYear": "{{diff}}, palyginti su pernai tuo metu",
+    "library": "Biblioteka",
+    "activeLoans": "Aktyvios paskolos",
+    "overdue": "Vėluoja grąžinti",
+    "pendingReturns": "Laukia patvirtinimo",
+    "reservationsWaiting": "Laukia atsiėmimo",
+    "vsLastYearSame": "Tiek pat, kiek pernai tuo metu"
+  },
+  "dueBanner": {
+    "overdueTitle": "Vėluojate grąžinti knygą",
+    "overdueTitleMany": "Vėluojančių knygų: {{count}}",
+    "overdue": "„{{title}}“ vėluoja {{daysLate}} d. Kol negrąžinsite, negalėsite skolintis ir rezervuoti.",
+    "overdueToday": "„{{title}}“ jau turėjo būti grąžinta. Kol negrąžinsite, negalėsite skolintis ir rezervuoti.",
+    "dueTitle": "Artėja grąžinimo terminas",
+    "due": "„{{title}}“ reikia grąžinti po {{daysLeft}} d.",
+    "dueToday": "„{{title}}“ reikia grąžinti šiandien.",
+    "myBooks": "Mano knygos"
+  },
+  "myLoansCard": {
+    "title": "Mano paskolos",
+    "all": "Visos mano knygos",
+    "loadFailed": "Nepavyko įkelti paskolų",
+    "empty": "Šiuo metu neturite pasiskolintų knygų.",
+    "toCatalog": "Ieškoti knygų kataloge",
+    "returnBy": "Grąžinti iki {{date}}",
+    "overdue": "Vėluoja"
+  },
+  "readingCharts": {
+    "perMonth": "Perskaitytos knygos",
+    "perMonthHint": "Grąžintos knygos per paskutinius 12 mėnesių",
+    "categories": "Mėgstamiausios kategorijos",
+    "categoriesHint": "Paskolos per paskutinius 12 mėnesių",
+    "books": "Knygos",
+    "empty": "Skaitymo statistika atsiras, kai pasiskolinsite ir grąžinsite pirmąją knygą."
+  },
+  "labelsPage": {
+    "back": "Atgal į knygą",
+    "title": "QR lipdukai",
+    "count": "{{n}} lipd.",
+    "hint": "Spausdinkite A4 lape be mastelio keitimo (100 %).",
+    "print": "Spausdinti",
+    "loadFailed": "Nepavyko įkelti egzempliorių",
+    "empty": "Pasirinktuose padaliniuose nėra egzempliorių.",
+    "notFound": "Knyga nerasta"
+  },
+  "myBooksPage": {
+    "title": "Mano knygos",
+    "loadFailed": "Nepavyko įkelti jūsų knygų",
+    "empty": "Neturite pasiskolintų ar rezervuotų knygų ir nelaukiate eilėje.",
+    "toCatalog": "Ieškoti knygų kataloge",
+    "book": "Knyga",
+    "branch": "Padalinys",
+    "status": "Būsena",
+    "pickUpBy": "Atsiimti iki",
+    "returnBy": "Grąžinti iki",
+    "borrowed": "Paskolinta",
+    "overdue": "Vėluoja",
+    "returnPending": "Grąžinta, laukia patvirtinimo",
+    "reserved": "Rezervuota",
+    "queued": "Eilėje: {{position}}",
+    "extensionsLeft": "Liko pratęsimų: {{count}}",
+    "extend": "Pratęsti",
+    "extendFailed": "Nepavyko pratęsti",
+    "cancel": "Atšaukti",
+    "leave": "Palikti eilę"
+  },
+  "mySuggestions": {
+    "title": "Mano pasiūlymai",
+    "suggest": "Pasiūlyti knygą",
+    "loadFailed": "Nepavyko įkelti pasiūlymų",
+    "empty": "Dar nieko nepasiūlėte. Trūksta knygos? Pasiūlykite ją: bibliotekininkai gali ją įtraukti į balsavimą.",
+    "book": "Knyga",
+    "suggestedOn": "Pasiūlyta",
+    "status": "Būsena"
+  },
+  "markLostModal": {
+    "title": "Pažymėti prarastu?",
+    "body": "„{{title}}“ ({{code}}) bus pažymėtas prarastu ir išimtas iš apyvartos. Jei knyga vėliau atsiras, ją galima grąžinti į apyvartą.",
+    "confirm": "Pažymėti prarastu",
+    "back": "Grįžti",
+    "close": "Uždaryti",
+    "failed": "Nepavyko"
+  },
+  "overdueSection": {
+    "title": "Vėluojančios knygos",
+    "intro": "Paskolos, kurių terminas praėjo, o knyga negrąžinta. Jei skaitytojas knygos nebegrąžins, pažymėkite ją prarasta: paskola bus uždaryta, o skaitytojas vėl galės imti knygų.",
+    "loadFailed": "Nepavyko įkelti vėluojančių paskolų",
+    "empty": "Vėluojančių paskolų nėra.",
+    "book": "Knyga",
+    "code": "Kodas",
+    "reader": "Skaitytojas",
+    "branch": "Padalinys",
+    "dueAt": "Turėjo grąžinti",
+    "lost": "Pažymėti prarasta"
+  },
+  "returnsPage": {
+    "title": "Grąžinimai",
+    "intro": "Paimkite knygą iš grąžinimo vietos ir nuskenuokite jos QR kodą. Neatitikimai – grąžinimai, nepatvirtinti per 5 dienas: jei knygos lentynoje nėra, pažymėkite ją prarasta.",
+    "scan": "Skenuoti patvirtinimui",
+    "closeScanner": "Baigti skenuoti",
+    "loadFailed": "Nepavyko įkelti grąžinimų",
+    "failed": "Nepavyko",
+    "empty": "Grąžinimų, laukiančių patvirtinimo, nėra.",
+    "confirmed": "Grąžinimas patvirtintas: „{{title}}“.",
+    "confirmedUnknown": "Grąžinimas patvirtintas.",
+    "book": "Knyga",
+    "code": "Kodas",
+    "reader": "Skaitytojas",
+    "branch": "Padalinys",
+    "returnedAt": "Grąžinta",
+    "mismatch": "Neatitikimas",
+    "confirm": "Patvirtinti",
+    "lost": "Prarasta"
+  },
+  "scanPage": {
+    "title": "Skenuoti QR",
+    "intro": "Nuskenuokite QR kodą ant knygos lipduko: galėsite knygą pasiskolinti arba grąžinti.",
+    "failed": "Nepavyko",
+    "branch": "Padalinys",
+    "returnTo": "Grąžinkite į",
+    "borrow": "Pasiskolinti",
+    "return": "Grąžinti",
+    "scanAnother": "Skenuoti kitą",
+    "borrowed": "Knyga pasiskolinta",
+    "dueBy": "Grąžinkite iki {{dueAt}}.",
+    "returned": "Knyga grąžinta",
+    "returnedBody": "Padėkite knygą į grąžinimo vietą. Bibliotekininkas patvirtins grąžinimą; iki tol už knygą atsakote jūs.",
+    "unavailable": {
+      "Reserved": "Šis egzempliorius rezervuotas kitam skaitytojui.",
+      "Borrowed": "Šis egzempliorius paskolintas kitam skaitytojui.",
+      "Overdue": "Šis egzempliorius paskolintas kitam skaitytojui.",
+      "ReturnPending": "Šis egzempliorius grąžintas ir laukia bibliotekininko patvirtinimo.",
+      "Lost": "Šis egzempliorius pažymėtas kaip prarastas. Kreipkitės į bibliotekininką."
+    }
+  },
+  "votingPage": {
+    "title": "Balsavimas: {{month}}",
+    "rules": "Turite vieną balsą šiame rate; jį galite pakeisti iki {{end}} imtinai. Laimi daugiausiai balsų surinkusi knyga, o lygiųjų atveju – anksčiau pasiūlyta.",
+    "closed": "Balsavimas šiam mėnesiui baigtas, rezultatai netrukus.",
+    "loadFailed": "Nepavyko įkelti balsavimo",
+    "voteFailed": "Nepavyko balsuoti",
+    "empty": "Šiuo metu balsuoti nėra už ką. Trūksta knygos? Pasiūlykite ją.",
+    "suggest": "Pasiūlyti knygą",
+    "suggested": "Ačiū! Pasiūlymą „{{title}}“ peržiūrės bibliotekininkai. Jo būseną matysite puslapyje „Mano knygos“.",
+    "book": "Knyga",
+    "votes": "Balsai",
+    "info": "Informacija",
+    "proposed": "Pasiūlyta {{date}}",
+    "myVote": "Jūsų balsas",
+    "vote": "Balsuoti",
+    "winners": "Ankstesnių ratų laimėtojai",
+    "round": "Ratas",
+    "status": "Būsena",
+    "toCatalog": "Žiūrėti kataloge"
+  },
+  "confirmHoldModal": {
+    "reservation": {
+      "title": "Atšaukti rezervaciją?",
+      "body": "Rezervuotas „{{title}}“ egzempliorius atiteks kitam skaitytojui eilėje arba vėl bus laisvas.",
+      "confirm": "Atšaukti rezervaciją"
+    },
+    "queue": {
+      "title": "Palikti eilę?",
+      "body": "Prarasite savo vietą eilėje knygai „{{title}}“. Vėl stojant į eilę, vieta bus eilės gale.",
+      "confirm": "Palikti eilę"
+    },
+    "back": "Grįžti",
+    "close": "Uždaryti",
+    "failed": "Nepavyko"
+  },
+  "copyCodeTail": {
+    "hint": "Ieškokite lipduko, kurio kodas baigiasi"
+  }
+}

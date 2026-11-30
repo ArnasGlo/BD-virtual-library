@@ -28,7 +28,7 @@ export function createSuggestion(suggestion: NewSuggestion) {
   return apiFetch<Suggestion>(
     '/api/suggestions',
     { method: 'POST', body: JSON.stringify(suggestion) },
-    'Nepavyko pasiūlyti knygos.',
+    'api.createSuggestion',
   )
 }
 
@@ -36,7 +36,7 @@ export function getMySuggestions(signal?: AbortSignal) {
   return apiFetch<Suggestion[]>(
     '/api/suggestions/mine',
     { signal },
-    'Nepavyko įkelti pasiūlymų.',
+    'api.getMySuggestions',
   )
 }
 
@@ -45,7 +45,7 @@ export function getAllSuggestions(signal?: AbortSignal) {
   return apiFetch<Suggestion[]>(
     '/api/admin/suggestions',
     { signal },
-    'Nepavyko įkelti pasiūlymų.',
+    'api.getAllSuggestions',
   )
 }
 
@@ -54,7 +54,7 @@ export function addSuggestionToWishlist(id: number, item: WishlistItemInput) {
   return apiFetch<WishlistItem>(
     `/api/admin/suggestions/${id}/wishlist`,
     { method: 'POST', body: JSON.stringify(item) },
-    'Nepavyko įtraukti pasiūlymo į sąrašą.',
+    'api.addSuggestionToWishlist',
   )
 }
 
@@ -62,6 +62,6 @@ export function dismissSuggestion(id: number) {
   return apiFetch<null>(
     `/api/admin/suggestions/${id}/dismiss`,
     { method: 'POST' },
-    'Nepavyko atmesti pasiūlymo.',
+    'api.dismissSuggestion',
   )
 }

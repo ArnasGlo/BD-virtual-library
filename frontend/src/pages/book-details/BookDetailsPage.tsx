@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { useLocalized } from '../../i18n/useLocalized.ts'
 import {
   Alert,
   Anchor,
@@ -16,7 +18,7 @@ import { staffRoles } from '../../auth/roles.ts'
 import { useAuth } from '../../auth/useAuth.ts'
 import type { QueueEntry, Reservation } from '../../api/reservations.ts'
 import BookCover from '../../components/BookCover.tsx'
-import { languageLabels } from '../../components/languageLabels.ts'
+import { useLabels } from '../../i18n/useLabels.ts'
 import { getMyHolds } from '../../components/myHolds.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import { useSelectedBranch } from '../../hooks/useSelectedBranch.ts'
@@ -25,19 +27,10 @@ import HoldAction from './HoldAction.tsx'
 import QrLabelsButton from './QrLabelsButton.tsx'
 import classes from './BookDetailsPage.module.css'
 
-const text = {
-  back: 'Katalogas',
-  loadFailed: 'Nepavyko įkelti knygos',
-  notFound: 'Knyga nerasta',
-  notFoundHint: 'Tokios knygos kataloge nėra.',
-  details: 'Informacija',
-  edit: 'Redaguoti knygą',
-  language: 'Kalba',
-  year: 'Išleista',
-  isbn: 'ISBN',
-}
-
 function BookDetailsPage() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'bookDetailsPage' })
+  const labels = useLabels()
+  const localized = useLocalized()
   const { id } = useParams()
   const { user } = useAuth()
   const [homeBranchId] = useSelectedBranch()
@@ -59,7 +52,7 @@ function BookDetailsPage() {
   const backLink = (
     <Anchor component={Link} to="/catalog" className={classes.back}>
       <MdArrowBack size={16} aria-hidden="true" />
-      {text.back}
+      {t('back')}
     </Anchor>
   )
 
@@ -67,9 +60,9 @@ function BookDetailsPage() {
     return (
       <>
         {backLink}
-        <Title order={1}>{text.notFound}</Title>
+        <Title order={1}>{t('notFound')}</Title>
         <Text c="dimmed" mt="sm">
-          {text.notFoundHint}
+          {t('notFoundHint')}
         </Text>
       </>
     )
@@ -79,7 +72,7 @@ function BookDetailsPage() {
     return (
       <>
         {backLink}
-        <Alert color="red" title={text.loadFailed}>
+        <Alert color="red" title={t('loadFailed')}>
           {error.message}
         </Alert>
       </>
@@ -103,9 +96,9 @@ function BookDetailsPage() {
   }
 
   const facts = [
-    { label: text.language, value: languageLabels[book.language] },
-    { label: text.year, value: book.year },
-    { label: text.isbn, value: book.isbn },
+    { label: t('language'), value: labels.bookLanguage(book.language) },
+    { label: t('year'), value: book.year },
+    { label: t('isbn'), value: book.isbn },
   ].filter((fact) => fact.value !== null)
 
   // The clicked card, else your branch, else the first. A choice made on another book falls through.
@@ -147,13 +140,13 @@ function BookDetailsPage() {
           </Title>
           <Text className={classes.author}>{book.author}</Text>
           <Badge variant="outline" color="gray" radius="sm" mt={16}>
-            {book.category.nameLt}
+            {localized(book.category.nameLt, book.category.nameEn)}
           </Badge>
           {book.description && (
             <Text className={classes.description}>{book.description}</Text>
           )}
           <Title order={2} className={classes.sectionTitle}>
-            {text.details}
+            {t('details')}
           </Title>
           <dl className={classes.facts}>
             {facts.map((fact) => (
@@ -197,7 +190,7 @@ function BookDetailsPage() {
               mt="md"
               leftSection={<MdEdit size={18} aria-hidden="true" />}
             >
-              {text.edit}
+              {t('edit')}
             </Button>
           )}
         </div>

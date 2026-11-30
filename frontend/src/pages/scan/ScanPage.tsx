@@ -1,43 +1,17 @@
+import { useTranslation } from 'react-i18next'
+import { useLocalized } from '../../i18n/useLocalized.ts'
 import { Alert, Badge, Button, Group, Paper, Text, Title } from '@mantine/core'
 import { useState } from 'react'
 import { ApiError } from '../../api/client.ts'
 import { scanCopy } from '../../api/copies.ts'
-import type { CopyScan, CopyState } from '../../api/copies.ts'
+import type { CopyScan } from '../../api/copies.ts'
 import { borrow, returnCopy } from '../../api/loans.ts'
 import type { Loan } from '../../api/loans.ts'
 import BookCover from '../../components/BookCover.tsx'
 import QrScanner from '../../components/QrScanner.tsx'
 import { formatDateTime } from '../../components/formatDateTime.ts'
-import { copyStateLabels } from '../../components/statusLabels.ts'
+import { useLabels } from '../../i18n/useLabels.ts'
 import classes from './ScanPage.module.css'
-
-const text = {
-  title: 'Skenuoti QR',
-  intro:
-    'Nuskenuokite QR kodą ant knygos lipduko: galėsite knygą pasiskolinti arba grąžinti.',
-  failed: 'Nepavyko',
-  branch: 'Padalinys',
-  returnTo: 'Grąžinkite į',
-  borrow: 'Pasiskolinti',
-  return: 'Grąžinti',
-  scanAnother: 'Skenuoti kitą',
-  borrowed: 'Knyga pasiskolinta',
-  dueBy: (dueAt: string) => `Grąžinkite iki ${dueAt}.`,
-  returned: 'Knyga grąžinta',
-  returnedBody:
-    'Padėkite knygą į grąžinimo vietą. Bibliotekininkas patvirtins grąžinimą; iki tol už knygą atsakote jūs.',
-}
-
-// Why there is no button. Available never lands here: a free copy can always be offered for borrowing.
-const unavailableReasons: Record<CopyState, string> = {
-  Available: '',
-  Reserved: 'Šis egzempliorius rezervuotas kitam skaitytojui.',
-  Borrowed: 'Šis egzempliorius paskolintas kitam skaitytojui.',
-  Overdue: 'Šis egzempliorius paskolintas kitam skaitytojui.',
-  ReturnPending:
-    'Šis egzempliorius grąžintas ir laukia bibliotekininko patvirtinimo.',
-  Lost: 'Šis egzempliorius pažymėtas kaip prarastas. Kreipkitės į bibliotekininką.',
-}
 
 type Step =
   | { kind: 'scan' }
@@ -46,6 +20,9 @@ type Step =
 
 // Scan → see the book and what you can do → borrow or return. The backend decides the offered action.
 function ScanPage() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'scanPage' })
+  const labels = useLabels()
+  const localized = useLocalized()
   const [step, setStep] = useState<Step>({ kind: 'scan' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -96,13 +73,13 @@ function ScanPage() {
   return (
     <div className={classes.root}>
       <Title order={1} mb="sm">
-        {text.title}
+        {t('title')}
       </Title>
       <Text c="dimmed" mb="xl">
-        {text.intro}
+        {t('intro')}
       </Text>
       {error && (
-        <Alert color="red" title={text.failed} mb="md">
+        <Alert color="red" title={t('failed')} mb="md">
           {error}
         </Alert>
       )}
@@ -120,17 +97,21 @@ function ScanPage() {
                 {step.copy.author}
               </Text>
               <Text size="sm" mt="sm">
-                {step.copy.action === 'Return' ? text.returnTo : text.branch}:{' '}
-                <strong>{step.copy.branchNameLt}</strong>
+                {step.copy.action === 'Return' ? t('returnTo') : t('branch')}:{' '}
+                <strong>
+                  {localized(step.copy.branchNameLt, step.copy.branchNameEn)}
+                </strong>
               </Text>
               <Badge variant="light" mt="sm">
-                {copyStateLabels[step.copy.state].label}
+                {labels.copyState(step.copy.state)}
               </Badge>
             </div>
           </div>
           {step.copy.action === 'None' && (
             <Text size="sm" mt="md">
-              {unavailableReasons[step.copy.state]}
+              {/* Why there is no button. Available never lands here: a free copy can always be offered for borrowing. */}
+              {step.copy.state !== 'Available' &&
+                t(`unavailable.${step.copy.state}`)}
             </Text>
           )}
           <Group mt="lg">
@@ -139,11 +120,11 @@ function ScanPage() {
                 loading={busy}
                 onClick={() => handleAction(step.code, step.copy)}
               >
-                {step.copy.action === 'Return' ? text.return : text.borrow}
+                {step.copy.action === 'Return' ? t('return') : t('borrow')}
               </Button>
             )}
             <Button variant="default" onClick={scanAnother} disabled={busy}>
-              {text.scanAnother}
+              {t('scanAnother')}
             </Button>
           </Group>
         </Paper>
@@ -152,19 +133,22 @@ function ScanPage() {
         <>
           <Alert
             color="green"
-            title={step.returned ? text.returned : text.borrowed}
+            title={step.returned ? t('returned') : t('borrowed')}
           >
             <Text size="sm">
               {step.returned
-                ? text.returnedBody
-                : text.dueBy(formatDateTime(step.loan.dueAt))}
+                ? t('returnedBody')
+                : t('dueBy', { dueAt: formatDateTime(step.loan.dueAt) })}
             </Text>
             <Text size="sm" mt="xs">
-              {text.returnTo}: <strong>{step.loan.branchNameLt}</strong>
+              {t('returnTo')}:{' '}
+              <strong>
+                {localized(step.loan.branchNameLt, step.loan.branchNameEn)}
+              </strong>
             </Text>
           </Alert>
           <Button variant="default" mt="lg" onClick={scanAnother}>
-            {text.scanAnother}
+            {t('scanAnother')}
           </Button>
         </>
       )}

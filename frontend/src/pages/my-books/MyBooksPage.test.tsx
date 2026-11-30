@@ -25,6 +25,7 @@ const loan: MyLoan = {
   coverUrl: 'https://example.com/metai.jpg',
   branchId: 1,
   branchNameLt: 'Didlaukio g.',
+  branchNameEn: 'Didlaukio g.',
   dueAt: '2026-12-26T12:30:00Z',
   status: 'Active',
   isOverdue: false,
@@ -58,6 +59,7 @@ const reservation: Reservation = {
   coverUrl: 'https://example.com/got.jpg',
   branchId: 4,
   branchNameLt: 'Elektronikos ir informatikos fakulteto biblioteka',
+  branchNameEn: 'Elektronikos ir informatikos fakulteto biblioteka',
   expiresAt: '2026-11-26T00:00:00+02:00',
   copyCodeTail: 'K7QX',
 }
@@ -69,6 +71,7 @@ const entry: QueueEntry = {
   coverUrl: 'https://example.com/clean-code.jpg',
   branchId: 2,
   branchNameLt: 'Ekonomikos fakulteto biblioteka',
+  branchNameEn: 'Ekonomikos fakulteto biblioteka',
   position: 2,
 }
 

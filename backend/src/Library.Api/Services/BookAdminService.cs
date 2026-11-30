@@ -78,7 +78,7 @@ public class BookAdminService(LibraryDbContext db, IGoogleBooksClient googleBook
         var copies = await db.Copies.AsNoTracking()
             .Where(c => c.BookId == bookId)
             .OrderBy(c => EF.Functions.Collate(c.Branch.NameLt, Collations.Lithuanian)).ThenBy(c => c.Code)
-            .Select(c => new StaffCopyDto(c.Id, c.Code, c.BranchId, c.Branch.NameLt, c.State,
+            .Select(c => new StaffCopyDto(c.Id, c.Code, c.BranchId, c.Branch.NameLt, c.Branch.NameEn, c.State,
                 !db.Loans.Any(l => l.CopyId == c.Id) && !db.Reservations.Any(r => r.CopyId == c.Id)))
             .ToListAsync(ct);
 

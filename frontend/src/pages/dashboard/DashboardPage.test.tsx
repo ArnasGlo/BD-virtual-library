@@ -34,6 +34,7 @@ const loan: MyLoan = {
   coverUrl: 'https://example.com/metai.jpg',
   branchId: 1,
   branchNameLt: 'Didlaukio g.',
+  branchNameEn: 'Didlaukio g.',
   dueAt: '2026-12-26T12:30:00Z',
   status: 'Active',
   isOverdue: false,

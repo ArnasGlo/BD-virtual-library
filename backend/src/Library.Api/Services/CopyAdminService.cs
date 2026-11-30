@@ -37,7 +37,7 @@ public class CopyAdminService(LibraryDbContext db, HoldRules holds, TimeProvider
         }
 
         await transaction.CommitAsync(ct);
-        return copies.Select(c => new StaffCopyDto(c.Id, c.Code, branchId, branch.NameLt, c.State, CanDelete: c.State == CopyState.Available)).ToList();
+        return copies.Select(c => new StaffCopyDto(c.Id, c.Code, branchId, branch.NameLt, branch.NameEn, c.State, CanDelete: c.State == CopyState.Available)).ToList();
     }
 
     // Only a mistake can be deleted: a copy nobody ever borrowed or reserved. One with history that leaves the

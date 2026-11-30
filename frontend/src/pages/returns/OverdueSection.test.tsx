@@ -15,6 +15,7 @@ const overdue: OverdueLoan = {
   title: 'Dune',
   readerName: 'Mantas Jonaitis',
   branchNameLt: 'Ekonomikos fakulteto biblioteka',
+  branchNameEn: 'Ekonomikos fakulteto biblioteka',
   dueAt: '2026-10-20T08:00:00Z',
 }
 

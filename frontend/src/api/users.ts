@@ -13,7 +13,7 @@ export type User = {
 }
 
 export function getMe(signal?: AbortSignal) {
-  return apiFetch<User>('/api/me', { signal }, 'Nepavyko įkelti profilio.')
+  return apiFetch<User>('/api/me', { signal }, 'api.getMe')
 }
 
 // Admin only.
@@ -25,7 +25,7 @@ export function getUsers(search: string, page: number, signal?: AbortSignal) {
   return apiFetch<PagedResult<User>>(
     `/api/users?${params}`,
     { signal },
-    'Nepavyko įkelti naudotojų.',
+    'api.getUsers',
   )
 }
 
@@ -33,6 +33,6 @@ export function updateUserRole(id: string, role: UserRole) {
   return apiFetch<null>(
     `/api/users/${id}/role`,
     { method: 'PUT', body: JSON.stringify({ role }) },
-    'Nepavyko pakeisti rolės.',
+    'api.updateUserRole',
   )
 }

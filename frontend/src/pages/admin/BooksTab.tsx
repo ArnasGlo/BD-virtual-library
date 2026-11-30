@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { useLocalized } from '../../i18n/useLocalized.ts'
 import {
   Alert,
   Button,
@@ -16,27 +18,15 @@ import { Link } from 'react-router'
 import { getBooks } from '../../api/books.ts'
 import { getCategories } from '../../api/categories.ts'
 import BookCover from '../../components/BookCover.tsx'
-import { languageLabels } from '../../components/languageLabels.ts'
+import { useLabels } from '../../i18n/useLabels.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import classes from './AdminPage.module.css'
-
-const text = {
-  intro:
-    'Katalogo knygos. Atidarykite knygą, kad pakeistumėte jos duomenis, viršelį ar egzempliorius.',
-  add: 'Nauja knyga',
-  search: 'Ieškoti pagal pavadinimą ar autorių',
-  loadFailed: 'Nepavyko įkelti knygų',
-  empty: 'Knygų nerasta.',
-  book: 'Knyga',
-  category: 'Kategorija',
-  language: 'Kalba',
-  free: 'Laisvų egz.',
-  edit: 'Redaguoti',
-}
 
 const pageSize = 20
 
 function BooksTab() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'booksTab' })
+  const labels = useLabels()
   const [search, setSearch] = useState('')
   const [debouncedSearch] = useDebouncedValue(search.trim(), 300)
   const [page, setPage] = useState(1)
@@ -45,13 +35,16 @@ function BooksTab() {
     [debouncedSearch, page],
   )
   const { data: categories } = useApiData((signal) => getCategories(signal), [])
-  const categoryName = (id: number) =>
-    categories?.find((c) => c.id === id)?.nameLt ?? ''
+  const localized = useLocalized()
+  const categoryName = (id: number) => {
+    const category = categories?.find((c) => c.id === id)
+    return category ? localized(category.nameLt, category.nameEn) : ''
+  }
 
   let content
   if (error) {
     content = (
-      <Alert color="red" title={text.loadFailed}>
+      <Alert color="red" title={t('loadFailed')}>
         {error.message}
       </Alert>
     )
@@ -62,7 +55,7 @@ function BooksTab() {
       </Center>
     )
   } else if (data.items.length === 0) {
-    content = <Text c="dimmed">{text.empty}</Text>
+    content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
       <>
@@ -70,10 +63,10 @@ function BooksTab() {
           <Table verticalSpacing="md" className={classes.table}>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>{text.book}</Table.Th>
-                <Table.Th>{text.category}</Table.Th>
-                <Table.Th>{text.language}</Table.Th>
-                <Table.Th>{text.free}</Table.Th>
+                <Table.Th>{t('book')}</Table.Th>
+                <Table.Th>{t('category')}</Table.Th>
+                <Table.Th>{t('language')}</Table.Th>
+                <Table.Th>{t('free')}</Table.Th>
                 <Table.Th />
               </Table.Tr>
             </Table.Thead>
@@ -95,7 +88,7 @@ function BooksTab() {
                     </div>
                   </Table.Td>
                   <Table.Td>{categoryName(book.categoryId)}</Table.Td>
-                  <Table.Td>{languageLabels[book.language]}</Table.Td>
+                  <Table.Td>{labels.bookLanguage(book.language)}</Table.Td>
                   <Table.Td>{book.freeCopies}</Table.Td>
                   <Table.Td>
                     <Group justify="flex-end">
@@ -105,7 +98,7 @@ function BooksTab() {
                         size="xs"
                         variant="default"
                       >
-                        {text.edit}
+                        {t('edit')}
                       </Button>
                     </Group>
                   </Table.Td>
@@ -131,18 +124,18 @@ function BooksTab() {
     <>
       <Group justify="space-between" align="flex-start" mb="lg">
         <Text c="dimmed" className={classes.intro}>
-          {text.intro}
+          {t('intro')}
         </Text>
         <Button component={Link} to="/admin/books/new">
-          {text.add}
+          {t('add')}
         </Button>
       </Group>
       <TextInput
         mb="lg"
         maw={420}
         leftSection={<MdSearch aria-hidden="true" />}
-        placeholder={text.search}
-        aria-label={text.search}
+        placeholder={t('search')}
+        aria-label={t('search')}
         value={search}
         onChange={(e) => {
           setSearch(e.currentTarget.value)

@@ -12,7 +12,15 @@ import type { UserRole } from '../api/users.ts'
 import { staffRoles } from '../auth/roles.ts'
 
 export type NavItem = {
-  label: string
+  // Under sidebar.nav in the language files.
+  key:
+    | 'dashboard'
+    | 'catalog'
+    | 'myBooks'
+    | 'scan'
+    | 'voting'
+    | 'returns'
+    | 'admin'
   path: string
   icon: IconType
   // Only these roles see the entry; without it, everyone does. The backend still checks the role.
@@ -21,19 +29,19 @@ export type NavItem = {
 
 // The sidebar renders this list; a new page adds an entry here and a route in App.tsx.
 export const navItems: NavItem[] = [
-  { label: 'Pradžia', path: '/', icon: MdDashboard },
-  { label: 'Katalogas', path: '/catalog', icon: MdMenuBook },
-  { label: 'Mano knygos', path: '/my-books', icon: MdHistory },
-  { label: 'Skenuoti QR', path: '/scan', icon: MdQrCodeScanner },
-  { label: 'Balsavimas', path: '/voting', icon: MdHowToVote },
+  { key: 'dashboard', path: '/', icon: MdDashboard },
+  { key: 'catalog', path: '/catalog', icon: MdMenuBook },
+  { key: 'myBooks', path: '/my-books', icon: MdHistory },
+  { key: 'scan', path: '/scan', icon: MdQrCodeScanner },
+  { key: 'voting', path: '/voting', icon: MdHowToVote },
   {
-    label: 'Grąžinimai',
+    key: 'returns',
     path: '/returns',
     icon: MdAssignmentReturn,
     roles: staffRoles,
   },
   {
-    label: 'Administravimas',
+    key: 'admin',
     path: '/admin',
     icon: MdAdminPanelSettings,
     roles: staffRoles,

@@ -9,9 +9,5 @@ export type Branch = {
 }
 
 export function getBranches(signal?: AbortSignal) {
-  return apiFetch<Branch[]>(
-    '/api/branches',
-    { signal },
-    'Nepavyko įkelti padalinių.',
-  )
+  return apiFetch<Branch[]>('/api/branches', { signal }, 'api.getBranches')
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Alert,
   Center,
@@ -14,30 +15,18 @@ import { useState } from 'react'
 import { MdSearch } from 'react-icons/md'
 import { getUsers, updateUserRole } from '../../api/users.ts'
 import type { UserRole } from '../../api/users.ts'
-import { roleLabels } from '../../auth/roleLabels.ts'
+import { useLabels } from '../../i18n/useLabels.ts'
 import { useAuth } from '../../auth/useAuth.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import classes from './AdminPage.module.css'
-
-const text = {
-  intro:
-    'Naudotojai atsiranda pirmą kartą prisijungę ir gauna skaitytojo rolę. Čia administratorius skiria bibliotekininko ar administratoriaus rolę. Savo rolės pakeisti negalite.',
-  search: 'Ieškoti pagal vardą ar el. paštą',
-  loadFailed: 'Nepavyko įkelti naudotojų',
-  empty: 'Naudotojų nerasta.',
-  name: 'Vardas',
-  email: 'El. paštas',
-  role: 'Rolė',
-  roleOf: (name: string) => `${name} rolė`,
-  saved: (name: string, role: string) => `${name} dabar: ${role}.`,
-  failed: 'Nepavyko',
-}
 
 const roles: UserRole[] = ['Reader', 'Librarian', 'Admin']
 const pageSize = 20
 
 // Admin only: the admin page shows this tab only to admins, and the API checks the role.
 function UsersTab() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'usersTab' })
+  const labels = useLabels()
   const { user: me } = useAuth()
   const [search, setSearch] = useState('')
   const [debouncedSearch] = useDebouncedValue(search.trim(), 300)
@@ -64,7 +53,7 @@ function UsersTab() {
         items: data.items.map((u) => (u.id === id ? { ...u, role } : u)),
       })
       const name = data.items.find((u) => u.id === id)?.displayName ?? ''
-      setMessage(text.saved(name, roleLabels[role]))
+      setMessage(t('saved', { name, role: labels.role(role) }))
     } catch (err) {
       setSaveError((err as Error).message)
     } finally {
@@ -75,7 +64,7 @@ function UsersTab() {
   let content
   if (error) {
     content = (
-      <Alert color="red" title={text.loadFailed}>
+      <Alert color="red" title={t('loadFailed')}>
         {error.message}
       </Alert>
     )
@@ -86,7 +75,7 @@ function UsersTab() {
       </Center>
     )
   } else if (data.items.length === 0) {
-    content = <Text c="dimmed">{text.empty}</Text>
+    content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
       <>
@@ -94,9 +83,9 @@ function UsersTab() {
           <Table verticalSpacing="sm" className={classes.table}>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>{text.name}</Table.Th>
-                <Table.Th>{text.email}</Table.Th>
-                <Table.Th>{text.role}</Table.Th>
+                <Table.Th>{t('name')}</Table.Th>
+                <Table.Th>{t('email')}</Table.Th>
+                <Table.Th>{t('role')}</Table.Th>
               </Table.Tr>
             </Table.Thead>
             <Table.Tbody>
@@ -106,12 +95,12 @@ function UsersTab() {
                   <Table.Td>{u.email}</Table.Td>
                   <Table.Td>
                     <Select
-                      aria-label={text.roleOf(u.displayName)}
+                      aria-label={t('roleOf', { name: u.displayName })}
                       maw={220}
                       allowDeselect={false}
                       data={roles.map((r) => ({
                         value: r,
-                        label: roleLabels[r],
+                        label: labels.role(r),
                       }))}
                       value={u.role}
                       disabled={u.id === me.id || savingId !== null}
@@ -143,14 +132,14 @@ function UsersTab() {
   return (
     <>
       <Text c="dimmed" mb="lg" className={classes.intro}>
-        {text.intro}
+        {t('intro')}
       </Text>
       <TextInput
         mb="lg"
         maw={420}
         leftSection={<MdSearch aria-hidden="true" />}
-        placeholder={text.search}
-        aria-label={text.search}
+        placeholder={t('search')}
+        aria-label={t('search')}
         value={search}
         onChange={(e) => {
           setSearch(e.currentTarget.value)
@@ -168,7 +157,7 @@ function UsersTab() {
         </Alert>
       )}
       {saveError && (
-        <Alert color="red" title={text.failed} mb="lg">
+        <Alert color="red" title={t('failed')} mb="lg">
           {saveError}
         </Alert>
       )}

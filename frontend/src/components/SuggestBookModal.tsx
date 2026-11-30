@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Alert,
   Button,
@@ -12,23 +13,6 @@ import type { FormEvent } from 'react'
 import { createSuggestion } from '../api/suggestions.ts'
 import type { Suggestion } from '../api/suggestions.ts'
 
-const text = {
-  title: 'Pasiūlyti knygą',
-  intro:
-    'Trūksta knygos? Bibliotekininkai peržiūri pasiūlymus ir tinkamus įtraukia į balsavimą. Pasiūlymo būseną matysite puslapyje „Mano knygos“.',
-  bookTitle: 'Pavadinimas',
-  author: 'Autorius',
-  linkOrIsbn: 'Nuoroda arba ISBN',
-  linkOrIsbnHint: 'Neprivaloma: knygos puslapis internete arba ISBN.',
-  note: 'Pastaba',
-  notePlaceholder: 'Kodėl šios knygos reikia? (neprivaloma)',
-  titleRequired: 'Įveskite knygos pavadinimą.',
-  submit: 'Pasiūlyti',
-  cancel: 'Atšaukti',
-  close: 'Uždaryti',
-  failed: 'Nepavyko',
-}
-
 type SuggestBookModalProps = {
   opened: boolean
   onClose: () => void
@@ -42,13 +26,14 @@ function SuggestBookModal({
   onClose,
   onSuggested,
 }: SuggestBookModalProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'suggestBookModal' })
   return (
     <Modal
       opened={opened}
       onClose={onClose}
-      title={text.title}
+      title={t('title')}
       centered
-      closeButtonProps={{ 'aria-label': text.close }}
+      closeButtonProps={{ 'aria-label': t('close') }}
     >
       <SuggestBookForm onCancel={onClose} onSuggested={onSuggested} />
     </Modal>
@@ -61,6 +46,7 @@ type SuggestBookFormProps = {
 }
 
 function SuggestBookForm({ onCancel, onSuggested }: SuggestBookFormProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'suggestBookModal' })
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [linkOrIsbn, setLinkOrIsbn] = useState('')
@@ -72,7 +58,7 @@ function SuggestBookForm({ onCancel, onSuggested }: SuggestBookFormProps) {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (!title.trim()) {
-      setTitleError(text.titleRequired)
+      setTitleError(t('titleRequired'))
       return
     }
     setBusy(true)
@@ -95,11 +81,11 @@ function SuggestBookForm({ onCancel, onSuggested }: SuggestBookFormProps) {
     <form onSubmit={handleSubmit} noValidate>
       <Stack>
         <Alert variant="light" color="brand">
-          {text.intro}
+          {t('intro')}
         </Alert>
         {/* Limits match CreateSuggestionRequest in the backend. */}
         <TextInput
-          label={text.bookTitle}
+          label={t('bookTitle')}
           required
           maxLength={300}
           value={title}
@@ -110,37 +96,37 @@ function SuggestBookForm({ onCancel, onSuggested }: SuggestBookFormProps) {
           }}
         />
         <TextInput
-          label={text.author}
+          label={t('author')}
           maxLength={300}
           value={author}
           onChange={(e) => setAuthor(e.currentTarget.value)}
         />
         <TextInput
-          label={text.linkOrIsbn}
-          description={text.linkOrIsbnHint}
+          label={t('linkOrIsbn')}
+          description={t('linkOrIsbnHint')}
           maxLength={500}
           value={linkOrIsbn}
           onChange={(e) => setLinkOrIsbn(e.currentTarget.value)}
         />
         <Textarea
-          label={text.note}
-          placeholder={text.notePlaceholder}
+          label={t('note')}
+          placeholder={t('notePlaceholder')}
           maxLength={1000}
           rows={3}
           value={note}
           onChange={(e) => setNote(e.currentTarget.value)}
         />
         {error && (
-          <Alert color="red" title={text.failed}>
+          <Alert color="red" title={t('failed')}>
             {error}
           </Alert>
         )}
         <Group justify="flex-end">
           <Button variant="default" onClick={onCancel} disabled={busy}>
-            {text.cancel}
+            {t('cancel')}
           </Button>
           <Button type="submit" loading={busy}>
-            {text.submit}
+            {t('submit')}
           </Button>
         </Group>
       </Stack>

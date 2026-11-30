@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { useLocalized } from '../../i18n/useLocalized.ts'
 import {
   Alert,
   Button,
@@ -18,21 +20,9 @@ import { useApiData } from '../../hooks/useApiData.ts'
 import MarkLostModal from './MarkLostModal.tsx'
 import classes from './ReturnsPage.module.css'
 
-const text = {
-  title: 'Vėluojančios knygos',
-  intro:
-    'Paskolos, kurių terminas praėjo, o knyga negrąžinta. Jei skaitytojas knygos nebegrąžins, pažymėkite ją prarasta: paskola bus uždaryta, o skaitytojas vėl galės imti knygų.',
-  loadFailed: 'Nepavyko įkelti vėluojančių paskolų',
-  empty: 'Vėluojančių paskolų nėra.',
-  book: 'Knyga',
-  code: 'Kodas',
-  reader: 'Skaitytojas',
-  branch: 'Padalinys',
-  dueAt: 'Turėjo grąžinti',
-  lost: 'Pažymėti prarasta',
-}
-
 function OverdueSection() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'overdueSection' })
+  const localized = useLocalized()
   const { data, error, setData, reload } = useApiData(
     (signal) => getOverdueLoans(signal),
     [],
@@ -44,7 +34,7 @@ function OverdueSection() {
   let content
   if (error) {
     content = (
-      <Alert color="red" title={text.loadFailed}>
+      <Alert color="red" title={t('loadFailed')}>
         {error.message}
       </Alert>
     )
@@ -55,18 +45,18 @@ function OverdueSection() {
       </Center>
     )
   } else if (data.length === 0) {
-    content = <Text c="dimmed">{text.empty}</Text>
+    content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
       <Table.ScrollContainer minWidth={760}>
         <Table verticalSpacing="md" className={classes.table}>
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>{text.book}</Table.Th>
-              <Table.Th>{text.code}</Table.Th>
-              <Table.Th>{text.reader}</Table.Th>
-              <Table.Th>{text.branch}</Table.Th>
-              <Table.Th>{text.dueAt}</Table.Th>
+              <Table.Th>{t('book')}</Table.Th>
+              <Table.Th>{t('code')}</Table.Th>
+              <Table.Th>{t('reader')}</Table.Th>
+              <Table.Th>{t('branch')}</Table.Th>
+              <Table.Th>{t('dueAt')}</Table.Th>
               <Table.Th />
             </Table.Tr>
           </Table.Thead>
@@ -80,7 +70,9 @@ function OverdueSection() {
                   {formatCopyCode(row.code)}
                 </Table.Td>
                 <Table.Td>{row.readerName}</Table.Td>
-                <Table.Td>{row.branchNameLt}</Table.Td>
+                <Table.Td>
+                  {localized(row.branchNameLt, row.branchNameEn)}
+                </Table.Td>
                 <Table.Td>{formatDateTime(row.dueAt)}</Table.Td>
                 <Table.Td>
                   <Group justify="flex-end">
@@ -92,7 +84,7 @@ function OverdueSection() {
                         lost.open()
                       }}
                     >
-                      {text.lost}
+                      {t('lost')}
                     </Button>
                   </Group>
                 </Table.Td>
@@ -107,10 +99,10 @@ function OverdueSection() {
   return (
     <section>
       <Title order={2} size="h3" mt="xl" mb="sm">
-        {text.title}
+        {t('title')}
       </Title>
       <Text c="dimmed" mb="lg" className={classes.intro}>
-        {text.intro}
+        {t('intro')}
       </Text>
       {content}
       <MarkLostModal

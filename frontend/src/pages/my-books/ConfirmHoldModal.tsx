@@ -1,27 +1,9 @@
+import { useTranslation } from 'react-i18next'
 import { Alert, Button, Group, Modal, Text } from '@mantine/core'
 import { useState } from 'react'
 import { ApiError } from '../../api/client.ts'
 import { cancelReservation, leaveQueue } from '../../api/reservations.ts'
 import type { CancellableRow } from './holdRows.ts'
-
-const text = {
-  reservation: {
-    title: 'Atšaukti rezervaciją?',
-    body: (title: string) =>
-      `Rezervuotas „${title}“ egzempliorius atiteks kitam skaitytojui eilėje arba vėl bus laisvas.`,
-    confirm: 'Atšaukti rezervaciją',
-  },
-  queue: {
-    title: 'Palikti eilę?',
-    body: (title: string) =>
-      `Prarasite savo vietą eilėje knygai „${title}“. Vėl stojant į eilę, vieta bus eilės gale.`,
-    confirm: 'Palikti eilę',
-  },
-  // Not "Atšaukti": that already means cancelling the reservation here.
-  back: 'Grįžti',
-  close: 'Uždaryti',
-  failed: 'Nepavyko',
-}
 
 type ConfirmHoldModalProps = {
   opened: boolean
@@ -40,6 +22,7 @@ function ConfirmHoldModal({
   onDone,
   onOutdated,
 }: ConfirmHoldModalProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'confirmHoldModal' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -78,28 +61,30 @@ function ConfirmHoldModal({
     <Modal
       opened={opened}
       onClose={handleClose}
-      title={row ? text[row.kind].title : ''}
+      title={row ? t(`${row.kind}.title`) : ''}
       centered
-      closeButtonProps={{ 'aria-label': text.close, disabled: busy }}
+      closeButtonProps={{ 'aria-label': t('close'), disabled: busy }}
     >
       {row && (
         <>
-          <Text size="sm">{text[row.kind].body(row.hold.title)}</Text>
+          <Text size="sm">
+            {t(`${row.kind}.body`, { title: row.hold.title })}
+          </Text>
           {error && (
-            <Alert color="red" title={text.failed} mt="md">
+            <Alert color="red" title={t('failed')} mt="md">
               {error}
             </Alert>
           )}
           <Group justify="flex-end" mt="lg">
             <Button variant="default" onClick={handleClose} disabled={busy}>
-              {text.back}
+              {t('back')}
             </Button>
             <Button
               color="red"
               loading={busy}
               onClick={() => handleConfirm(row)}
             >
-              {text[row.kind].confirm}
+              {t(`${row.kind}.confirm`)}
             </Button>
           </Group>
         </>

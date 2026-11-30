@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Alert,
   Badge,
@@ -12,24 +13,16 @@ import {
 import { useDisclosure } from '@mantine/hooks'
 import { getMySuggestions } from '../../api/suggestions.ts'
 import { formatDate } from '../../components/formatDateTime.ts'
-import { suggestionStatusLabels } from '../../components/statusLabels.ts'
+import { suggestionStatusColors } from '../../components/statusColors.ts'
+import { useLabels } from '../../i18n/useLabels.ts'
 import SuggestBookModal from '../../components/SuggestBookModal.tsx'
 import { useApiData } from '../../hooks/useApiData.ts'
 import classes from './MyBooksPage.module.css'
 
-const text = {
-  title: 'Mano pasiūlymai',
-  suggest: 'Pasiūlyti knygą',
-  loadFailed: 'Nepavyko įkelti pasiūlymų',
-  empty:
-    'Dar nieko nepasiūlėte. Trūksta knygos? Pasiūlykite ją: bibliotekininkai gali ją įtraukti į balsavimą.',
-  book: 'Knyga',
-  suggestedOn: 'Pasiūlyta',
-  status: 'Būsena',
-}
-
 // Its own load, so a failure here doesn't hide your loans and reservations above.
 function MySuggestions() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'mySuggestions' })
+  const labels = useLabels()
   const { data, error, setData } = useApiData(
     (signal) => getMySuggestions(signal),
     [],
@@ -39,7 +32,7 @@ function MySuggestions() {
   let content
   if (error) {
     content = (
-      <Alert color="red" title={text.loadFailed}>
+      <Alert color="red" title={t('loadFailed')}>
         {error.message}
       </Alert>
     )
@@ -50,16 +43,16 @@ function MySuggestions() {
       </Center>
     )
   } else if (data.length === 0) {
-    content = <Text c="dimmed">{text.empty}</Text>
+    content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
       <Table.ScrollContainer minWidth={560}>
         <Table verticalSpacing="md" className={classes.table}>
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>{text.book}</Table.Th>
-              <Table.Th>{text.suggestedOn}</Table.Th>
-              <Table.Th>{text.status}</Table.Th>
+              <Table.Th>{t('book')}</Table.Th>
+              <Table.Th>{t('suggestedOn')}</Table.Th>
+              <Table.Th>{t('status')}</Table.Th>
             </Table.Tr>
           </Table.Thead>
           <Table.Tbody>
@@ -76,10 +69,10 @@ function MySuggestions() {
                 <Table.Td>{formatDate(suggestion.createdAt)}</Table.Td>
                 <Table.Td>
                   <Badge
-                    color={suggestionStatusLabels[suggestion.status].color}
+                    color={suggestionStatusColors[suggestion.status]}
                     variant="light"
                   >
-                    {suggestionStatusLabels[suggestion.status].label}
+                    {labels.suggestionStatus(suggestion.status)}
                   </Badge>
                 </Table.Td>
               </Table.Tr>
@@ -93,9 +86,9 @@ function MySuggestions() {
   return (
     <section>
       <Group justify="space-between" mt={48} mb="md">
-        <Title order={2}>{text.title}</Title>
+        <Title order={2}>{t('title')}</Title>
         <Button variant="outline" onClick={open}>
-          {text.suggest}
+          {t('suggest')}
         </Button>
       </Group>
       {content}

@@ -32,6 +32,7 @@ const reservation: Reservation = {
   coverUrl: 'https://example.com/cover.jpg',
   branchId: 1,
   branchNameLt: 'Didlaukio g.',
+  branchNameEn: 'Didlaukio g.',
   expiresAt: '2026-11-26T00:00:00+02:00',
   copyCodeTail: 'K7QX',
 }
@@ -43,6 +44,7 @@ const entry: QueueEntry = {
   coverUrl: 'https://example.com/cover.jpg',
   branchId: 1,
   branchNameLt: 'Didlaukio g.',
+  branchNameEn: 'Didlaukio g.',
   position: 2,
 }
 
@@ -53,6 +55,7 @@ const loan: MyLoan = {
   coverUrl: 'https://example.com/cover.jpg',
   branchId: 1,
   branchNameLt: 'Didlaukio g.',
+  branchNameEn: 'Didlaukio g.',
   dueAt: '2026-12-26T12:30:00Z',
   status: 'Active',
   isOverdue: false,

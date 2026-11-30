@@ -29,7 +29,7 @@ export function getWishlist(signal?: AbortSignal) {
   return apiFetch<WishlistItem[]>(
     '/api/admin/wishlist',
     { signal },
-    'Nepavyko įkelti pageidaujamų knygų.',
+    'api.getWishlist',
   )
 }
 
@@ -37,7 +37,7 @@ export function createWishlistItem(item: WishlistItemInput) {
   return apiFetch<WishlistItem>(
     '/api/admin/wishlist',
     { method: 'POST', body: JSON.stringify(item) },
-    'Nepavyko pridėti knygos.',
+    'api.createWishlistItem',
   )
 }
 
@@ -45,7 +45,7 @@ export function updateWishlistItem(id: number, item: WishlistItemInput) {
   return apiFetch<WishlistItem>(
     `/api/admin/wishlist/${id}`,
     { method: 'PUT', body: JSON.stringify(item) },
-    'Nepavyko išsaugoti knygos.',
+    'api.updateWishlistItem',
   )
 }
 
@@ -53,7 +53,7 @@ export function deleteWishlistItem(id: number) {
   return apiFetch<null>(
     `/api/admin/wishlist/${id}`,
     { method: 'DELETE' },
-    'Nepavyko ištrinti knygos.',
+    'api.deleteWishlistItem',
   )
 }
 
@@ -66,6 +66,6 @@ export function changeWishlistStatus(
   return apiFetch<null>(
     `/api/admin/wishlist/${id}/status`,
     { method: 'POST', body: JSON.stringify({ status, bookId }) },
-    'Nepavyko pakeisti būsenos.',
+    'api.changeWishlistStatus',
   )
 }

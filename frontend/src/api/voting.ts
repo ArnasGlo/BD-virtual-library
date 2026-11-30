@@ -37,7 +37,7 @@ export function getCurrentRound(signal?: AbortSignal) {
   return apiFetch<VotingRound>(
     '/api/voting/current',
     { signal },
-    'Nepavyko įkelti balsavimo.',
+    'api.getCurrentRound',
   )
 }
 
@@ -45,7 +45,7 @@ export function vote(wishlistItemId: number) {
   return apiFetch<null>(
     '/api/voting/current/vote',
     { method: 'PUT', body: JSON.stringify({ wishlistItemId }) },
-    'Nepavyko balsuoti.',
+    'api.vote',
   )
 }
 
@@ -53,6 +53,6 @@ export function getWinners(signal?: AbortSignal) {
   return apiFetch<VotingWinner[]>(
     '/api/voting/winners',
     { signal },
-    'Nepavyko įkelti laimėtojų.',
+    'api.getWinners',
   )
 }

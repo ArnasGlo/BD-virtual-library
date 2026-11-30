@@ -11,6 +11,6 @@ export function getCategories(signal?: AbortSignal) {
   return apiFetch<Category[]>(
     '/api/categories',
     { signal },
-    'Nepavyko įkelti kategorijų.',
+    'api.getCategories',
   )
 }

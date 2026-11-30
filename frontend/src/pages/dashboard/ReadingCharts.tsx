@@ -1,20 +1,13 @@
+import { useTranslation } from 'react-i18next'
 import { BarChart } from '@mantine/charts'
 import { Text } from '@mantine/core'
 import type { Dashboard } from '../../api/dashboard.ts'
+import { useLocalized } from '../../i18n/useLocalized.ts'
 import classes from './Dashboard.module.css'
 
-const text = {
-  perMonth: 'Perskaitytos knygos',
-  perMonthHint: 'Grąžintos knygos per paskutinius 12 mėnesių',
-  categories: 'Mėgstamiausios kategorijos',
-  categoriesHint: 'Paskolos per paskutinius 12 mėnesių',
-  books: 'Knygos',
-  empty:
-    'Skaitymo statistika atsiras, kai pasiskolinsite ir grąžinsite pirmąją knygą.',
-}
-
-// Intl gives Lithuanian short months as numbers ("01"), so the usual abbreviations are listed here.
-const monthLabels = [
+// Intl gives Lithuanian short months as numbers ("01"), so the usual abbreviations are listed here; English
+// uses Intl.
+const ltMonths = [
   'saus.',
   'vas.',
   'kov.',
@@ -29,36 +22,49 @@ const monthLabels = [
   'gruod.',
 ]
 
+const enMonth = new Intl.DateTimeFormat('en-GB', {
+  month: 'short',
+  timeZone: 'UTC',
+})
+
+// month is the first day, YYYY-MM-01.
+function monthLabel(month: string, language: string) {
+  return language === 'en'
+    ? enMonth.format(new Date(month))
+    : ltMonths[Number(month.slice(5, 7)) - 1]
+}
+
 const chartHeight = 220
-const series = [{ name: 'count', label: text.books, color: 'brand.6' }]
 
 type ReadingChartsProps = Pick<Dashboard, 'booksPerMonth' | 'topCategories'>
 
 function ReadingCharts({ booksPerMonth, topCategories }: ReadingChartsProps) {
+  const { t, i18n } = useTranslation(undefined, { keyPrefix: 'readingCharts' })
+  const localized = useLocalized()
+  const series = [{ name: 'count', label: t('books'), color: 'brand.6' }]
   if (topCategories.length === 0 && booksPerMonth.every((m) => m.count === 0)) {
     return (
       <Text c="dimmed" size="sm">
-        {text.empty}
+        {t('empty')}
       </Text>
     )
   }
 
   const months = booksPerMonth.map((m) => ({
-    // month is the first day, YYYY-MM-01.
-    month: monthLabels[Number(m.month.slice(5, 7)) - 1],
+    month: monthLabel(m.month, i18n.language),
     count: m.count,
   }))
   const categories = topCategories.map((c) => ({
-    name: c.nameLt,
+    name: localized(c.nameLt, c.nameEn),
     count: c.count,
   }))
 
   return (
     <div className={classes.charts}>
-      <section className={classes.card} aria-label={text.perMonth}>
-        <Text className={classes.cardTitle}>{text.perMonth}</Text>
+      <section className={classes.card} aria-label={t('perMonth')}>
+        <Text className={classes.cardTitle}>{t('perMonth')}</Text>
         <Text className={classes.label} mb="md">
-          {text.perMonthHint}
+          {t('perMonthHint')}
         </Text>
         <BarChart
           h={chartHeight}
@@ -71,10 +77,10 @@ function ReadingCharts({ booksPerMonth, topCategories }: ReadingChartsProps) {
           barProps={{ radius: [4, 4, 0, 0] }}
         />
       </section>
-      <section className={classes.card} aria-label={text.categories}>
-        <Text className={classes.cardTitle}>{text.categories}</Text>
+      <section className={classes.card} aria-label={t('categories')}>
+        <Text className={classes.cardTitle}>{t('categories')}</Text>
         <Text className={classes.label} mb="md">
-          {text.categoriesHint}
+          {t('categoriesHint')}
         </Text>
         <BarChart
           h={chartHeight}

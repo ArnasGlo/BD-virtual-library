@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Alert,
   Anchor,
@@ -27,29 +28,11 @@ import BookForm from './BookForm.tsx'
 import ConfirmActionModal from './ConfirmActionModal.tsx'
 import CopiesSection from './CopiesSection.tsx'
 
-const text = {
-  back: 'Atgal į knygų sąrašą',
-  newTitle: 'Nauja knyga',
-  create: 'Sukurti knygą',
-  save: 'Išsaugoti',
-  toCatalog: 'Žiūrėti kataloge',
-  delete: 'Ištrinti knygą',
-  created: 'Knyga sukurta. Dabar pridėkite jos egzempliorių.',
-  saved: 'Pakeitimai išsaugoti.',
-  loadFailed: 'Nepavyko įkelti knygos',
-  notFound: 'Knyga nerasta',
-  deleteAction: (title: string) => ({
-    title: 'Ištrinti knygą?',
-    body: `„${title}“ bus pašalinta iš katalogo. Ištrinti galima tik knygą be egzempliorių.`,
-    confirmLabel: 'Ištrinti',
-    color: 'red',
-  }),
-}
-
 const booksTab = '/admin?tab=books'
 
 // /admin/books/new and /admin/books/:id. A new book gets its copies after the first save.
 function BookFormPage() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'bookFormPage' })
   const { id } = useParams()
   const navigate = useNavigate()
   const location = useLocation()
@@ -81,12 +64,12 @@ function BookFormPage() {
       setBook(saved)
       // Starts the form from the saved values, e.g. "keep" for a cover just uploaded.
       setFormKey((k) => k + 1)
-      setMessage(text.saved)
+      setMessage(t('saved'))
     } else {
       const created = await createBook(input, cover)
       navigate(`/admin/books/${created.id}`, {
         replace: true,
-        state: { message: text.created },
+        state: { message: t('created') },
       })
     }
   }
@@ -95,7 +78,7 @@ function BookFormPage() {
     <Anchor component={Link} to={booksTab} size="sm">
       <Group gap={4}>
         <MdArrowBack aria-hidden="true" />
-        {text.back}
+        {t('back')}
       </Group>
     </Anchor>
   )
@@ -106,9 +89,9 @@ function BookFormPage() {
       <Stack>
         {backLink}
         {error instanceof ApiError && error.status === 404 ? (
-          <Title order={1}>{text.notFound}</Title>
+          <Title order={1}>{t('notFound')}</Title>
         ) : (
-          <Alert color="red" title={text.loadFailed}>
+          <Alert color="red" title={t('loadFailed')}>
             {error.message}
           </Alert>
         )}
@@ -127,15 +110,15 @@ function BookFormPage() {
     <Stack gap="lg">
       {backLink}
       <Group justify="space-between" align="flex-start">
-        <Title order={1}>{book ? book.title : text.newTitle}</Title>
+        <Title order={1}>{book ? book.title : t('newTitle')}</Title>
         {book && (
           <Group gap="xs">
             <Button component={Link} to={`/books/${book.id}`} variant="default">
-              {text.toCatalog}
+              {t('toCatalog')}
             </Button>
             {book.canDelete && (
               <Button variant="default" color="red" onClick={confirm.open}>
-                {text.delete}
+                {t('delete')}
               </Button>
             )}
           </Group>
@@ -151,7 +134,7 @@ function BookFormPage() {
           key={`${book?.id ?? 'new'}-${formKey}`}
           book={book}
           categories={categories}
-          submitLabel={book ? text.save : text.create}
+          submitLabel={book ? t('save') : t('create')}
           onSave={handleSave}
         />
       </Paper>
@@ -164,7 +147,10 @@ function BookFormPage() {
         <ConfirmActionModal
           opened={confirmOpened}
           action={{
-            ...text.deleteAction(book.title),
+            title: t('deleteAction.title'),
+            body: t('deleteAction.body', { title: book.title }),
+            confirmLabel: t('deleteAction.confirmLabel'),
+            color: 'red',
             run: () => deleteBook(book.id),
           }}
           onClose={confirm.close}
