@@ -65,7 +65,7 @@ public static class DemoSeeder
     {
         var account = await db.Users.SingleOrDefaultAsync(u => u.Email.ToLower() == accountEmail.ToLower(), ct)
             ?? throw new InvalidOperationException($"No user {accountEmail}: sign in once with that account first.");
-        if (await db.Users.AnyAsync(u => u.ExternalId == "dev-student-1", ct))
+        if (await db.Users.AnyAsync(u => u.ExternalId.StartsWith("dev-"), ct))
         {
             throw new InvalidOperationException("The demo people already exist: wipe the database to seed again.");
         }
@@ -79,15 +79,20 @@ public static class DemoSeeder
 
         var now = time.GetUtcNow();
         account.Role = UserRole.Admin;
-        var people = AddPeopleAndActivity(db, copies, now, withFakeAdmin: false);
+        // The app is already running on live, so its voting job has opened this month's round.
+        var openRound = await db.VotingRounds.SingleOrDefaultAsync(r => r.Month == VilniusMonth(now), ct);
+        // Older than the oldest history below, so nobody borrowed before their account existed.
+        var people = AddPeopleAndActivity(db, copies, now, withFakeAdmin: false, openRound, peopleCreatedAt: now.AddDays(-740));
         AddAccountActivity(db, account, people, now);
         AddReadingHistory(db, copies, people, account, now);
         await db.SaveChangesAsync(ct);
     }
 
-    private static People AddPeopleAndActivity(LibraryDbContext db, List<Copy> copies, DateTimeOffset now, bool withFakeAdmin)
+    private static People AddPeopleAndActivity(
+        LibraryDbContext db, List<Copy> copies, DateTimeOffset now, bool withFakeAdmin,
+        VotingRound? openRound = null, DateTimeOffset? peopleCreatedAt = null)
     {
-        var (ieva, mantas, lukas, librarian, admin) = Users(now);
+        var (ieva, mantas, lukas, librarian, admin) = Users(peopleCreatedAt ?? now);
 
         // A title with a single copy at a branch: Ieva has it, so Lukas waits in that queue.
         var onlyCopy = copies.GroupBy(c => (c.Book, c.Branch)).First(g => g.Count() == 1).Single();
@@ -125,8 +130,7 @@ public static class DemoSeeder
         var wishlist = WishlistItems(now);
         // Rounds follow the Vilnius calendar month; votes are minutes old so they fall inside it on any seed date.
         var zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Vilnius");
-        var vilnius = TimeZoneInfo.ConvertTime(now, zone);
-        var round = new VotingRound { Month = new DateOnly(vilnius.Year, vilnius.Month, 1) };
+        var round = openRound ?? new VotingRound { Month = VilniusMonth(now) };
         var votes = new List<Vote>
         {
             new() { Round = round, User = ieva, WishlistItem = wishlist[0], CastAt = now.AddMinutes(-4) },
@@ -195,7 +199,8 @@ public static class DemoSeeder
     // overdue, since an overdue loan would block both.
     private static void AddAccountActivity(LibraryDbContext db, User account, People people, DateTimeOffset now)
     {
-        db.Add(Borrowed(people.CopyOfAnotherBook(), account, now.AddDays(-28)));
+        // Due in 3 days, the most the banner counts as soon: run the seed on the recording day (notes/deploy.md).
+        db.Add(Borrowed(people.CopyOfAnotherBook(), account, now.AddDays(-27)));
         // A day old, so it waits for confirmation without being a mismatch yet (Mantas has that one).
         db.Add(ReturnPending(people.CopyOfAnotherBook(), account, borrowedAt: now.AddDays(-21), returnedAt: now.AddDays(-1)));
 
@@ -243,6 +248,11 @@ public static class DemoSeeder
                 var choices = unread.Where(c => c.Book.Category.NameEn == category).ToList() is { Count: > 0 } inCategory
                     ? inCategory
                     : unread;
+                if (choices.Count == 0)
+                {
+                    throw new InvalidOperationException($"No unread books left in {string.Join(", ", categories)} for {user.DisplayName}.");
+                }
+
                 var copy = choices[random.Next(choices.Count)];
                 usedCopies.Add(copy);
                 readBooks.Add(copy.Book);
@@ -262,6 +272,12 @@ public static class DemoSeeder
                 });
             }
         }
+    }
+
+    private static DateOnly VilniusMonth(DateTimeOffset now)
+    {
+        var vilnius = TimeZoneInfo.ConvertTime(now, TimeZoneInfo.FindSystemTimeZoneById("Europe/Vilnius"));
+        return new DateOnly(vilnius.Year, vilnius.Month, 1);
     }
 
     private static DateTimeOffset Min(DateTimeOffset a, DateTimeOffset b) => a < b ? a : b;

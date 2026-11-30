@@ -182,6 +182,23 @@ public class SeedTests(LibraryApiFactory factory)
         Assert.Equal(loans, await db.Loans.CountAsync());
     }
 
+    [Fact]
+    public async Task SeedDemoAsync_UsesThisMonthsRoundTheAppAlreadyOpened()
+    {
+        await using var db = await CatalogOnlyDatabaseAsync("seed_demo_round");
+        var now = new DateTimeOffset(2026, 11, 30, 10, 0, 0, TimeSpan.Zero);
+        var account = await AddSignedInAccountAsync(db, now);
+        // On live the app starts before seed-demo runs, and its voting job opens the round for the month.
+        db.VotingRounds.Add(new VotingRound { Month = new DateOnly(2026, 11, 1) });
+        await db.SaveChangesAsync();
+
+        await DemoSeeder.SeedDemoAsync(db, new FakeTimeProvider(now), account.Email, CancellationToken.None);
+
+        db.ChangeTracker.Clear();
+        var round = await db.VotingRounds.SingleAsync(r => r.Month == new DateOnly(2026, 11, 1));
+        Assert.Equal(4, await db.Votes.CountAsync(v => v.RoundId == round.Id));
+    }
+
     private async Task<LibraryDbContext> CatalogOnlyDatabaseAsync(string name)
     {
         var db = factory.CreateEmptyDatabase(name);
