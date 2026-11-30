@@ -157,5 +157,502 @@
     "getCurrentRound": "Couldn't load the voting.",
     "vote": "Couldn't vote.",
     "getWinners": "Couldn't load the winners."
+  },
+  "signInPage": {
+    "title": "VIKO Library",
+    "signIn": "Sign in with Microsoft",
+    "signInHint": "Sign in with your VIKO Microsoft 365 account.",
+    "devHint": "Development mode: choose a user."
+  },
+  "qrScanner": {
+    "noCamera": "The camera is not available. Enter the code printed under the QR code on the book's label.",
+    "notCopyCode": "This is not a library copy QR code.",
+    "manualLabel": "Or enter the code by hand",
+    "manualPlaceholder": "XXXX-XXXX-XXXX-XXXX",
+    "manualInvalid": "The code has 16 letters and digits.",
+    "submit": "Continue"
+  },
+  "suggestBookModal": {
+    "title": "Suggest a book",
+    "intro": "Missing a book? Librarians review suggestions and add suitable ones to the vote. You will see the status on the \"My books\" page.",
+    "bookTitle": "Title",
+    "author": "Author",
+    "linkOrIsbn": "Link or ISBN",
+    "linkOrIsbnHint": "Optional: the book's web page or ISBN.",
+    "note": "Note",
+    "notePlaceholder": "Why is this book needed? (optional)",
+    "titleRequired": "Enter the book's title.",
+    "submit": "Suggest",
+    "cancel": "Cancel",
+    "close": "Close",
+    "failed": "Failed"
+  },
+  "categorySubmenu": {
+    "all": "All books",
+    "loadFailed": "Could not load categories"
+  },
+  "sidebar": {
+    "signOut": "Sign out",
+    "nav": {
+      "dashboard": "Home",
+      "catalog": "Catalog",
+      "myBooks": "My books",
+      "scan": "Scan QR",
+      "voting": "Voting",
+      "returns": "Returns",
+      "admin": "Administration"
+    }
+  },
+  "topbar": {
+    "search": "Search by title or author",
+    "branch": "Branch",
+    "allBranches": "All branches",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
+  },
+  "adminPage": {
+    "title": "Administration",
+    "books": "Books",
+    "categories": "Categories",
+    "users": "Users",
+    "wishlist": "Wishlist",
+    "suggestions": "Suggestions"
+  },
+  "bookForm": {
+    "isbn": "ISBN",
+    "lookup": "Fill in from ISBN",
+    "isbnInvalid": "An ISBN has 10 or 13 digits (hyphens don't matter).",
+    "bookTitle": "Title",
+    "author": "Author",
+    "year": "Year published",
+    "language": "Language",
+    "category": "Category",
+    "description": "Description",
+    "cover": "Cover",
+    "coverKeep": "Keep current",
+    "coverIsbn": "From Google Books",
+    "coverFile": "Upload a file",
+    "coverUrl": "Link",
+    "coverIsbnHint": "On save, the cover is downloaded from Google Books by ISBN and stored in the system.",
+    "coverFileLabel": "Image (JPG, PNG or WebP, up to 2 MB)",
+    "coverUrlLabel": "Cover link (https://…)",
+    "titleRequired": "Enter a title.",
+    "authorRequired": "Enter an author.",
+    "yearInvalid": "The year must be between 1000 and 2100.",
+    "categoryRequired": "Choose a category.",
+    "coverIsbnNeeded": "A cover from Google Books needs an ISBN.",
+    "coverFileNeeded": "Choose an image.",
+    "coverFileInvalid": "The image must be JPG, PNG or WebP, up to 2 MB.",
+    "coverUrlInvalid": "The link must start with https://.",
+    "failed": "Failed"
+  },
+  "bookFormPage": {
+    "back": "Back to the book list",
+    "newTitle": "New book",
+    "create": "Create book",
+    "save": "Save",
+    "toCatalog": "View in catalog",
+    "delete": "Delete book",
+    "created": "Book created. Now add its copies.",
+    "saved": "Changes saved.",
+    "loadFailed": "Could not load the book",
+    "notFound": "Book not found",
+    "deleteAction": {
+      "title": "Delete the book?",
+      "body": "\"{{title}}\" will be removed from the catalog. Only a book without copies can be deleted.",
+      "confirmLabel": "Delete"
+    }
+  },
+  "booksTab": {
+    "intro": "Books in the catalog. Open a book to change its details, cover or copies.",
+    "add": "New book",
+    "search": "Search by title or author",
+    "loadFailed": "Could not load books",
+    "empty": "No books found.",
+    "book": "Book",
+    "category": "Category",
+    "language": "Language",
+    "free": "Free copies",
+    "edit": "Edit"
+  },
+  "categoriesTab": {
+    "intro": "Categories readers use to filter the catalog. Every book belongs to one category. Only a category without books can be deleted.",
+    "add": "New category",
+    "addTitle": "New category",
+    "editTitle": "Edit category",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "failed": "Failed",
+    "loadFailed": "Could not load categories",
+    "empty": "No categories yet.",
+    "nameLt": "Name in Lithuanian",
+    "nameEn": "Name in English",
+    "books": "Books",
+    "edit": "Edit",
+    "delete": "Delete",
+    "required": "Enter a name.",
+    "deleteAction": {
+      "title": "Delete the category?",
+      "body": "The category \"{{name}}\" will be removed.",
+      "confirmLabel": "Delete"
+    }
+  },
+  "confirmActionModal": {
+    "back": "Go back",
+    "close": "Close",
+    "failed": "Failed"
+  },
+  "copiesSection": {
+    "title": "Copies",
+    "add": "Add copies",
+    "addTitle": "New copies",
+    "branch": "Branch",
+    "count": "Number",
+    "branchRequired": "Choose a branch.",
+    "cancel": "Cancel",
+    "close": "Close",
+    "failed": "Failed",
+    "loadFailed": "Could not load copies",
+    "empty": "No copies yet. Add them so the book can be reserved and borrowed.",
+    "code": "Code",
+    "state": "Status",
+    "label": "Label",
+    "delete": "Delete",
+    "found": "Found",
+    "added": "Copies added: {{n}}.",
+    "printNew": "Print their labels",
+    "deleteAction": {
+      "title": "Delete the copy?",
+      "body": "Copy {{code}} will be removed. Only a copy that was never borrowed or reserved can be deleted.",
+      "confirmLabel": "Delete"
+    },
+    "foundAction": {
+      "title": "Mark as found?",
+      "body": "Copy {{code}} goes back on the shelf. If someone is waiting in the queue at this branch, it will be reserved for the first one.",
+      "confirmLabel": "Mark as found"
+    }
+  },
+  "inLibraryModal": {
+    "title": "Book is in the library",
+    "intro": "Choose the catalog book that the bought \"{{title}}\" belongs to. Voters will see a link to it.",
+    "search": "Search the catalog",
+    "noBooks": "The catalog has no such book. Add it to the catalog first.",
+    "loadFailed": "Could not load books",
+    "confirm": "Mark \"In library\"",
+    "back": "Go back",
+    "close": "Close",
+    "failed": "Failed"
+  },
+  "suggestionsTab": {
+    "intro": "Books suggested by readers. Add a suitable one to the vote (you can correct the form, e.g. enter an ISBN for the cover), dismiss an unsuitable one. The reader sees the status on the \"My books\" page.",
+    "loadFailed": "Could not load suggestions",
+    "empty": "No suggestions yet.",
+    "suggestion": "Suggestion",
+    "suggestedBy": "Suggested by",
+    "suggestedOn": "Submitted",
+    "status": "Status",
+    "add": "Add to the vote",
+    "addTitle": "Add the suggestion to the vote",
+    "dismiss": "Dismiss",
+    "addedMessage": "\"{{title}}\" added to the vote.",
+    "dismissAction": {
+      "title": "Dismiss the suggestion?",
+      "body": "The suggestion \"{{title}}\" will be dismissed. The reader will see the status \"Dismissed\".",
+      "confirmLabel": "Dismiss"
+    }
+  },
+  "usersTab": {
+    "intro": "Users appear when they first sign in and get the reader role. Here an administrator grants the librarian or administrator role. You cannot change your own role.",
+    "search": "Search by name or email",
+    "loadFailed": "Could not load users",
+    "empty": "No users found.",
+    "name": "Name",
+    "email": "Email",
+    "role": "Role",
+    "roleOf": "Role of {{name}}",
+    "saved": "{{name}} is now: {{role}}.",
+    "failed": "Failed"
+  },
+  "wishlistItemModal": {
+    "isbn": "ISBN",
+    "isbnHint": "On save, the cover is downloaded by ISBN. Without an ISBN the book is shown without a cover.",
+    "lookup": "Fill in from ISBN",
+    "isbnInvalid": "An ISBN has 10 or 13 digits (hyphens don't matter).",
+    "bookTitle": "Title",
+    "author": "Author",
+    "note": "Note for staff",
+    "titleRequired": "Enter a title.",
+    "authorRequired": "Enter an author.",
+    "cancel": "Cancel",
+    "close": "Close",
+    "failed": "Failed"
+  },
+  "wishlistTab": {
+    "intro": "Books readers vote for. An added book joins this month's vote right away. Mark the winning book \"Ordered\", and \"In library\" once it arrives.",
+    "add": "Add a book",
+    "addTitle": "New wishlist book",
+    "editTitle": "Edit wishlist book",
+    "save": "Save",
+    "loadFailed": "Could not load the wishlist",
+    "empty": "The list is empty. Add a book or take in a reader's suggestion.",
+    "book": "Book",
+    "status": "Status",
+    "votes": "Votes this month",
+    "added": "Added",
+    "edit": "Edit",
+    "delete": "Delete",
+    "order": "Ordered",
+    "inLibrary": "In library",
+    "toCatalog": "View in catalog",
+    "addedMessage": "\"{{title}}\" added to the vote.",
+    "savedMessage": "\"{{title}}\" saved.",
+    "deleteAction": {
+      "title": "Delete the book?",
+      "body": "\"{{title}}\" will be removed from the list. Only a book nobody voted for can be deleted.",
+      "confirmLabel": "Delete"
+    },
+    "orderAction": {
+      "title": "Mark as ordered?",
+      "body": "\"{{title}}\" will be marked as ordered. The status cannot be changed back.",
+      "confirmLabel": "Mark as ordered"
+    }
+  },
+  "bookDetailsPage": {
+    "back": "Catalog",
+    "loadFailed": "Could not load the book",
+    "notFound": "Book not found",
+    "notFoundHint": "The catalog has no such book.",
+    "details": "Details",
+    "edit": "Edit book",
+    "language": "Language",
+    "year": "Published",
+    "isbn": "ISBN"
+  },
+  "branchCopiesList": {
+    "title": "Copies",
+    "none": "The library has no copies of this book.",
+    "free": "{{free}} of {{total}} free",
+    "noneFree": "All {{total}} taken",
+    "yourBranch": "Your branch"
+  },
+  "holdAction": {
+    "reserve": "Reserve",
+    "joinQueue": "Join the queue",
+    "reserved": "Book reserved",
+    "reservedAt": "{{branch}}, pick it up by {{date}} inclusive.",
+    "queued": "You are in the queue",
+    "queuedAt": "{{branch}}, place in the queue: {{position}}.",
+    "borrowed": "Book borrowed",
+    "overdue": "Your book is overdue",
+    "dueAt": "{{branch}}, return by {{date}}.",
+    "myBooks": "My books",
+    "mineFailed": "Could not check your books",
+    "failed": "Failed"
+  },
+  "qrLabelsButton": {
+    "open": "QR labels",
+    "title": "Print QR labels",
+    "hint": "Choose the branches whose copies need labels.",
+    "copies": "{{n}} copies",
+    "cancel": "Cancel",
+    "generate": "Generate",
+    "close": "Close"
+  },
+  "bookCard": {
+    "free": "Free: {{count}}",
+    "none": "None free"
+  },
+  "catalogPage": {
+    "title": "Catalog",
+    "language": "Language",
+    "allLanguages": "All languages",
+    "availableOnly": "Free only",
+    "sort": "Sort",
+    "loadFailed": "Could not load books",
+    "empty": "No books found.",
+    "found": "Books found: {{count}}",
+    "sortBy": {
+      "Title": "By title",
+      "Author": "By author",
+      "Newest": "Newest"
+    }
+  },
+  "dashboardPage": {
+    "title": "Home",
+    "loadFailed": "Could not load the home page",
+    "retry": "Try again",
+    "borrowed": "Borrowed now",
+    "dueSoon": "Due within 3 days",
+    "readThisYear": "Read this year",
+    "vsLastYear": "{{diff}} compared with this time last year",
+    "library": "Library",
+    "activeLoans": "Active loans",
+    "overdue": "Overdue",
+    "pendingReturns": "Awaiting confirmation",
+    "reservationsWaiting": "Awaiting pickup",
+    "vsLastYearSame": "Same as this time last year"
+  },
+  "dueBanner": {
+    "overdueTitle": "Your book is overdue",
+    "overdueTitleMany": "Overdue books: {{count}}",
+    "overdue": "\"{{title}}\" is {{daysLate}} days late. Until you return it, you cannot borrow or reserve.",
+    "overdueToday": "\"{{title}}\" was due already. Until you return it, you cannot borrow or reserve.",
+    "dueTitle": "Return date is near",
+    "due": "\"{{title}}\" is due in {{daysLeft}} days.",
+    "dueToday": "\"{{title}}\" is due today.",
+    "myBooks": "My books"
+  },
+  "myLoansCard": {
+    "title": "My loans",
+    "all": "All my books",
+    "loadFailed": "Could not load loans",
+    "empty": "You have no borrowed books right now.",
+    "toCatalog": "Find books in the catalog",
+    "returnBy": "Return by {{date}}",
+    "overdue": "Overdue"
+  },
+  "readingCharts": {
+    "perMonth": "Books read",
+    "perMonthHint": "Returned books over the last 12 months",
+    "categories": "Favourite categories",
+    "categoriesHint": "Loans over the last 12 months",
+    "books": "Books",
+    "empty": "Reading statistics appear once you borrow and return your first book."
+  },
+  "labelsPage": {
+    "back": "Back to the book",
+    "title": "QR labels",
+    "count": "{{n}} labels",
+    "hint": "Print on A4 paper without scaling (100%).",
+    "print": "Print",
+    "loadFailed": "Could not load copies",
+    "empty": "The chosen branches have no copies.",
+    "notFound": "Book not found"
+  },
+  "myBooksPage": {
+    "title": "My books",
+    "loadFailed": "Could not load your books",
+    "empty": "You have no borrowed or reserved books and are not in any queue.",
+    "toCatalog": "Find books in the catalog",
+    "book": "Book",
+    "branch": "Branch",
+    "status": "Status",
+    "pickUpBy": "Pick up by",
+    "returnBy": "Return by",
+    "borrowed": "Borrowed",
+    "overdue": "Overdue",
+    "returnPending": "Returned, awaiting confirmation",
+    "reserved": "Reserved",
+    "queued": "In queue: {{position}}",
+    "extensionsLeft": "Extensions left: {{count}}",
+    "extend": "Extend",
+    "extendFailed": "Could not extend",
+    "cancel": "Cancel",
+    "leave": "Leave the queue"
+  },
+  "mySuggestions": {
+    "title": "My suggestions",
+    "suggest": "Suggest a book",
+    "loadFailed": "Could not load suggestions",
+    "empty": "You haven't suggested anything yet. Missing a book? Suggest it: librarians can add it to the vote.",
+    "book": "Book",
+    "suggestedOn": "Suggested",
+    "status": "Status"
+  },
+  "markLostModal": {
+    "title": "Mark as lost?",
+    "body": "\"{{title}}\" ({{code}}) will be marked lost and taken out of circulation. If the book turns up later, it can be put back into circulation.",
+    "confirm": "Mark as lost",
+    "back": "Go back",
+    "close": "Close",
+    "failed": "Failed"
+  },
+  "overdueSection": {
+    "title": "Overdue books",
+    "intro": "Loans past their due date with the book not returned. If the reader will not return the book, mark it lost: the loan is closed and the reader can borrow again.",
+    "loadFailed": "Could not load overdue loans",
+    "empty": "No overdue loans.",
+    "book": "Book",
+    "code": "Code",
+    "reader": "Reader",
+    "branch": "Branch",
+    "dueAt": "Was due",
+    "lost": "Mark as lost"
+  },
+  "returnsPage": {
+    "title": "Returns",
+    "intro": "Take the book from the return spot and scan its QR code. Mismatches are returns not confirmed within 5 days: if the book is not on the shelf, mark it lost.",
+    "scan": "Scan to confirm",
+    "closeScanner": "Stop scanning",
+    "loadFailed": "Could not load returns",
+    "failed": "Failed",
+    "empty": "No returns awaiting confirmation.",
+    "confirmed": "Return confirmed: \"{{title}}\".",
+    "confirmedUnknown": "Return confirmed.",
+    "book": "Book",
+    "code": "Code",
+    "reader": "Reader",
+    "branch": "Branch",
+    "returnedAt": "Returned",
+    "mismatch": "Mismatch",
+    "confirm": "Confirm",
+    "lost": "Lost"
+  },
+  "scanPage": {
+    "title": "Scan QR",
+    "intro": "Scan the QR code on the book's label to borrow or return it.",
+    "failed": "Failed",
+    "branch": "Branch",
+    "returnTo": "Return to",
+    "borrow": "Borrow",
+    "return": "Return",
+    "scanAnother": "Scan another",
+    "borrowed": "Book borrowed",
+    "dueBy": "Return by {{dueAt}}.",
+    "returned": "Book returned",
+    "returnedBody": "Put the book in the return spot. A librarian will confirm the return; until then you are responsible for the book.",
+    "unavailable": {
+      "Reserved": "This copy is reserved for another reader.",
+      "Borrowed": "This copy is on loan to another reader.",
+      "Overdue": "This copy is on loan to another reader.",
+      "ReturnPending": "This copy was returned and is awaiting a librarian's confirmation.",
+      "Lost": "This copy is marked as lost. Please ask a librarian."
+    }
+  },
+  "votingPage": {
+    "title": "Voting: {{month}}",
+    "rules": "You have one vote in this round; you can change it until {{end}} inclusive. The book with the most votes wins; on a tie, the one suggested earlier.",
+    "closed": "Voting for this month is over, results coming soon.",
+    "loadFailed": "Could not load the vote",
+    "voteFailed": "Could not vote",
+    "empty": "There is nothing to vote for right now. Missing a book? Suggest it.",
+    "suggest": "Suggest a book",
+    "suggested": "Thank you! Librarians will review the suggestion \"{{title}}\". You will see its status on the \"My books\" page.",
+    "book": "Book",
+    "votes": "Votes",
+    "info": "Details",
+    "proposed": "Suggested {{date}}",
+    "myVote": "Your vote",
+    "vote": "Vote",
+    "winners": "Winners of earlier rounds",
+    "round": "Round",
+    "status": "Status",
+    "toCatalog": "View in catalog"
+  },
+  "confirmHoldModal": {
+    "reservation": {
+      "title": "Cancel the reservation?",
+      "body": "The reserved copy of \"{{title}}\" will go to the next reader in the queue or become free again.",
+      "confirm": "Cancel reservation"
+    },
+    "queue": {
+      "title": "Leave the queue?",
+      "body": "You will lose your place in the queue for \"{{title}}\". If you join again, you go to the end.",
+      "confirm": "Leave the queue"
+    },
+    "back": "Go back",
+    "close": "Close",
+    "failed": "Failed"
   }
 }

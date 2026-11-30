@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { useLocalized } from '../../i18n/useLocalized.ts'
 import {
   Alert,
   Button,
@@ -25,35 +27,11 @@ import ConfirmActionModal from './ConfirmActionModal.tsx'
 import type { ConfirmAction } from './ConfirmActionModal.tsx'
 import classes from './AdminPage.module.css'
 
-const text = {
-  intro:
-    'Kategorijos, pagal kurias skaitytojai filtruoja katalogą. Kiekviena knyga priklauso vienai kategorijai. Ištrinti galima tik kategoriją be knygų.',
-  add: 'Nauja kategorija',
-  addTitle: 'Nauja kategorija',
-  editTitle: 'Redaguoti kategoriją',
-  save: 'Išsaugoti',
-  cancel: 'Atšaukti',
-  close: 'Uždaryti',
-  failed: 'Nepavyko',
-  loadFailed: 'Nepavyko įkelti kategorijų',
-  empty: 'Kategorijų dar nėra.',
-  nameLt: 'Pavadinimas lietuviškai',
-  nameEn: 'Pavadinimas angliškai',
-  books: 'Knygų',
-  edit: 'Redaguoti',
-  delete: 'Ištrinti',
-  required: 'Įveskite pavadinimą.',
-  deleteAction: (name: string): Omit<ConfirmAction, 'run'> => ({
-    title: 'Ištrinti kategoriją?',
-    body: `Kategorija „${name}“ bus pašalinta.`,
-    confirmLabel: 'Ištrinti',
-    color: 'red',
-  }),
-}
-
 type Editing = { category: AdminCategory | null; key: number }
 
 function CategoriesTab() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'categoriesTab' })
+  const localized = useLocalized()
   const { data, error, setData, reload } = useApiData(
     (signal) => getAdminCategories(signal),
     [],
@@ -90,7 +68,7 @@ function CategoriesTab() {
   let content
   if (error) {
     content = (
-      <Alert color="red" title={text.loadFailed}>
+      <Alert color="red" title={t('loadFailed')}>
         {error.message}
       </Alert>
     )
@@ -101,16 +79,16 @@ function CategoriesTab() {
       </Center>
     )
   } else if (data.length === 0) {
-    content = <Text c="dimmed">{text.empty}</Text>
+    content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
       <Table.ScrollContainer minWidth={600}>
         <Table verticalSpacing="sm" className={classes.table}>
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>{text.nameLt}</Table.Th>
-              <Table.Th>{text.nameEn}</Table.Th>
-              <Table.Th>{text.books}</Table.Th>
+              <Table.Th>{t('nameLt')}</Table.Th>
+              <Table.Th>{t('nameEn')}</Table.Th>
+              <Table.Th>{t('books')}</Table.Th>
               <Table.Th />
             </Table.Tr>
           </Table.Thead>
@@ -127,7 +105,7 @@ function CategoriesTab() {
                       variant="default"
                       onClick={() => openForm(category)}
                     >
-                      {text.edit}
+                      {t('edit')}
                     </Button>
                     {category.bookCount === 0 && (
                       <Button
@@ -136,14 +114,19 @@ function CategoriesTab() {
                         color="red"
                         onClick={() => {
                           setAction({
-                            ...text.deleteAction(category.nameLt),
+                            title: t('deleteAction.title'),
+                            body: t('deleteAction.body', {
+                              name: localized(category.nameLt, category.nameEn),
+                            }),
+                            confirmLabel: t('deleteAction.confirmLabel'),
+                            color: 'red',
                             run: () => deleteCategory(category.id),
                             key: `delete-${category.id}`,
                           })
                           confirm.open()
                         }}
                       >
-                        {text.delete}
+                        {t('delete')}
                       </Button>
                     )}
                   </Group>
@@ -160,9 +143,9 @@ function CategoriesTab() {
     <>
       <Group justify="space-between" align="flex-start" mb="lg">
         <Text c="dimmed" className={classes.intro}>
-          {text.intro}
+          {t('intro')}
         </Text>
-        <Button onClick={() => openForm(null)}>{text.add}</Button>
+        <Button onClick={() => openForm(null)}>{t('add')}</Button>
       </Group>
       {content}
       <CategoryModal
@@ -201,6 +184,7 @@ function CategoryModal({
   onSave,
   onClose,
 }: CategoryModalProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'categoriesTab' })
   const [nameLt, setNameLt] = useState(category?.nameLt ?? '')
   const [nameEn, setNameEn] = useState(category?.nameEn ?? '')
   const [errors, setErrors] = useState<Record<string, string>>({})
@@ -211,10 +195,10 @@ function CategoryModal({
     event.preventDefault()
     const found: Record<string, string> = {}
     if (!nameLt.trim()) {
-      found.nameLt = text.required
+      found.nameLt = t('required')
     }
     if (!nameEn.trim()) {
-      found.nameEn = text.required
+      found.nameEn = t('required')
     }
     setErrors(found)
     if (Object.keys(found).length > 0) {
@@ -235,15 +219,15 @@ function CategoryModal({
     <Modal
       opened={opened}
       onClose={() => !busy && onClose()}
-      title={category ? text.editTitle : text.addTitle}
+      title={category ? t('editTitle') : t('addTitle')}
       centered
-      closeButtonProps={{ 'aria-label': text.close, disabled: busy }}
+      closeButtonProps={{ 'aria-label': t('close'), disabled: busy }}
     >
       <form onSubmit={handleSubmit} noValidate>
         <Stack>
           {/* Limits match SaveCategoryRequest in the backend. */}
           <TextInput
-            label={text.nameLt}
+            label={t('nameLt')}
             required
             maxLength={100}
             value={nameLt}
@@ -251,7 +235,7 @@ function CategoryModal({
             onChange={(e) => setNameLt(e.currentTarget.value)}
           />
           <TextInput
-            label={text.nameEn}
+            label={t('nameEn')}
             required
             maxLength={100}
             value={nameEn}
@@ -259,16 +243,16 @@ function CategoryModal({
             onChange={(e) => setNameEn(e.currentTarget.value)}
           />
           {error && (
-            <Alert color="red" title={text.failed}>
+            <Alert color="red" title={t('failed')}>
               {error}
             </Alert>
           )}
           <Group justify="flex-end">
             <Button variant="default" onClick={onClose} disabled={busy}>
-              {text.cancel}
+              {t('cancel')}
             </Button>
             <Button type="submit" loading={busy}>
-              {category ? text.save : text.add}
+              {category ? t('save') : t('add')}
             </Button>
           </Group>
         </Stack>

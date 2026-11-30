@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Alert,
   Anchor,
@@ -18,38 +19,18 @@ import { getCurrentRound, getWinners, vote } from '../../api/voting.ts'
 import type { VotingRound, VotingWinner } from '../../api/voting.ts'
 import BookCover from '../../components/BookCover.tsx'
 import { formatDate } from '../../components/formatDateTime.ts'
-import { wishlistStatusLabels } from '../../components/statusLabels.ts'
+import { wishlistStatusColors } from '../../components/statusColors.ts'
+import { useLabels } from '../../i18n/useLabels.ts'
 import SuggestBookModal from '../../components/SuggestBookModal.tsx'
 import { useApiData } from '../../hooks/useApiData.ts'
 import { roundEnd, roundTitle, withVote } from './round.ts'
 import classes from './VotingPage.module.css'
 
-const text = {
-  title: (month: string) => `Balsavimas: ${roundTitle(month)}`,
-  rules: (month: string) =>
-    `Turite vieną balsą šiame rate; jį galite pakeisti iki ${roundEnd(month)} imtinai. Laimi daugiausiai balsų surinkusi knyga, o lygiųjų atveju – anksčiau pasiūlyta.`,
-  closed: 'Balsavimas šiam mėnesiui baigtas, rezultatai netrukus.',
-  loadFailed: 'Nepavyko įkelti balsavimo',
-  voteFailed: 'Nepavyko balsuoti',
-  empty: 'Šiuo metu balsuoti nėra už ką. Trūksta knygos? Pasiūlykite ją.',
-  suggest: 'Pasiūlyti knygą',
-  suggested: (title: string) =>
-    `Ačiū! Pasiūlymą „${title}“ peržiūrės bibliotekininkai. Jo būseną matysite puslapyje „Mano knygos“.`,
-  book: 'Knyga',
-  votes: 'Balsai',
-  info: 'Informacija',
-  proposed: (date: string) => `Pasiūlyta ${date}`,
-  myVote: 'Jūsų balsas',
-  vote: 'Balsuoti',
-  winners: 'Ankstesnių ratų laimėtojai',
-  round: 'Ratas',
-  status: 'Būsena',
-  toCatalog: 'Žiūrėti kataloge',
-}
-
 type VotingData = { round: VotingRound; winners: VotingWinner[] }
 
 function VotingPage() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'votingPage' })
+  const labels = useLabels()
   const { data, error, setData, reload } = useApiData<VotingData>(
     async (signal) => {
       const [round, winners] = await Promise.all([
@@ -87,7 +68,7 @@ function VotingPage() {
 
   if (error) {
     return (
-      <Alert color="red" title={text.loadFailed}>
+      <Alert color="red" title={t('loadFailed')}>
         {error.message}
       </Alert>
     )
@@ -104,13 +85,15 @@ function VotingPage() {
   return (
     <>
       <Group justify="space-between" align="flex-start" mb="xs">
-        <Title order={1}>{text.title(round.month)}</Title>
+        <Title order={1}>
+          {t('title', { month: roundTitle(round.month) })}
+        </Title>
         <Button variant="outline" onClick={suggest.open}>
-          {text.suggest}
+          {t('suggest')}
         </Button>
       </Group>
       <Text c="dimmed" mb="xl">
-        {text.rules(round.month)}
+        {t('rules', { end: roundEnd(round.month) })}
       </Text>
 
       {suggestedTitle && (
@@ -120,30 +103,30 @@ function VotingPage() {
           withCloseButton
           onClose={() => setSuggestedTitle(null)}
         >
-          {text.suggested(suggestedTitle)}
+          {t('suggested', { title: suggestedTitle })}
         </Alert>
       )}
       {!round.isOpen && (
         <Alert color="yellow" mb="md">
-          {text.closed}
+          {t('closed')}
         </Alert>
       )}
       {voteError && (
-        <Alert color="red" title={text.voteFailed} mb="md">
+        <Alert color="red" title={t('voteFailed')} mb="md">
           {voteError}
         </Alert>
       )}
 
       {round.items.length === 0 ? (
-        <Text c="dimmed">{text.empty}</Text>
+        <Text c="dimmed">{t('empty')}</Text>
       ) : (
         <Table.ScrollContainer minWidth={640}>
           <Table verticalSpacing="md" className={classes.table}>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>{text.book}</Table.Th>
-                <Table.Th>{text.votes}</Table.Th>
-                <Table.Th>{text.info}</Table.Th>
+                <Table.Th>{t('book')}</Table.Th>
+                <Table.Th>{t('votes')}</Table.Th>
+                <Table.Th>{t('info')}</Table.Th>
                 <Table.Th />
               </Table.Tr>
             </Table.Thead>
@@ -168,13 +151,13 @@ function VotingPage() {
                     </Table.Td>
                     <Table.Td className={classes.votes}>{item.votes}</Table.Td>
                     <Table.Td>
-                      {text.proposed(formatDate(item.createdAt))}
-                      {mine && ` · ${text.myVote.toLowerCase()}`}
+                      {t('proposed', { date: formatDate(item.createdAt) })}
+                      {mine && ` · ${t('myVote').toLowerCase()}`}
                     </Table.Td>
                     <Table.Td className={classes.actions}>
                       {mine ? (
                         <Badge color="green" variant="light">
-                          {text.myVote}
+                          {t('myVote')}
                         </Badge>
                       ) : (
                         round.isOpen && (
@@ -186,7 +169,7 @@ function VotingPage() {
                             disabled={votingId !== null}
                             onClick={() => handleVote(item.id)}
                           >
-                            {text.vote}
+                            {t('vote')}
                           </Button>
                         )
                       )}
@@ -202,15 +185,15 @@ function VotingPage() {
       {winners.length > 0 && (
         <>
           <Title order={2} mt={48} mb="md">
-            {text.winners}
+            {t('winners')}
           </Title>
           <Table.ScrollContainer minWidth={640}>
             <Table verticalSpacing="md" className={classes.table}>
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th>{text.round}</Table.Th>
-                  <Table.Th>{text.book}</Table.Th>
-                  <Table.Th>{text.status}</Table.Th>
+                  <Table.Th>{t('round')}</Table.Th>
+                  <Table.Th>{t('book')}</Table.Th>
+                  <Table.Th>{t('status')}</Table.Th>
                 </Table.Tr>
               </Table.Thead>
               <Table.Tbody>
@@ -233,10 +216,10 @@ function VotingPage() {
                     </Table.Td>
                     <Table.Td>
                       <Badge
-                        color={wishlistStatusLabels[winner.status].color}
+                        color={wishlistStatusColors[winner.status]}
                         variant="light"
                       >
-                        {wishlistStatusLabels[winner.status].label}
+                        {labels.wishlistStatus(winner.status)}
                       </Badge>
                       {winner.bookId !== null && (
                         <Anchor
@@ -246,7 +229,7 @@ function VotingPage() {
                           display="block"
                           mt={4}
                         >
-                          {text.toCatalog}
+                          {t('toCatalog')}
                         </Anchor>
                       )}
                     </Table.Td>

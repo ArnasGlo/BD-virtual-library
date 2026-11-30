@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { useLocalized } from '../../i18n/useLocalized.ts'
 import {
   Alert,
   Button,
@@ -15,10 +17,11 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { lookupIsbn } from '../../api/adminBooks.ts'
 import type { AdminBook, BookInput, CoverSource } from '../../api/adminBooks.ts'
+import { bookLanguages } from '../../components/bookLanguages.ts'
 import type { BookLanguage } from '../../api/books.ts'
 import type { Category } from '../../api/categories.ts'
 import BookCover from '../../components/BookCover.tsx'
-import { languageLabels } from '../../components/languageLabels.ts'
+import { useLabels } from '../../i18n/useLabels.ts'
 import { cleanIsbn, isIsbn } from './isbn.ts'
 import classes from './AdminPage.module.css'
 
@@ -26,39 +29,7 @@ import classes from './AdminPage.module.css'
 const maxCoverBytes = 2 * 1024 * 1024
 const coverTypes = ['image/jpeg', 'image/png', 'image/webp']
 
-const text = {
-  isbn: 'ISBN',
-  lookup: 'Užpildyti pagal ISBN',
-  isbnInvalid: 'ISBN turi būti 10 arba 13 skaitmenų (brūkšneliai nesvarbūs).',
-  bookTitle: 'Pavadinimas',
-  author: 'Autorius',
-  year: 'Leidimo metai',
-  language: 'Kalba',
-  category: 'Kategorija',
-  description: 'Aprašymas',
-  cover: 'Viršelis',
-  coverKeep: 'Palikti dabartinį',
-  coverIsbn: 'Iš Google Books',
-  coverFile: 'Įkelti failą',
-  coverUrl: 'Nuoroda',
-  coverIsbnHint:
-    'Išsaugant viršelis atsisiunčiamas iš Google Books pagal ISBN ir laikomas sistemoje.',
-  coverFileLabel: 'Paveikslėlis (JPG, PNG arba WebP, iki 2 MB)',
-  coverUrlLabel: 'Viršelio nuoroda (https://…)',
-  titleRequired: 'Įveskite pavadinimą.',
-  authorRequired: 'Įveskite autorių.',
-  yearInvalid: 'Metai turi būti tarp 1000 ir 2100.',
-  categoryRequired: 'Pasirinkite kategoriją.',
-  coverIsbnNeeded: 'Viršeliui iš Google Books reikia ISBN.',
-  coverFileNeeded: 'Pasirinkite paveikslėlį.',
-  coverFileInvalid: 'Paveikslėlis turi būti JPG, PNG arba WebP, iki 2 MB.',
-  coverUrlInvalid: 'Nuoroda turi prasidėti https://.',
-  failed: 'Nepavyko',
-}
-
 type CoverKind = CoverSource['kind']
-
-const languages: BookLanguage[] = ['Lt', 'En', 'Other']
 
 type BookFormProps = {
   // The book being edited; null for a new one.
@@ -71,6 +42,9 @@ type BookFormProps = {
 
 // The page keys it per book, so the fields start from the saved values.
 function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'bookForm' })
+  const labels = useLabels()
+  const localized = useLocalized()
   const [isbn, setIsbn] = useState(book?.isbn ?? '')
   const [title, setTitle] = useState(book?.title ?? '')
   const [author, setAuthor] = useState(book?.author ?? '')
@@ -114,7 +88,7 @@ function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
   async function handleLookup() {
     const cleaned = cleanIsbn(isbn)
     if (!isIsbn(cleaned)) {
-      setErrors((e) => ({ ...e, isbn: text.isbnInvalid }))
+      setErrors((e) => ({ ...e, isbn: t('isbnInvalid') }))
       return
     }
     setLookingUp(true)
@@ -145,32 +119,32 @@ function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
   function validate(cleanedIsbn: string) {
     const found: Record<string, string> = {}
     if (cleanedIsbn && !isIsbn(cleanedIsbn)) {
-      found.isbn = text.isbnInvalid
+      found.isbn = t('isbnInvalid')
     }
     if (!title.trim()) {
-      found.title = text.titleRequired
+      found.title = t('titleRequired')
     }
     if (!author.trim()) {
-      found.author = text.authorRequired
+      found.author = t('authorRequired')
     }
     if (year !== '' && (Number(year) < 1000 || Number(year) > 2100)) {
-      found.year = text.yearInvalid
+      found.year = t('yearInvalid')
     }
     if (!categoryId) {
-      found.category = text.categoryRequired
+      found.category = t('categoryRequired')
     }
     if (coverKind === 'isbn' && !isIsbn(cleanedIsbn)) {
-      found.cover = text.coverIsbnNeeded
+      found.cover = t('coverIsbnNeeded')
     } else if (coverKind === 'file' && !coverFile) {
-      found.cover = text.coverFileNeeded
+      found.cover = t('coverFileNeeded')
     } else if (
       coverKind === 'file' &&
       coverFile &&
       (coverFile.size > maxCoverBytes || !coverTypes.includes(coverFile.type))
     ) {
-      found.cover = text.coverFileInvalid
+      found.cover = t('coverFileInvalid')
     } else if (coverKind === 'url' && !coverUrl.trim().startsWith('https://')) {
-      found.cover = text.coverUrlInvalid
+      found.cover = t('coverUrlInvalid')
     }
     return found
   }
@@ -218,10 +192,10 @@ function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
   }
 
   const coverOptions = [
-    ...(book ? [{ value: 'keep', label: text.coverKeep }] : []),
-    { value: 'isbn', label: text.coverIsbn },
-    { value: 'file', label: text.coverFile },
-    { value: 'url', label: text.coverUrl },
+    ...(book ? [{ value: 'keep', label: t('coverKeep') }] : []),
+    { value: 'isbn', label: t('coverIsbn') },
+    { value: 'file', label: t('coverFile') },
+    { value: 'url', label: t('coverUrl') },
   ]
   const preview = {
     keep: book?.coverUrl ?? null,
@@ -235,7 +209,7 @@ function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
       <Stack>
         <Group align="flex-end" wrap="nowrap">
           <TextInput
-            label={text.isbn}
+            label={t('isbn')}
             flex={1}
             maw={320}
             maxLength={20}
@@ -252,7 +226,7 @@ function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
             disabled={busy || !isbn.trim()}
             onClick={handleLookup}
           >
-            {text.lookup}
+            {t('lookup')}
           </Button>
         </Group>
         {lookupError && (
@@ -262,7 +236,7 @@ function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
         )}
         {/* Limits match SaveBookRequest in the backend. */}
         <TextInput
-          label={text.bookTitle}
+          label={t('bookTitle')}
           required
           maxLength={300}
           value={title}
@@ -273,7 +247,7 @@ function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
           }}
         />
         <TextInput
-          label={text.author}
+          label={t('author')}
           required
           maxLength={300}
           value={author}
@@ -285,7 +259,7 @@ function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
         />
         <Group grow align="flex-start">
           <NumberInput
-            label={text.year}
+            label={t('year')}
             min={1000}
             max={2100}
             allowDecimal={false}
@@ -298,23 +272,23 @@ function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
             }}
           />
           <Select
-            label={text.language}
+            label={t('language')}
             required
             allowDeselect={false}
-            data={languages.map((l) => ({
+            data={bookLanguages.map((l) => ({
               value: l,
-              label: languageLabels[l],
+              label: labels.bookLanguage(l),
             }))}
             value={language}
             onChange={(value) => value && setLanguage(value as BookLanguage)}
           />
           <Select
-            label={text.category}
+            label={t('category')}
             required
             searchable
             data={categories.map((c) => ({
               value: String(c.id),
-              label: c.nameLt,
+              label: localized(c.nameLt, c.nameEn),
             }))}
             value={categoryId}
             error={errors.category}
@@ -325,7 +299,7 @@ function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
           />
         </Group>
         <Textarea
-          label={text.description}
+          label={t('description')}
           maxLength={2000}
           rows={4}
           value={description}
@@ -333,7 +307,7 @@ function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
         />
         <Stack gap="xs">
           <Text size="sm" fw={500}>
-            {text.cover}
+            {t('cover')}
           </Text>
           <Group align="flex-start" wrap="nowrap">
             <Stack flex={1} gap="xs">
@@ -347,12 +321,12 @@ function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
               />
               {coverKind === 'isbn' && (
                 <Text size="xs" c="dimmed">
-                  {text.coverIsbnHint}
+                  {t('coverIsbnHint')}
                 </Text>
               )}
               {coverKind === 'file' && (
                 <FileInput
-                  label={text.coverFileLabel}
+                  label={t('coverFileLabel')}
                   accept={coverTypes.join(',')}
                   clearable
                   value={coverFile}
@@ -361,7 +335,7 @@ function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
               )}
               {coverKind === 'url' && (
                 <TextInput
-                  label={text.coverUrlLabel}
+                  label={t('coverUrlLabel')}
                   maxLength={500}
                   value={coverUrl}
                   onChange={(e) => {
@@ -380,7 +354,7 @@ function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
           </Group>
         </Stack>
         {error && (
-          <Alert color="red" title={text.failed}>
+          <Alert color="red" title={t('failed')}>
             {error}
           </Alert>
         )}

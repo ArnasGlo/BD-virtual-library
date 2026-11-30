@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Alert,
   Button,
@@ -18,20 +19,6 @@ import { getBooks } from '../../api/books.ts'
 import { ApiError } from '../../api/client.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 
-const text = {
-  title: 'Knyga jau bibliotekoje',
-  intro: (title: string) =>
-    `Pasirinkite katalogo knygą, kuriai priklauso nupirkta „${title}“. Balsavusieji matys nuorodą į ją.`,
-  search: 'Ieškoti kataloge',
-  noBooks:
-    'Kataloge tokios knygos nėra. Pirmiausia ją pridėkite prie katalogo.',
-  loadFailed: 'Nepavyko įkelti knygų',
-  confirm: 'Pažymėti „Bibliotekoje“',
-  back: 'Grįžti',
-  close: 'Uždaryti',
-  failed: 'Nepavyko',
-}
-
 const resultCount = 10
 
 type InLibraryModalProps = {
@@ -50,6 +37,7 @@ function InLibraryModal({
   onDone,
   onOutdated,
 }: InLibraryModalProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'inLibraryModal' })
   const [search, setSearch] = useState(item?.title ?? '')
   const [debouncedSearch] = useDebouncedValue(search.trim(), 300)
   const { data: books, error: loadError } = useApiData(
@@ -89,7 +77,7 @@ function InLibraryModal({
   let results
   if (loadError) {
     results = (
-      <Alert color="red" title={text.loadFailed}>
+      <Alert color="red" title={t('loadFailed')}>
         {loadError.message}
       </Alert>
     )
@@ -100,7 +88,7 @@ function InLibraryModal({
       </Center>
     )
   } else if (books.items.length === 0) {
-    results = <Text c="dimmed">{text.noBooks}</Text>
+    results = <Text c="dimmed">{t('noBooks')}</Text>
   } else {
     results = (
       <Radio.Group value={bookId} onChange={setBookId}>
@@ -121,16 +109,16 @@ function InLibraryModal({
     <Modal
       opened={opened}
       onClose={handleClose}
-      title={text.title}
+      title={t('title')}
       centered
       size="lg"
-      closeButtonProps={{ 'aria-label': text.close, disabled: busy }}
+      closeButtonProps={{ 'aria-label': t('close'), disabled: busy }}
     >
       {item && (
         <Stack>
-          <Text size="sm">{text.intro(item.title)}</Text>
+          <Text size="sm">{t('intro', { title: item.title })}</Text>
           <TextInput
-            label={text.search}
+            label={t('search')}
             value={search}
             onChange={(e) => {
               setSearch(e.currentTarget.value)
@@ -139,20 +127,20 @@ function InLibraryModal({
           />
           {results}
           {error && (
-            <Alert color="red" title={text.failed}>
+            <Alert color="red" title={t('failed')}>
               {error}
             </Alert>
           )}
           <Group justify="flex-end">
             <Button variant="default" onClick={handleClose} disabled={busy}>
-              {text.back}
+              {t('back')}
             </Button>
             <Button
               loading={busy}
               disabled={bookId === null}
               onClick={() => handleConfirm(item, Number(bookId))}
             >
-              {text.confirm}
+              {t('confirm')}
             </Button>
           </Group>
         </Stack>

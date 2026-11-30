@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Alert,
   Group,
@@ -11,41 +12,25 @@ import {
 } from '@mantine/core'
 import { useSearchParams } from 'react-router'
 import { getBooks } from '../../api/books.ts'
-import type { BookLanguage, BookSort } from '../../api/books.ts'
-import { languageLabels } from '../../components/languageLabels.ts'
+import { bookLanguages } from '../../components/bookLanguages.ts'
+import type { BookSort } from '../../api/books.ts'
+import { useLabels } from '../../i18n/useLabels.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import { useSelectedBranch } from '../../hooks/useSelectedBranch.ts'
 import BookCard from './BookCard.tsx'
 import classes from './CatalogPage.module.css'
 
-const text = {
-  title: 'Katalogas',
-  language: 'Kalba',
-  allLanguages: 'Visos kalbos',
-  availableOnly: 'Tik laisvos',
-  sort: 'Rikiuoti',
-  loadFailed: 'Nepavyko įkelti knygų',
-  empty: 'Knygų nerasta.',
-  found: (count: number) => `Rasta knygų: ${count}`,
-}
-
 const pageSize = 24
 
-const sortOptions: { value: BookSort; label: string }[] = [
-  { value: 'Title', label: 'Pagal pavadinimą' },
-  { value: 'Author', label: 'Pagal autorių' },
-  { value: 'Newest', label: 'Naujausios' },
-]
-
-const languages = Object.keys(languageLabels) as BookLanguage[]
+const sortOptions: BookSort[] = ['Title', 'Author', 'Newest']
 
 // URL values are typed by hand, so unknown ones are ignored instead of sent to the API.
 function parseLanguage(value: string | null) {
-  return languages.find((l) => l === value)
+  return bookLanguages.find((l) => l === value)
 }
 
 function parseSort(value: string | null): BookSort {
-  return sortOptions.find((o) => o.value === value)?.value ?? 'Title'
+  return sortOptions.find((o) => o === value) ?? 'Title'
 }
 
 function parsePositiveInt(value: string | null) {
@@ -56,6 +41,8 @@ function parsePositiveInt(value: string | null) {
 // Filters live in the URL so a reload or a shared link shows the same list. The category is picked
 // in the sidebar and the branch in the top bar.
 function CatalogPage() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'catalogPage' })
+  const labels = useLabels()
   const [searchParams, setSearchParams] = useSearchParams()
   const [branchId] = useSelectedBranch()
 
@@ -107,28 +94,31 @@ function CatalogPage() {
 
   return (
     <>
-      <Title order={1}>{text.title}</Title>
+      <Title order={1}>{t('title')}</Title>
 
       <Group className={classes.filters} gap="sm">
         <Select
-          aria-label={text.language}
-          placeholder={text.allLanguages}
-          data={languages.map((l) => ({ value: l, label: languageLabels[l] }))}
+          aria-label={t('language')}
+          placeholder={t('allLanguages')}
+          data={bookLanguages.map((l) => ({
+            value: l,
+            label: labels.bookLanguage(l),
+          }))}
           value={language ?? null}
           onChange={(value) => setFilter('language', value)}
           clearable
           className={classes.select}
         />
         <Switch
-          label={text.availableOnly}
+          label={t('availableOnly')}
           checked={availableOnly}
           onChange={(event) =>
             setFilter('available', event.currentTarget.checked ? 'true' : null)
           }
         />
         <Select
-          aria-label={text.sort}
-          data={sortOptions}
+          aria-label={t('sort')}
+          data={sortOptions.map((o) => ({ value: o, label: t(`sortBy.${o}`) }))}
           value={sort}
           onChange={(value) =>
             setFilter('sort', value === 'Title' ? null : value)
@@ -139,13 +129,13 @@ function CatalogPage() {
       </Group>
 
       {error ? (
-        <Alert color="red" title={text.loadFailed}>
+        <Alert color="red" title={t('loadFailed')}>
           {error.message}
         </Alert>
       ) : !data ? (
         <Loader />
       ) : data.totalCount === 0 ? (
-        <Text c="dimmed">{text.empty}</Text>
+        <Text c="dimmed">{t('empty')}</Text>
       ) : (
         // Old results stay visible, dimmed, while the next page or filter loads.
         <div className={loading ? classes.stale : undefined}>
@@ -160,7 +150,7 @@ function CatalogPage() {
           </SimpleGrid>
           <Group justify="space-between" mt={40}>
             <Text size="sm" fw={600}>
-              {text.found(data.totalCount)}
+              {t('found', { count: data.totalCount })}
             </Text>
             <Pagination
               total={Math.ceil(data.totalCount / pageSize)}

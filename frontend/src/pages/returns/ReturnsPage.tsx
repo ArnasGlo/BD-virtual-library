@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { useLocalized } from '../../i18n/useLocalized.ts'
 import {
   Alert,
   Badge,
@@ -24,29 +26,10 @@ import MarkLostModal from './MarkLostModal.tsx'
 import OverdueSection from './OverdueSection.tsx'
 import classes from './ReturnsPage.module.css'
 
-const text = {
-  title: 'Grąžinimai',
-  intro:
-    'Paimkite knygą iš grąžinimo vietos ir nuskenuokite jos QR kodą. Neatitikimai – grąžinimai, nepatvirtinti per 5 dienas: jei knygos lentynoje nėra, pažymėkite ją prarasta.',
-  scan: 'Skenuoti patvirtinimui',
-  closeScanner: 'Baigti skenuoti',
-  loadFailed: 'Nepavyko įkelti grąžinimų',
-  failed: 'Nepavyko',
-  empty: 'Grąžinimų, laukiančių patvirtinimo, nėra.',
-  confirmed: (title: string) => `Grąžinimas patvirtintas: „${title}“.`,
-  confirmedUnknown: 'Grąžinimas patvirtintas.',
-  book: 'Knyga',
-  code: 'Kodas',
-  reader: 'Skaitytojas',
-  branch: 'Padalinys',
-  returnedAt: 'Grąžinta',
-  mismatch: 'Neatitikimas',
-  confirm: 'Patvirtinti',
-  lost: 'Prarasta',
-}
-
 // Staff page: confirm returns by scanning the book, or from the list; mark a mismatch or an overdue loan lost.
 function ReturnsPage() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'returnsPage' })
+  const localized = useLocalized()
   const {
     data: pending,
     error: loadError,
@@ -76,7 +59,9 @@ function ReturnsPage() {
     try {
       await confirmReturn(code)
       const row = pending?.find((p) => p.code === code)
-      setMessage(row ? text.confirmed(row.title) : text.confirmedUnknown)
+      setMessage(
+        row ? t('confirmed', { title: row.title }) : t('confirmedUnknown'),
+      )
       if (row) {
         withoutLoan(row.loanId)
       }
@@ -94,7 +79,7 @@ function ReturnsPage() {
   let content
   if (loadError) {
     content = (
-      <Alert color="red" title={text.loadFailed}>
+      <Alert color="red" title={t('loadFailed')}>
         {loadError.message}
       </Alert>
     )
@@ -105,18 +90,18 @@ function ReturnsPage() {
       </Center>
     )
   } else if (pending.length === 0) {
-    content = <Text c="dimmed">{text.empty}</Text>
+    content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
       <Table.ScrollContainer minWidth={760}>
         <Table verticalSpacing="md" className={classes.table}>
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>{text.book}</Table.Th>
-              <Table.Th>{text.code}</Table.Th>
-              <Table.Th>{text.reader}</Table.Th>
-              <Table.Th>{text.branch}</Table.Th>
-              <Table.Th>{text.returnedAt}</Table.Th>
+              <Table.Th>{t('book')}</Table.Th>
+              <Table.Th>{t('code')}</Table.Th>
+              <Table.Th>{t('reader')}</Table.Th>
+              <Table.Th>{t('branch')}</Table.Th>
+              <Table.Th>{t('returnedAt')}</Table.Th>
               <Table.Th />
             </Table.Tr>
           </Table.Thead>
@@ -130,12 +115,14 @@ function ReturnsPage() {
                   {formatCopyCode(row.code)}
                 </Table.Td>
                 <Table.Td>{row.readerName}</Table.Td>
-                <Table.Td>{row.branchNameLt}</Table.Td>
+                <Table.Td>
+                  {localized(row.branchNameLt, row.branchNameEn)}
+                </Table.Td>
                 <Table.Td>
                   {formatDateTime(row.returnedAt)}
                   {row.isMismatch && (
                     <Badge color="red" variant="light" mt={4} display="block">
-                      {text.mismatch}
+                      {t('mismatch')}
                     </Badge>
                   )}
                 </Table.Td>
@@ -146,7 +133,7 @@ function ReturnsPage() {
                       disabled={busy}
                       onClick={() => handleConfirm(row.code)}
                     >
-                      {text.confirm}
+                      {t('confirm')}
                     </Button>
                     {row.isMismatch && (
                       <Button
@@ -158,7 +145,7 @@ function ReturnsPage() {
                           openLost()
                         }}
                       >
-                        {text.lost}
+                        {t('lost')}
                       </Button>
                     )}
                   </Group>
@@ -174,10 +161,10 @@ function ReturnsPage() {
   return (
     <>
       <Title order={1} mb="sm">
-        {text.title}
+        {t('title')}
       </Title>
       <Text c="dimmed" mb="lg" className={classes.intro}>
-        {text.intro}
+        {t('intro')}
       </Text>
       <Button
         leftSection={<MdQrCodeScanner size={18} aria-hidden="true" />}
@@ -185,7 +172,7 @@ function ReturnsPage() {
         onClick={toggleScanner}
         mb="lg"
       >
-        {scanning ? text.closeScanner : text.scan}
+        {scanning ? t('closeScanner') : t('scan')}
       </Button>
       {scanning && (
         <Paper
@@ -204,7 +191,7 @@ function ReturnsPage() {
         </Alert>
       )}
       {error && (
-        <Alert color="red" title={text.failed} mb="lg">
+        <Alert color="red" title={t('failed')} mb="lg">
           {error}
         </Alert>
       )}

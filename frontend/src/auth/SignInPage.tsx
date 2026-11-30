@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Alert,
   Button,
@@ -13,14 +14,7 @@ import logo from '../assets/viko-logo.jpg'
 import { config } from '../config.ts'
 import LanguageSwitch from '../i18n/LanguageSwitch.tsx'
 import { devUsers } from './devUsers.ts'
-import { roleLabels } from './roleLabels.ts'
-
-const text = {
-  title: 'VIKO biblioteka',
-  signIn: 'Prisijungti su Microsoft',
-  signInHint: 'Prisijunkite su VIKO Microsoft 365 paskyra.',
-  devHint: 'Kūrimo režimas: pasirinkite naudotoją.',
-}
+import { useLabels } from '../i18n/useLabels.ts'
 
 type SignInPageProps = {
   onSignIn: (devExternalId?: string) => void
@@ -28,6 +22,8 @@ type SignInPageProps = {
 }
 
 function SignInPage({ onSignIn, error }: SignInPageProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'signInPage' })
+  const labels = useLabels()
   return (
     <Center mih="100vh" p="md">
       <Paper withBorder shadow="sm" p="xl" w="100%" maw={400}>
@@ -43,20 +39,20 @@ function SignInPage({ onSignIn, error }: SignInPageProps) {
             <LanguageSwitch />
           </Group>
           <Title order={1} size="h2">
-            {text.title}
+            {t('title')}
           </Title>
           {error && <Alert color="red">{error}</Alert>}
           {config.authMode === 'entra' ? (
             <>
               <Text c="dimmed" size="sm">
-                {text.signInHint}
+                {t('signInHint')}
               </Text>
-              <Button onClick={() => onSignIn()}>{text.signIn}</Button>
+              <Button onClick={() => onSignIn()}>{t('signIn')}</Button>
             </>
           ) : (
             <>
               <Text c="dimmed" size="sm">
-                {text.devHint}
+                {t('devHint')}
               </Text>
               {devUsers.map((user) => (
                 <Button
@@ -65,7 +61,7 @@ function SignInPage({ onSignIn, error }: SignInPageProps) {
                   justify="space-between"
                   rightSection={
                     <Text span size="xs" c="dimmed">
-                      {roleLabels[user.role]}
+                      {labels.role(user.role)}
                     </Text>
                   }
                   onClick={() => onSignIn(user.externalId)}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Alert,
   Anchor,
@@ -19,19 +20,9 @@ import classes from './LabelsPage.module.css'
 // 5 × 7 labels of 38 mm fit an A4 sheet with room for the printer's margins.
 const labelsPerSheet = 35
 
-const text = {
-  back: 'Atgal į knygą',
-  title: 'QR lipdukai',
-  count: (n: number) => `${n} lipd.`,
-  hint: 'Spausdinkite A4 lape be mastelio keitimo (100 %).',
-  print: 'Spausdinti',
-  loadFailed: 'Nepavyko įkelti egzempliorių',
-  empty: 'Pasirinktuose padaliniuose nėra egzempliorių.',
-  notFound: 'Knyga nerasta',
-}
-
 // A print-only page outside the app shell, so the sheets are all that prints.
 function LabelsPage() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'labelsPage' })
   const { id } = useParams()
   const [searchParams] = useSearchParams()
   const branchIds = searchParams.getAll('branch').map(Number)
@@ -45,7 +36,7 @@ function LabelsPage() {
   const backLink = (
     <Anchor component={Link} to={`/books/${id}`} className={classes.back}>
       <MdArrowBack size={16} aria-hidden="true" />
-      {text.back}
+      {t('back')}
     </Anchor>
   )
 
@@ -56,10 +47,10 @@ function LabelsPage() {
         {/* A non-numeric id fails the API's {bookId:int} route, so it is "not found" too. */}
         {error instanceof ApiError && error.status === 404 ? (
           <Title order={1} size="h3" mt="md">
-            {text.notFound}
+            {t('notFound')}
           </Title>
         ) : (
-          <Alert color="red" title={text.loadFailed} mt="md">
+          <Alert color="red" title={t('loadFailed')} mt="md">
             {error.message}
           </Alert>
         )}
@@ -94,10 +85,10 @@ function LabelsPage() {
         <Group justify="space-between" align="flex-end" mt="md">
           <div>
             <Title order={1} size="h3">
-              {text.title}: {data.title}
+              {t('title')}: {data.title}
             </Title>
             <Text size="sm" c="dimmed">
-              {text.count(labels.length)} · {text.hint}
+              {t('count', { n: labels.length })} · {t('hint')}
             </Text>
           </div>
           <Button
@@ -105,10 +96,10 @@ function LabelsPage() {
             onClick={() => window.print()}
             disabled={labels.length === 0}
           >
-            {text.print}
+            {t('print')}
           </Button>
         </Group>
-        {labels.length === 0 && <Text mt="lg">{text.empty}</Text>}
+        {labels.length === 0 && <Text mt="lg">{t('empty')}</Text>}
       </div>
       <div className={classes.sheets}>
         {sheets.map((sheet, i) => (
@@ -117,6 +108,7 @@ function LabelsPage() {
               <article key={copy.id} className={classes.label}>
                 <QrCode value={copy.code} className={classes.qr} />
                 <div className={classes.code}>{formatCopyCode(copy.code)}</div>
+                {/* Lithuanian whatever the UI language: the sticker stays on the book for every reader. */}
                 <div className={classes.branch}>{copy.branchNameLt}</div>
                 <div className={classes.bookTitle}>{data.title}</div>
               </article>

@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { useLocalized } from '../../i18n/useLocalized.ts'
 import {
   Alert,
   Anchor,
@@ -27,57 +29,36 @@ import type { CancellableRow, HoldRow } from './holdRows.ts'
 import classes from './MyBooksPage.module.css'
 import MySuggestions from './MySuggestions.tsx'
 
-const text = {
-  title: 'Mano knygos',
-  loadFailed: 'Nepavyko įkelti jūsų knygų',
-  empty: 'Neturite pasiskolintų ar rezervuotų knygų ir nelaukiate eilėje.',
-  toCatalog: 'Ieškoti knygų kataloge',
-  book: 'Knyga',
-  branch: 'Padalinys',
-  status: 'Būsena',
-  pickUpBy: 'Atsiimti iki',
-  returnBy: 'Grąžinti iki',
-  borrowed: 'Paskolinta',
-  overdue: 'Vėluoja',
-  returnPending: 'Grąžinta, laukia patvirtinimo',
-  reserved: 'Rezervuota',
-  queued: (position: number) => `Eilėje: ${position}`,
-  extensionsLeft: (count: number) => `Liko pratęsimų: ${count}`,
-  extend: 'Pratęsti',
-  extendFailed: 'Nepavyko pratęsti',
-  cancel: 'Atšaukti',
-  leave: 'Palikti eilę',
-}
-
 function StatusBadge({ row }: { row: HoldRow }) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'myBooksPage' })
   if (row.kind === 'reservation') {
     return (
       <Badge color="brand" variant="light">
-        {text.reserved}
+        {t('reserved')}
       </Badge>
     )
   }
   if (row.kind === 'queue') {
     return (
       <Badge color="gray" variant="light">
-        {text.queued(row.hold.position)}
+        {t('queued', { position: row.hold.position })}
       </Badge>
     )
   }
   if (row.hold.status !== 'Active') {
     return (
       <Badge color="gray" variant="light">
-        {text.returnPending}
+        {t('returnPending')}
       </Badge>
     )
   }
   return row.hold.isOverdue ? (
     <Badge color="red" variant="light">
-      {text.overdue}
+      {t('overdue')}
     </Badge>
   ) : (
     <Badge color="green" variant="light">
-      {text.borrowed}
+      {t('borrowed')}
     </Badge>
   )
 }
@@ -85,6 +66,8 @@ function StatusBadge({ row }: { row: HoldRow }) {
 // Loans, reservations and queue places in one list: everything you hold, and when each needs you next.
 // Below it, the books you suggested for the wishlist and what staff did with them.
 function MyBooksPage() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'myBooksPage' })
+  const localized = useLocalized()
   const {
     data: mine,
     error,
@@ -135,7 +118,7 @@ function MyBooksPage() {
             disabled={extendingId !== null}
             onClick={() => handleExtend(row.hold)}
           >
-            {text.extend}
+            {t('extend')}
           </Button>
         )
       )
@@ -149,7 +132,7 @@ function MyBooksPage() {
           open()
         }}
       >
-        {row.kind === 'reservation' ? text.cancel : text.leave}
+        {row.kind === 'reservation' ? t('cancel') : t('leave')}
       </Button>
     )
   }
@@ -157,7 +140,7 @@ function MyBooksPage() {
   let content
   if (error) {
     content = (
-      <Alert color="red" title={text.loadFailed}>
+      <Alert color="red" title={t('loadFailed')}>
         {error.message}
       </Alert>
     )
@@ -170,9 +153,9 @@ function MyBooksPage() {
   } else if (toRows(mine).length === 0) {
     content = (
       <>
-        <Text c="dimmed">{text.empty}</Text>
+        <Text c="dimmed">{t('empty')}</Text>
         <Anchor component={Link} to="/catalog" mt="sm" display="inline-block">
-          {text.toCatalog}
+          {t('toCatalog')}
         </Anchor>
       </>
     )
@@ -180,7 +163,7 @@ function MyBooksPage() {
     content = (
       <>
         {extendError && (
-          <Alert color="red" title={text.extendFailed} mb="md">
+          <Alert color="red" title={t('extendFailed')} mb="md">
             {extendError}
           </Alert>
         )}
@@ -188,11 +171,11 @@ function MyBooksPage() {
           <Table verticalSpacing="md" className={classes.table}>
             <Table.Thead>
               <Table.Tr>
-                <Table.Th>{text.book}</Table.Th>
-                <Table.Th>{text.branch}</Table.Th>
-                <Table.Th>{text.status}</Table.Th>
-                <Table.Th>{text.pickUpBy}</Table.Th>
-                <Table.Th>{text.returnBy}</Table.Th>
+                <Table.Th>{t('book')}</Table.Th>
+                <Table.Th>{t('branch')}</Table.Th>
+                <Table.Th>{t('status')}</Table.Th>
+                <Table.Th>{t('pickUpBy')}</Table.Th>
+                <Table.Th>{t('returnBy')}</Table.Th>
                 <Table.Th />
               </Table.Tr>
             </Table.Thead>
@@ -213,7 +196,9 @@ function MyBooksPage() {
                       </span>
                     </Link>
                   </Table.Td>
-                  <Table.Td>{row.hold.branchNameLt}</Table.Td>
+                  <Table.Td>
+                    {localized(row.hold.branchNameLt, row.hold.branchNameEn)}
+                  </Table.Td>
                   <Table.Td>
                     <StatusBadge row={row} />
                   </Table.Td>
@@ -232,7 +217,9 @@ function MyBooksPage() {
                       <>
                         {formatDateTime(row.hold.dueAt)}
                         <Text size="xs" c="dimmed">
-                          {text.extensionsLeft(row.hold.extensionsLeft)}
+                          {t('extensionsLeft', {
+                            count: row.hold.extensionsLeft,
+                          })}
                         </Text>
                       </>
                     ) : (
@@ -254,7 +241,7 @@ function MyBooksPage() {
   return (
     <>
       <Title order={1} mb="xl">
-        {text.title}
+        {t('title')}
       </Title>
       {content}
       <MySuggestions />

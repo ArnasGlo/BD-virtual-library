@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Tabs, Title } from '@mantine/core'
 import { useSearchParams } from 'react-router'
 import { useAuth } from '../../auth/useAuth.ts'
@@ -6,15 +7,6 @@ import CategoriesTab from './CategoriesTab.tsx'
 import SuggestionsTab from './SuggestionsTab.tsx'
 import UsersTab from './UsersTab.tsx'
 import WishlistTab from './WishlistTab.tsx'
-
-const text = {
-  title: 'Administravimas',
-  books: 'Knygos',
-  categories: 'Kategorijos',
-  users: 'Naudotojai',
-  wishlist: 'Pageidaujamos knygos',
-  suggestions: 'Pasiūlymai',
-}
 
 const tabs = [
   'books',
@@ -28,6 +20,7 @@ type AdminTab = (typeof tabs)[number]
 // Staff page with one tab per area, as designed in the aprašas. Books is the first and default one; users (roles)
 // is for admins only. The tab is in the URL, so a reload or a shared link opens the same one.
 function AdminPage() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'adminPage' })
   const { user } = useAuth()
   const isAdmin = user.role === 'Admin'
   const [params, setParams] = useSearchParams()
@@ -38,7 +31,7 @@ function AdminPage() {
   return (
     <>
       <Title order={1} mb="lg">
-        {text.title}
+        {t('title')}
       </Title>
       {/* Not kept mounted: each tab loads fresh, so a suggestion just added shows up in the wishlist. */}
       <Tabs
@@ -51,11 +44,11 @@ function AdminPage() {
         }
       >
         <Tabs.List mb="lg">
-          <Tabs.Tab value="books">{text.books}</Tabs.Tab>
-          <Tabs.Tab value="categories">{text.categories}</Tabs.Tab>
-          {isAdmin && <Tabs.Tab value="users">{text.users}</Tabs.Tab>}
-          <Tabs.Tab value="wishlist">{text.wishlist}</Tabs.Tab>
-          <Tabs.Tab value="suggestions">{text.suggestions}</Tabs.Tab>
+          <Tabs.Tab value="books">{t('books')}</Tabs.Tab>
+          <Tabs.Tab value="categories">{t('categories')}</Tabs.Tab>
+          {isAdmin && <Tabs.Tab value="users">{t('users')}</Tabs.Tab>}
+          <Tabs.Tab value="wishlist">{t('wishlist')}</Tabs.Tab>
+          <Tabs.Tab value="suggestions">{t('suggestions')}</Tabs.Tab>
         </Tabs.List>
         <Tabs.Panel value="books">
           <BooksTab />

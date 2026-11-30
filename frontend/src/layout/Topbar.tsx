@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next'
+import { useLocalized } from '../i18n/useLocalized.ts'
 import { Burger, Select, TextInput } from '@mantine/core'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
@@ -9,14 +11,6 @@ import { useSelectedBranch } from '../hooks/useSelectedBranch.ts'
 import LanguageSwitch from '../i18n/LanguageSwitch.tsx'
 import classes from './Topbar.module.css'
 
-const text = {
-  search: 'Ieškoti pagal pavadinimą ar autorių',
-  branch: 'Padalinys',
-  allBranches: 'Visi padaliniai',
-  openMenu: 'Atidaryti meniu',
-  closeMenu: 'Uždaryti meniu',
-}
-
 const allBranches = 'all'
 
 type TopbarProps = {
@@ -26,6 +20,7 @@ type TopbarProps = {
 }
 
 function Topbar({ menuOpened, onMenuClick }: TopbarProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'topbar' })
   const [searchParams] = useSearchParams()
   const urlSearch = searchParams.get('search') ?? ''
 
@@ -36,7 +31,7 @@ function Topbar({ menuOpened, onMenuClick }: TopbarProps) {
           opened={menuOpened}
           onClick={onMenuClick}
           size="sm"
-          aria-label={menuOpened ? text.closeMenu : text.openMenu}
+          aria-label={menuOpened ? t('closeMenu') : t('openMenu')}
         />
       )}
       {/* Keyed by the URL value, so the box follows the URL when a category link clears the search. */}
@@ -52,6 +47,7 @@ type SearchBoxProps = {
 }
 
 function SearchBox({ initial }: SearchBoxProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'topbar' })
   const [value, setValue] = useState(initial)
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -79,8 +75,8 @@ function SearchBox({ initial }: SearchBoxProps) {
         type="search"
         value={value}
         onChange={(event) => setValue(event.currentTarget.value)}
-        placeholder={text.search}
-        aria-label={text.search}
+        placeholder={t('search')}
+        aria-label={t('search')}
         leftSection={<MdSearch size={16} />}
         leftSectionPointerEvents="none"
         classNames={{ input: classes.searchInput }}
@@ -90,6 +86,8 @@ function SearchBox({ initial }: SearchBoxProps) {
 }
 
 function BranchPicker() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'topbar' })
+  const localized = useLocalized()
   const [branchId, setBranchId] = useSelectedBranch()
   const [, setSearchParams] = useSearchParams()
   const { data: branches } = useApiData(getBranches, [])
@@ -118,12 +116,12 @@ function BranchPicker() {
 
   return (
     <Select
-      aria-label={text.branch}
+      aria-label={t('branch')}
       data={[
-        { value: allBranches, label: text.allBranches },
+        { value: allBranches, label: t('allBranches') },
         ...(branches ?? []).map((b) => ({
           value: String(b.id),
-          label: b.nameLt,
+          label: localized(b.nameLt, b.nameEn),
         })),
       ]}
       value={branchId === null ? allBranches : String(branchId)}

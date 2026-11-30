@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Alert,
   Anchor,
@@ -20,34 +21,13 @@ import {
 } from '../../api/suggestions.ts'
 import type { Suggestion } from '../../api/suggestions.ts'
 import { formatDate } from '../../components/formatDateTime.ts'
-import { suggestionStatusLabels } from '../../components/statusLabels.ts'
+import { suggestionStatusColors } from '../../components/statusColors.ts'
+import { useLabels } from '../../i18n/useLabels.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import ConfirmActionModal from './ConfirmActionModal.tsx'
-import type { ConfirmAction } from './ConfirmActionModal.tsx'
 import { isbnFrom } from './isbn.ts'
 import WishlistItemModal from './WishlistItemModal.tsx'
 import classes from './AdminPage.module.css'
-
-const text = {
-  intro:
-    'Skaitytojų pasiūlytos knygos. Tinkamą įtraukite į balsavimą (formą galite pataisyti, pvz., įrašyti ISBN viršeliui), netinkamą atmeskite. Skaitytojas būseną mato puslapyje „Mano knygos“.',
-  loadFailed: 'Nepavyko įkelti pasiūlymų',
-  empty: 'Pasiūlymų dar nėra.',
-  suggestion: 'Pasiūlymas',
-  suggestedBy: 'Pasiūlė',
-  suggestedOn: 'Pateikta',
-  status: 'Būsena',
-  add: 'Įtraukti į balsavimą',
-  addTitle: 'Įtraukti pasiūlymą į balsavimą',
-  dismiss: 'Atmesti',
-  addedMessage: (title: string) => `„${title}“ įtraukta į balsavimą.`,
-  dismissAction: (title: string): Omit<ConfirmAction, 'run'> => ({
-    title: 'Atmesti pasiūlymą?',
-    body: `Pasiūlymas „${title}“ bus atmestas. Skaitytojas matys būseną „Atmestas“.`,
-    confirmLabel: 'Atmesti',
-    color: 'red',
-  }),
-}
 
 // Only web links become links: the field is free text from a reader.
 function isWebLink(value: string) {
@@ -57,6 +37,8 @@ function isWebLink(value: string) {
 type Adding = { suggestion: Suggestion | null; key: number }
 
 function SuggestionsTab() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'suggestionsTab' })
+  const labels = useLabels()
   const { data, error, setData, reload } = useApiData(
     (signal) => getAllSuggestions(signal),
     [],
@@ -80,7 +62,7 @@ function SuggestionsTab() {
     try {
       const created = await addSuggestionToWishlist(suggestion.id, input)
       withStatus(suggestion.id, 'AddedToWishlist')
-      setMessage(text.addedMessage(created.title))
+      setMessage(t('addedMessage', { title: created.title }))
       form.close()
     } catch (err) {
       // Another librarian reviewed it meanwhile: show the list as it is now.
@@ -97,7 +79,7 @@ function SuggestionsTab() {
   let content
   if (error) {
     content = (
-      <Alert color="red" title={text.loadFailed}>
+      <Alert color="red" title={t('loadFailed')}>
         {error.message}
       </Alert>
     )
@@ -108,17 +90,17 @@ function SuggestionsTab() {
       </Center>
     )
   } else if (data.length === 0) {
-    content = <Text c="dimmed">{text.empty}</Text>
+    content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
       <Table.ScrollContainer minWidth={820}>
         <Table verticalSpacing="md" className={classes.table}>
           <Table.Thead>
             <Table.Tr>
-              <Table.Th>{text.suggestion}</Table.Th>
-              <Table.Th>{text.suggestedBy}</Table.Th>
-              <Table.Th>{text.suggestedOn}</Table.Th>
-              <Table.Th>{text.status}</Table.Th>
+              <Table.Th>{t('suggestion')}</Table.Th>
+              <Table.Th>{t('suggestedBy')}</Table.Th>
+              <Table.Th>{t('suggestedOn')}</Table.Th>
+              <Table.Th>{t('status')}</Table.Th>
               <Table.Th />
             </Table.Tr>
           </Table.Thead>
@@ -158,10 +140,10 @@ function SuggestionsTab() {
                 <Table.Td>{formatDate(suggestion.createdAt)}</Table.Td>
                 <Table.Td>
                   <Badge
-                    color={suggestionStatusLabels[suggestion.status].color}
+                    color={suggestionStatusColors[suggestion.status]}
                     variant="light"
                   >
-                    {suggestionStatusLabels[suggestion.status].label}
+                    {labels.suggestionStatus(suggestion.status)}
                   </Badge>
                 </Table.Td>
                 <Table.Td>
@@ -175,7 +157,7 @@ function SuggestionsTab() {
                           form.open()
                         }}
                       >
-                        {text.add}
+                        {t('add')}
                       </Button>
                       <Button
                         size="xs"
@@ -186,7 +168,7 @@ function SuggestionsTab() {
                           confirm.open()
                         }}
                       >
-                        {text.dismiss}
+                        {t('dismiss')}
                       </Button>
                     </Group>
                   )}
@@ -203,7 +185,7 @@ function SuggestionsTab() {
   return (
     <>
       <Text c="dimmed" mb="lg" className={classes.intro}>
-        {text.intro}
+        {t('intro')}
       </Text>
       {message && (
         <Alert
@@ -219,8 +201,8 @@ function SuggestionsTab() {
       <WishlistItemModal
         key={adding.key}
         opened={formOpened}
-        title={text.addTitle}
-        submitLabel={text.add}
+        title={t('addTitle')}
+        submitLabel={t('add')}
         initial={{
           title: suggestion?.title ?? '',
           author: suggestion?.author ?? '',
@@ -235,7 +217,10 @@ function SuggestionsTab() {
         opened={confirmOpened}
         action={
           dismissing && {
-            ...text.dismissAction(dismissing.title),
+            title: t('dismissAction.title'),
+            body: t('dismissAction.body', { title: dismissing.title }),
+            confirmLabel: t('dismissAction.confirmLabel'),
+            color: 'red',
             run: () => dismissSuggestion(dismissing.id),
           }
         }

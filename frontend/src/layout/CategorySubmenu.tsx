@@ -1,12 +1,9 @@
+import { useTranslation } from 'react-i18next'
+import { useLocalized } from '../i18n/useLocalized.ts'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { getCategories } from '../api/categories.ts'
 import { useApiData } from '../hooks/useApiData.ts'
 import classes from './Sidebar.module.css'
-
-const text = {
-  all: 'Visos knygos',
-  loadFailed: 'Nepavyko įkelti kategorijų',
-}
 
 function itemClass(active: boolean) {
   return active
@@ -20,6 +17,8 @@ type CategorySubmenuProps = {
 
 // The selected category lives in the URL (?category=<id>), so the catalog reads the same value.
 function CategorySubmenu({ onNavigate }: CategorySubmenuProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'categorySubmenu' })
+  const localized = useLocalized()
   const [searchParams] = useSearchParams()
   const { pathname } = useLocation()
   const selected = searchParams.get('category')
@@ -47,7 +46,7 @@ function CategorySubmenu({ onNavigate }: CategorySubmenuProps) {
         onClick={onNavigate}
         className={itemClass(selected === null)}
       >
-        {text.all}
+        {t('all')}
       </Link>
       {/* Already sorted by the backend. */}
       {categories?.map((category) => (
@@ -57,10 +56,10 @@ function CategorySubmenu({ onNavigate }: CategorySubmenuProps) {
           onClick={onNavigate}
           className={itemClass(selected === String(category.id))}
         >
-          {category.nameLt}
+          {localized(category.nameLt, category.nameEn)}
         </Link>
       ))}
-      {error && <p className={classes.submenuError}>{text.loadFailed}</p>}
+      {error && <p className={classes.submenuError}>{t('loadFailed')}</p>}
     </div>
   )
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Alert, Anchor, Badge, Skeleton, Text } from '@mantine/core'
 import { Link } from 'react-router'
 import { getMyLoans } from '../../api/loans.ts'
@@ -6,27 +7,18 @@ import { formatDate } from '../../components/formatDateTime.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import classes from './Dashboard.module.css'
 
-const text = {
-  title: 'Mano paskolos',
-  all: 'Visos mano knygos',
-  loadFailed: 'Nepavyko įkelti paskolų',
-  empty: 'Šiuo metu neturite pasiskolintų knygų.',
-  toCatalog: 'Ieškoti knygų kataloge',
-  returnBy: (date: string) => `Grąžinti iki ${date}`,
-  overdue: 'Vėluoja',
-}
-
 const shown = 5
 
 // The loans still out, soonest due first (the backend's order), with the full list one click away.
 function MyLoansCard() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'myLoansCard' })
   const { data, error } = useApiData((signal) => getMyLoans(signal), [])
   const loans = data?.filter((l) => l.status === 'Active').slice(0, shown)
 
   let content
   if (error) {
     content = (
-      <Alert color="red" title={text.loadFailed}>
+      <Alert color="red" title={t('loadFailed')}>
         {error.message}
       </Alert>
     )
@@ -35,9 +27,9 @@ function MyLoansCard() {
   } else if (loans.length === 0) {
     content = (
       <Text c="dimmed" size="sm">
-        {text.empty}{' '}
+        {t('empty')}{' '}
         <Anchor component={Link} to="/catalog" size="sm">
-          {text.toCatalog}
+          {t('toCatalog')}
         </Anchor>
       </Text>
     )
@@ -52,12 +44,12 @@ function MyLoansCard() {
                 {loan.title}
               </Anchor>
               <Text size="sm" c="dimmed">
-                {text.returnBy(formatDate(loan.dueAt))}
+                {t('returnBy', { date: formatDate(loan.dueAt) })}
               </Text>
             </div>
             {loan.isOverdue && (
               <Badge color="red" variant="light">
-                {text.overdue}
+                {t('overdue')}
               </Badge>
             )}
           </li>
@@ -67,11 +59,11 @@ function MyLoansCard() {
   }
 
   return (
-    <section className={classes.card} aria-label={text.title}>
+    <section className={classes.card} aria-label={t('title')}>
       <div className={classes.cardHeader}>
-        <Text className={classes.cardTitle}>{text.title}</Text>
+        <Text className={classes.cardTitle}>{t('title')}</Text>
         <Anchor component={Link} to="/my-books" size="sm">
-          {text.all}
+          {t('all')}
         </Anchor>
       </div>
       {content}

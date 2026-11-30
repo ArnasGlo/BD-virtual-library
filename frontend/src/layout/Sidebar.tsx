@@ -1,17 +1,14 @@
+import { useTranslation } from 'react-i18next'
 import { Avatar, Badge, Image } from '@mantine/core'
 import { Fragment } from 'react'
 import { MdExitToApp } from 'react-icons/md'
 import { NavLink, useMatch } from 'react-router'
 import logo from '../assets/viko-logo.jpg'
-import { roleLabels } from '../auth/roleLabels.ts'
+import { useLabels } from '../i18n/useLabels.ts'
 import { useAuth } from '../auth/useAuth.ts'
 import CategorySubmenu from './CategorySubmenu.tsx'
 import { navItems } from './navItems.ts'
 import classes from './Sidebar.module.css'
-
-const text = {
-  signOut: 'Atsijungti',
-}
 
 type SidebarProps = {
   // Called when a link is clicked, so the drawer on small screens can close.
@@ -19,6 +16,8 @@ type SidebarProps = {
 }
 
 function Sidebar({ onNavigate }: SidebarProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'sidebar' })
+  const labels = useLabels()
   const { user, signOut } = useAuth()
   // A book's page belongs to the catalog, so the catalog stays highlighted there.
   const onCatalog = useMatch('/catalog') !== null
@@ -39,7 +38,7 @@ function Sidebar({ onNavigate }: SidebarProps) {
         <p className={classes.userName}>{user.displayName}</p>
         <p className={classes.userEmail}>{user.email}</p>
         <Badge variant="light" mt={8}>
-          {roleLabels[user.role]}
+          {labels.role(user.role)}
         </Badge>
       </div>
 
@@ -62,7 +61,7 @@ function Sidebar({ onNavigate }: SidebarProps) {
                   }
                 >
                   <item.icon size={20} aria-hidden="true" />
-                  <span>{item.label}</span>
+                  <span>{t(`nav.${item.key}`)}</span>
                 </NavLink>
                 {active && <CategorySubmenu onNavigate={onNavigate} />}
               </Fragment>
@@ -76,7 +75,7 @@ function Sidebar({ onNavigate }: SidebarProps) {
         onClick={signOut}
       >
         <MdExitToApp size={20} aria-hidden="true" />
-        <span>{text.signOut}</span>
+        <span>{t('signOut')}</span>
       </button>
     </aside>
   )
