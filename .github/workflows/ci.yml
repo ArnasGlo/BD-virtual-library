@@ -1,11 +1,13 @@
 name: CI
 
 # Feature branches are checked through their PR; push only covers main, so nothing runs twice.
+# workflow_dispatch redeploys main by hand, e.g. after the live database was wiped for a fresh demo.
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -48,7 +50,7 @@ jobs:
 
   # Every merge to main goes live once both checks pass. Setup: notes/deploy.md.
   deploy:
-    if: github.event_name == 'push'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: [backend, frontend]
     runs-on: ubuntu-latest
     # A newer merge waits for the running deploy instead of racing its migrations.

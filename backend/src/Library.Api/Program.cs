@@ -36,6 +36,16 @@ if (args is ["seed-catalog"])
     return;
 }
 
+// By hand against the live database before a demo, after seed-catalog and one sign-in with the demo account
+// (notes/deploy.md); never part of the deploy.
+if (args is ["seed-demo", "--admin", var accountEmail])
+{
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
+    await DemoSeeder.SeedDemoAsync(db, TimeProvider.System, accountEmail, CancellationToken.None);
+    return;
+}
+
 // Production migrates and seeds in deliberate deploy steps, never on startup.
 if (app.Environment.IsDevelopment())
 {

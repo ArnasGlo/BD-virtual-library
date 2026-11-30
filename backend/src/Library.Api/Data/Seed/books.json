@@ -889,5 +889,86 @@
     "language": "En",
     "category": "art",
     "coverUrl": "https://covers.openlibrary.org/b/id/95272-L.jpg"
+  },
+  {
+    "title": "Fourth Wing",
+    "author": "Rebecca Yarros",
+    "year": 2023,
+    "isbn": "9781649374042",
+    "language": "En",
+    "category": "fantasy",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14605482-L.jpg"
+  },
+  {
+    "title": "Iron Flame",
+    "author": "Rebecca Yarros",
+    "year": 2023,
+    "isbn": "9781649374172",
+    "language": "En",
+    "category": "fantasy",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14405746-L.jpg"
+  },
+  {
+    "title": "The Midnight Library",
+    "author": "Matt Haig",
+    "year": 2020,
+    "isbn": "9780525559474",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/15164860-L.jpg"
+  },
+  {
+    "title": "Lessons in Chemistry",
+    "author": "Bonnie Garmus",
+    "year": 2022,
+    "isbn": "9780385547345",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/13011465-L.jpg"
+  },
+  {
+    "title": "The Seven Husbands of Evelyn Hugo",
+    "author": "Taylor Jenkins Reid",
+    "year": 2017,
+    "isbn": "9781501161933",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/15255141-L.jpg"
+  },
+  {
+    "title": "The Housemaid",
+    "author": "Freida McFadden",
+    "year": 2022,
+    "isbn": "9781538742570",
+    "language": "En",
+    "category": "crime",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14653835-L.jpg"
+  },
+  {
+    "title": "Babel",
+    "author": "R. F. Kuang",
+    "year": 2022,
+    "isbn": "9780063021426",
+    "language": "En",
+    "category": "fantasy",
+    "coverUrl": "https://covers.openlibrary.org/b/id/14573249-L.jpg"
+  },
+  {
+    "title": "The Silent Patient",
+    "author": "Alex Michaelides",
+    "year": 2019,
+    "isbn": "9781250301697",
+    "language": "En",
+    "category": "crime",
+    "coverUrl": "https://covers.openlibrary.org/b/id/8415060-L.jpg"
+  },
+  {
+    "title": "Normal People",
+    "author": "Sally Rooney",
+    "year": 2018,
+    "isbn": "9781984822178",
+    "language": "En",
+    "category": "fiction",
+    "coverUrl": "https://covers.openlibrary.org/b/id/15228808-L.jpg"
   }
 ]
