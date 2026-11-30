@@ -6,7 +6,8 @@ public record DashboardDto(
     int DueSoonCount,
     int OverdueCount,
     int ReadThisYear,
-    int ReadLastYear,
+    // Returns from 1 January to this date last year, so early in the year the comparison is fair.
+    int ReadLastYearToDate,
     UrgentLoanDto? MostUrgentLoan,
     List<MonthCountDto> BooksPerMonth,
     List<CategoryCountDto> TopCategories,

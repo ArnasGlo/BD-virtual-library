@@ -29,7 +29,7 @@ public class DashboardTests
     {
         var dashboard = await GetDashboardAsync(NewReader());
 
-        Assert.Equal((0, 0, 0, 0, 0), (dashboard.BorrowedCount, dashboard.DueSoonCount, dashboard.OverdueCount, dashboard.ReadThisYear, dashboard.ReadLastYear));
+        Assert.Equal((0, 0, 0, 0, 0), (dashboard.BorrowedCount, dashboard.DueSoonCount, dashboard.OverdueCount, dashboard.ReadThisYear, dashboard.ReadLastYearToDate));
         Assert.Null(dashboard.MostUrgentLoan);
         Assert.Empty(dashboard.TopCategories);
         Assert.Equal(12, dashboard.BooksPerMonth.Count);
@@ -75,16 +75,19 @@ public class DashboardTests
         var reader = NewReader();
         var userId = (await reader.GetMeAsync()).Id;
         var category = await AddCategoryAsync();
-        await AddReturnedLoanAsync(userId, category, Vilnius(2025, 11, 10)); // last year, before the 12 months
-        await AddReturnedLoanAsync(userId, category, Vilnius(2025, 12, 5));  // last year, first month shown
+        await AddReturnedLoanAsync(userId, category, Vilnius(2025, 2, 1));   // last year by this date, before the 12 months
+        await AddReturnedLoanAsync(userId, category, Vilnius(2025, 11, 16)); // last year by this date (today a year ago)
+        await AddReturnedLoanAsync(userId, category, Vilnius(2025, 12, 5));  // last year after this date, first month shown
         // 22:30 UTC on 31 December is already 1 January in Vilnius.
         await AddReturnedLoanAsync(userId, category, new DateTimeOffset(2025, 12, 31, 22, 30, 0, TimeSpan.Zero));
         await AddReturnedLoanAsync(userId, category, Vilnius(2026, 3, 1));
         await AddReturnedLoanAsync(userId, category, Vilnius(2026, 3, 20), LoanStatus.ReturnPending);
+        // Scanned as returned but never found on the shelf: not read.
+        await AddReturnedLoanAsync(userId, category, Vilnius(2026, 3, 25), LoanStatus.Lost);
 
         var dashboard = await GetDashboardAsync(reader);
 
-        Assert.Equal((3, 2), (dashboard.ReadThisYear, dashboard.ReadLastYear));
+        Assert.Equal((3, 2), (dashboard.ReadThisYear, dashboard.ReadLastYearToDate));
         var months = dashboard.BooksPerMonth.ToDictionary(m => m.Month, m => m.Count);
         Assert.Equal((1, 1, 2), (months[new DateOnly(2025, 12, 1)], months[new DateOnly(2026, 1, 1)], months[new DateOnly(2026, 3, 1)]));
         Assert.Equal(4, dashboard.BooksPerMonth.Sum(m => m.Count));

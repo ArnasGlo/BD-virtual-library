@@ -33,10 +33,11 @@ public class DashboardService(LibraryDbContext db, TimeProvider time, IOptions<L
             ? new UrgentLoanDto(first.BookId, first.Title, first.DueAt, DaysLeft(first.DueAt), first.DueAt < now)
             : null;
 
-        // A book counts as read once it is handed back, confirmed or not. Months and years follow the Vilnius calendar,
+        // A book counts as read once it is handed back, confirmed or not; one declared Lost after a return scan was
+        // never on the shelf, so it doesn't count. Months and years follow the Vilnius calendar,
         // so the returns are fetched from the earliest boundary needed and bucketed here.
         var readFrom = StartOf(new[] { firstMonth, lastYearStart }.Min(), zone);
-        var returned = (await mine.Where(l => l.ReturnedAt >= readFrom).Select(l => l.ReturnedAt!.Value).ToListAsync(ct))
+        var returned = (await mine.Where(l => l.ReturnedAt >= readFrom && l.Status != LoanStatus.Lost).Select(l => l.ReturnedAt!.Value).ToListAsync(ct))
             .Select(r => DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(r, zone).DateTime))
             .ToList();
         var booksPerMonth = Enumerable.Range(0, MonthsShown)
@@ -57,7 +58,7 @@ public class DashboardService(LibraryDbContext db, TimeProvider time, IOptions<L
             dueSoonCount,
             overdueCount,
             returned.Count(r => r.Year == today.Year),
-            returned.Count(r => r.Year == today.Year - 1),
+            returned.Count(r => r.Year == today.Year - 1 && r <= today.AddYears(-1)),
             urgent,
             booksPerMonth,
             topCategories,

@@ -6,7 +6,8 @@ export type Dashboard = {
   dueSoonCount: number
   overdueCount: number
   readThisYear: number
-  readLastYear: number
+  // Returns from 1 January to this date last year.
+  readLastYearToDate: number
   mostUrgentLoan: UrgentLoan | null
   // 12 months, oldest first; month is the first day (YYYY-MM-01).
   booksPerMonth: { month: string; count: number }[]

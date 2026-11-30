@@ -16,8 +16,8 @@ const text = {
   readThisYear: 'Perskaityta šiais metais',
   vsLastYear: (diff: number) =>
     diff === 0
-      ? 'Tiek pat, kiek pernai'
-      : `${diff > 0 ? '+' : '−'}${Math.abs(diff)}, palyginti su pernai`,
+      ? 'Tiek pat, kiek pernai tuo metu'
+      : `${diff > 0 ? '+' : '−'}${Math.abs(diff)}, palyginti su pernai tuo metu`,
   library: 'Biblioteka',
   activeLoans: 'Aktyvios paskolos',
   overdue: 'Vėluoja grąžinti',
@@ -57,6 +57,7 @@ function DashboardPage() {
           <DueBanner
             loan={data.mostUrgentLoan}
             overdueCount={data.overdueCount}
+            dueSoonCount={data.dueSoonCount}
           />
           <div className={classes.tiles}>
             <KpiTile label={text.borrowed} value={data.borrowedCount} />
@@ -68,7 +69,9 @@ function DashboardPage() {
             <KpiTile
               label={text.readThisYear}
               value={data.readThisYear}
-              caption={text.vsLastYear(data.readThisYear - data.readLastYear)}
+              caption={text.vsLastYear(
+                data.readThisYear - data.readLastYearToDate,
+              )}
             />
           </div>
           {data.library && (

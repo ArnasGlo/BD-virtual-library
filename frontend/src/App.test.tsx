@@ -39,7 +39,7 @@ beforeEach(() => {
     dueSoonCount: 0,
     overdueCount: 0,
     readThisYear: 0,
-    readLastYear: 0,
+    readLastYearToDate: 0,
     mostUrgentLoan: null,
     booksPerMonth: [],
     topCategories: [],

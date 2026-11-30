@@ -20,7 +20,7 @@ const empty: Dashboard = {
   dueSoonCount: 0,
   overdueCount: 0,
   readThisYear: 0,
-  readLastYear: 0,
+  readLastYearToDate: 0,
   mostUrgentLoan: null,
   booksPerMonth: months,
   topCategories: [],
@@ -56,7 +56,7 @@ test('shows the reader’s counts and the change against last year', async () =>
     borrowedCount: 3,
     dueSoonCount: 1,
     readThisYear: 7,
-    readLastYear: 9,
+    readLastYearToDate: 9,
   })
 
   renderWithRouter(<DashboardPage />)
@@ -66,7 +66,7 @@ test('shows the reader’s counts and the change against last year', async () =>
   expect(within(tile('Grąžinti per 3 d.')).getByText('1')).toBeInTheDocument()
   expect(
     within(tile('Perskaityta šiais metais')).getByText(
-      '−2, palyginti su pernai',
+      '−2, palyginti su pernai tuo metu',
     ),
   ).toBeInTheDocument()
 })
@@ -91,10 +91,11 @@ test('an overdue loan shows a red banner with how late it is', async () => {
   expect(screen.getByText(/„Metai“ vėluoja 4 d\./)).toBeInTheDocument()
 })
 
-test('a loan due within 3 days shows a yellow banner, a later one none', async () => {
+test('a loan the backend counts as due soon shows a yellow banner, a later one none', async () => {
   const dueIn = (daysLeft: number): Dashboard => ({
     ...empty,
     borrowedCount: 1,
+    dueSoonCount: daysLeft <= 3 ? 1 : 0,
     mostUrgentLoan: {
       bookId: 12,
       title: 'Metai',

@@ -17,16 +17,16 @@ const text = {
   myBooks: 'Mano knygos',
 }
 
-const dueSoonDays = 3
-
 type DueBannerProps = {
   loan: UrgentLoan | null
   overdueCount: number
+  // The backend decides what "due soon" means; the most urgent loan is then one of them.
+  dueSoonCount: number
 }
 
 // Only when a loan is overdue (red) or due within 3 days (yellow): the one thing to act on first.
-function DueBanner({ loan, overdueCount }: DueBannerProps) {
-  if (!loan || (!loan.isOverdue && loan.daysLeft > dueSoonDays)) {
+function DueBanner({ loan, overdueCount, dueSoonCount }: DueBannerProps) {
+  if (!loan || (!loan.isOverdue && dueSoonCount === 0)) {
     return null
   }
 
