@@ -65,14 +65,10 @@ export function getBooks(query: BookQuery, signal?: AbortSignal) {
   return apiFetch<PagedResult<BookListItem>>(
     `/api/books?${params}`,
     { signal },
-    'Nepavyko įkelti knygų.',
+    'api.getBooks',
   )
 }
 
 export function getBook(id: number, signal?: AbortSignal) {
-  return apiFetch<BookDetails>(
-    `/api/books/${id}`,
-    { signal },
-    'Nepavyko įkelti knygos.',
-  )
+  return apiFetch<BookDetails>(`/api/books/${id}`, { signal }, 'api.getBook')
 }

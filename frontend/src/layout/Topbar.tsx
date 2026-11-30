@@ -6,6 +6,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { getBranches } from '../api/branches.ts'
 import { useApiData } from '../hooks/useApiData.ts'
 import { useSelectedBranch } from '../hooks/useSelectedBranch.ts'
+import LanguageSwitch from '../i18n/LanguageSwitch.tsx'
 import classes from './Topbar.module.css'
 
 const text = {
@@ -41,6 +42,7 @@ function Topbar({ menuOpened, onMenuClick }: TopbarProps) {
       {/* Keyed by the URL value, so the box follows the URL when a category link clears the search. */}
       <SearchBox key={urlSearch} initial={urlSearch} />
       <BranchPicker />
+      <LanguageSwitch />
     </header>
   )
 }

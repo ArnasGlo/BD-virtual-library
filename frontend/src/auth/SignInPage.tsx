@@ -2,6 +2,7 @@ import {
   Alert,
   Button,
   Center,
+  Group,
   Image,
   Paper,
   Stack,
@@ -10,6 +11,7 @@ import {
 } from '@mantine/core'
 import logo from '../assets/viko-logo.jpg'
 import { config } from '../config.ts'
+import LanguageSwitch from '../i18n/LanguageSwitch.tsx'
 import { devUsers } from './devUsers.ts'
 import { roleLabels } from './roleLabels.ts'
 
@@ -30,7 +32,16 @@ function SignInPage({ onSignIn, error }: SignInPageProps) {
     <Center mih="100vh" p="md">
       <Paper withBorder shadow="sm" p="xl" w="100%" maw={400}>
         <Stack>
-          <Image src={logo} alt="Vilniaus kolegija" w={64} h={64} radius="sm" />
+          <Group justify="space-between" align="flex-start">
+            <Image
+              src={logo}
+              alt="Vilniaus kolegija"
+              w={64}
+              h={64}
+              radius="sm"
+            />
+            <LanguageSwitch />
+          </Group>
           <Title order={1} size="h2">
             {text.title}
           </Title>

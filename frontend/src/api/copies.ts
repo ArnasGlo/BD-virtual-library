@@ -15,6 +15,7 @@ export type CopyScan = {
   coverUrl: string
   branchId: number
   branchNameLt: string
+  branchNameEn: string
   state: CopyState
   action: CopyAction
 }
@@ -23,6 +24,6 @@ export function scanCopy(code: string, signal?: AbortSignal) {
   return apiFetch<CopyScan>(
     `/api/copies/${encodeURIComponent(code)}`,
     { signal },
-    'Nepavyko patikrinti kodo.',
+    'api.scanCopy',
   )
 }

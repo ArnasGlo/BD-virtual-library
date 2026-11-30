@@ -10,7 +10,7 @@ namespace Library.Api.Services;
 public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds, IOptions<LibraryOptions> options) : ILoanService
 {
     private static readonly Expression<Func<Loan, LoanDto>> _toDto = l => new LoanDto(
-        l.Id, l.Copy.BookId, l.Copy.Book.Title, l.Copy.Book.CoverUrl, l.Copy.BranchId, l.Copy.Branch.NameLt,
+        l.Id, l.Copy.BookId, l.Copy.Book.Title, l.Copy.Book.CoverUrl, l.Copy.BranchId, l.Copy.Branch.NameLt, l.Copy.Branch.NameEn,
         l.BorrowedAt, l.DueAt, l.ExtensionCount, l.ReturnedAt, l.Status);
 
     private LibraryOptions Rules => options.Value;
@@ -23,7 +23,7 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
             .Where(c => c.Code == normalized)
             .Select(c => new
             {
-                Copy = new CopyScanDto(c.BookId, c.Book.Title, c.Book.Author, c.Book.CoverUrl, c.BranchId, c.Branch.NameLt, c.State, CopyAction.None),
+                Copy = new CopyScanDto(c.BookId, c.Book.Title, c.Book.Author, c.Book.CoverUrl, c.BranchId, c.Branch.NameLt, c.Branch.NameEn, c.State, CopyAction.None),
                 IsMyLoan = db.Loans.Any(l => l.CopyId == c.Id && l.UserId == userId && l.Status == LoanStatus.Active),
                 IsReservedForMe = db.Reservations.Any(r => r.CopyId == c.Id && r.UserId == userId && r.Status == ReservationStatus.Active
                     && r.ExpiresAt > now),
@@ -216,7 +216,7 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
             .Where(l => l.Status == LoanStatus.ReturnPending)
             .OrderBy(l => l.ReturnedAt).ThenBy(l => l.Id)
             .Select(l => new PendingReturnDto(
-                l.Id, l.Copy.Code, l.Copy.BookId, l.Copy.Book.Title, l.User.DisplayName, l.Copy.Branch.NameLt,
+                l.Id, l.Copy.Code, l.Copy.BookId, l.Copy.Book.Title, l.User.DisplayName, l.Copy.Branch.NameLt, l.Copy.Branch.NameEn,
                 l.ReturnedAt!.Value, l.ReturnedAt <= mismatchBy))
             .ToListAsync(ct);
     }
@@ -229,7 +229,7 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
             .Where(l => l.Status == LoanStatus.Active && l.DueAt < now)
             .OrderBy(l => l.DueAt).ThenBy(l => l.Id)
             .Select(l => new OverdueLoanDto(
-                l.Id, l.Copy.Code, l.Copy.BookId, l.Copy.Book.Title, l.User.DisplayName, l.Copy.Branch.NameLt, l.DueAt))
+                l.Id, l.Copy.Code, l.Copy.BookId, l.Copy.Book.Title, l.User.DisplayName, l.Copy.Branch.NameLt, l.Copy.Branch.NameEn, l.DueAt))
             .ToListAsync(ct);
     }
 
@@ -292,6 +292,7 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
                 l.Copy.Book.CoverUrl,
                 l.Copy.BranchId,
                 BranchNameLt = l.Copy.Branch.NameLt,
+                BranchNameEn = l.Copy.Branch.NameEn,
                 l.DueAt,
                 l.Status,
                 l.ExtensionCount,
@@ -301,7 +302,7 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
         return
         [
             .. rows.Select(r => new MyLoanDto(
-                r.Id, r.BookId, r.Title, r.CoverUrl, r.BranchId, r.BranchNameLt, r.DueAt, r.Status,
+                r.Id, r.BookId, r.Title, r.CoverUrl, r.BranchId, r.BranchNameLt, r.BranchNameEn, r.DueAt, r.Status,
                 IsOverdue: r.Status == LoanStatus.Active && r.DueAt < now,
                 ExtensionsLeft: Math.Max(0, Rules.MaxExtensions - r.ExtensionCount),
                 CanExtend: ExtendRefusal(r.Status, r.DueAt, r.ExtensionCount, r.QueueWaiting, now) is null)),

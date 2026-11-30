@@ -8,6 +8,7 @@ export type StaffCopy = {
   code: string
   branchId: number
   branchNameLt: string
+  branchNameEn: string
   state: CopyState
   // Never loaned or reserved, so deleting it loses no history.
   canDelete: boolean
@@ -24,7 +25,7 @@ export function getBookCopies(bookId: number, signal?: AbortSignal) {
   return apiFetch<BookCopies>(
     `/api/admin/books/${bookId}/copies`,
     { signal },
-    'Nepavyko įkelti egzempliorių.',
+    'api.getBookCopies',
   )
 }
 
@@ -41,7 +42,7 @@ export function lookupIsbn(isbn: string) {
   return apiFetch<BookLookup>(
     `/api/admin/books/lookup?isbn=${encodeURIComponent(isbn)}`,
     {},
-    'Nepavyko rasti knygos pagal ISBN.',
+    'api.lookupIsbn',
   )
 }
 
@@ -101,7 +102,7 @@ export function getAdminBook(id: number, signal?: AbortSignal) {
   return apiFetch<AdminBook>(
     `/api/admin/books/${id}`,
     { signal },
-    'Nepavyko įkelti knygos.',
+    'api.getAdminBook',
   )
 }
 
@@ -109,7 +110,7 @@ export function createBook(book: BookInput, cover: CoverSource) {
   return apiFetch<AdminBook>(
     '/api/admin/books',
     { method: 'POST', body: bookForm(book, cover) },
-    'Nepavyko išsaugoti knygos.',
+    'api.createBook',
   )
 }
 
@@ -117,7 +118,7 @@ export function updateBook(id: number, book: BookInput, cover: CoverSource) {
   return apiFetch<AdminBook>(
     `/api/admin/books/${id}`,
     { method: 'PUT', body: bookForm(book, cover) },
-    'Nepavyko išsaugoti knygos.',
+    'api.updateBook',
   )
 }
 
@@ -125,7 +126,7 @@ export function deleteBook(id: number) {
   return apiFetch<null>(
     `/api/admin/books/${id}`,
     { method: 'DELETE' },
-    'Nepavyko ištrinti knygos.',
+    'api.deleteBook',
   )
 }
 
@@ -133,7 +134,7 @@ export function addCopies(bookId: number, branchId: number, count: number) {
   return apiFetch<StaffCopy[]>(
     `/api/admin/books/${bookId}/copies`,
     { method: 'POST', body: JSON.stringify({ branchId, count }) },
-    'Nepavyko pridėti egzempliorių.',
+    'api.addCopies',
   )
 }
 
@@ -141,7 +142,7 @@ export function deleteCopy(copyId: number) {
   return apiFetch<null>(
     `/api/admin/copies/${copyId}`,
     { method: 'DELETE' },
-    'Nepavyko ištrinti egzemplioriaus.',
+    'api.deleteCopy',
   )
 }
 
@@ -149,6 +150,6 @@ export function markCopyFound(copyId: number) {
   return apiFetch<null>(
     `/api/admin/copies/${copyId}/found`,
     { method: 'POST' },
-    'Nepavyko pažymėti egzemplioriaus rastu.',
+    'api.markCopyFound',
   )
 }

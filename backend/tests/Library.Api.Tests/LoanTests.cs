@@ -33,6 +33,8 @@ public class LoanTests
         var scan = await ScanOkAsync(NewReader(), book.NorthCodes[0]);
 
         Assert.Equal((book.BookId, book.North, CopyState.Available, CopyAction.Borrow), (scan.BookId, scan.BranchId, scan.State, scan.Action));
+        // Both names, so the page can show the branch in the reader's language.
+        Assert.Equal(("Šiaurės", "North"), (scan.BranchNameLt.Split(' ')[0], scan.BranchNameEn.Split(' ')[0]));
     }
 
     [Fact]

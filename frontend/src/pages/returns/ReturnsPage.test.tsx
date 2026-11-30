@@ -23,6 +23,7 @@ const old: PendingReturn = {
   title: 'Dune',
   readerName: 'Mantas Jonaitis',
   branchNameLt: 'Ekonomikos fakulteto biblioteka',
+  branchNameEn: 'Ekonomikos fakulteto biblioteka',
   returnedAt: '2026-11-20T08:00:00Z',
   isMismatch: true,
 }
@@ -35,6 +36,7 @@ const recent: PendingReturn = {
   title: 'Clean Code',
   readerName: 'Ieva Kazlauskaitė',
   branchNameLt: 'Elektronikos ir informatikos fakulteto biblioteka',
+  branchNameEn: 'Elektronikos ir informatikos fakulteto biblioteka',
   returnedAt: '2026-11-26T08:00:00Z',
   isMismatch: false,
 }

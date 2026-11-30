@@ -1,5 +1,6 @@
 import { getAuthHeaders } from '../auth/session.ts'
-import { messages } from './messages.ts'
+import i18n from '../i18n/index.ts'
+import type lt from '../i18n/lt.json'
 
 // The error body ASP.NET Core sends for every non-2xx response.
 type ProblemDetails = {
@@ -23,10 +24,13 @@ export class ApiError extends Error {
   }
 }
 
+// The message shown when the backend gives no known reason; translated when the error happens.
+type FailMessageKey = `api.${keyof typeof lt.api}`
+
 export async function apiFetch<T>(
   path: string,
   init: RequestInit,
-  failMessage: string,
+  failMessage: FailMessageKey,
 ): Promise<T> {
   const headers = new Headers(init.headers)
   for (const [name, value] of Object.entries(await getAuthHeaders())) {
@@ -40,17 +44,22 @@ export async function apiFetch<T>(
   const response = await fetch(path, { ...init, headers })
   if (!response.ok) {
     const problem = await readProblem(response)
-    const detail = problem?.detail
     throw new ApiError(
       response.status,
-      // hasOwn, so a detail like "constructor" doesn't pick up an inherited Object method.
-      (detail && Object.hasOwn(messages, detail) ? messages[detail] : detail) ??
-        failMessage,
+      errorMessage(problem?.detail, failMessage),
       problem?.errors,
     )
   }
   // 204 No Content has no body; callers of such endpoints get null.
   return JSON.parse((await response.text()) || 'null')
+}
+
+// A backend message key (ProblemDetails `detail`) in the current language; any other detail as it came.
+function errorMessage(detail: string | undefined, failMessage: FailMessageKey) {
+  if (detail && i18n.exists(`errors.${detail}`)) {
+    return i18n.t(`errors.${detail}` as 'errors.users.notFound')
+  }
+  return detail ?? i18n.t(failMessage)
 }
 
 async function readProblem(response: Response): Promise<ProblemDetails | null> {

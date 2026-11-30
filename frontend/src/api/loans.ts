@@ -11,6 +11,7 @@ export type Loan = {
   coverUrl: string
   branchId: number
   branchNameLt: string
+  branchNameEn: string
   borrowedAt: string
   dueAt: string
   extensionCount: number
@@ -22,7 +23,7 @@ export function borrow(code: string) {
   return apiFetch<Loan>(
     '/api/loans',
     { method: 'POST', body: JSON.stringify({ code }) },
-    'Nepavyko pasiskolinti.',
+    'api.borrow',
   )
 }
 
@@ -34,6 +35,7 @@ export type MyLoan = {
   coverUrl: string
   branchId: number
   branchNameLt: string
+  branchNameEn: string
   dueAt: string
   status: LoanStatus
   isOverdue: boolean
@@ -42,18 +44,14 @@ export type MyLoan = {
 }
 
 export function getMyLoans(signal?: AbortSignal) {
-  return apiFetch<MyLoan[]>(
-    '/api/me/loans',
-    { signal },
-    'Nepavyko įkelti paskolų.',
-  )
+  return apiFetch<MyLoan[]>('/api/me/loans', { signal }, 'api.getMyLoans')
 }
 
 export function extendLoan(id: number) {
   return apiFetch<MyLoan>(
     `/api/loans/${id}/extend`,
     { method: 'POST' },
-    'Nepavyko pratęsti paskolos.',
+    'api.extendLoan',
   )
 }
 
@@ -61,7 +59,7 @@ export function returnCopy(code: string) {
   return apiFetch<Loan>(
     '/api/loans/return',
     { method: 'POST', body: JSON.stringify({ code }) },
-    'Nepavyko grąžinti.',
+    'api.returnCopy',
   )
 }
 
@@ -73,6 +71,7 @@ export type PendingReturn = {
   title: string
   readerName: string
   branchNameLt: string
+  branchNameEn: string
   returnedAt: string
   isMismatch: boolean
 }
@@ -81,7 +80,7 @@ export function getPendingReturns(signal?: AbortSignal) {
   return apiFetch<PendingReturn[]>(
     '/api/loans/pending',
     { signal },
-    'Nepavyko įkelti grąžinimų.',
+    'api.getPendingReturns',
   )
 }
 
@@ -89,7 +88,7 @@ export function confirmReturn(code: string) {
   return apiFetch<null>(
     '/api/loans/confirm',
     { method: 'POST', body: JSON.stringify({ code }) },
-    'Nepavyko patvirtinti grąžinimo.',
+    'api.confirmReturn',
   )
 }
 
@@ -97,7 +96,7 @@ export function markLost(loanId: number) {
   return apiFetch<null>(
     `/api/loans/${loanId}/lost`,
     { method: 'POST' },
-    'Nepavyko pažymėti prarastu.',
+    'api.markLost',
   )
 }
 
@@ -109,6 +108,7 @@ export type OverdueLoan = {
   title: string
   readerName: string
   branchNameLt: string
+  branchNameEn: string
   dueAt: string
 }
 
@@ -116,6 +116,6 @@ export function getOverdueLoans(signal?: AbortSignal) {
   return apiFetch<OverdueLoan[]>(
     '/api/loans/overdue',
     { signal },
-    'Nepavyko įkelti vėluojančių paskolų.',
+    'api.getOverdueLoans',
   )
 }

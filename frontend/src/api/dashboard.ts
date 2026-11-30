@@ -32,9 +32,5 @@ export type LibraryStats = {
 }
 
 export function getDashboard(signal?: AbortSignal) {
-  return apiFetch<Dashboard>(
-    '/api/dashboard',
-    { signal },
-    'Nepavyko įkelti pradžios puslapio.',
-  )
+  return apiFetch<Dashboard>('/api/dashboard', { signal }, 'api.getDashboard')
 }

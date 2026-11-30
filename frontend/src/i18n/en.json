@@ -1,0 +1,161 @@
+{
+  "language": {
+    "switch": "Language",
+    "lt": "LT",
+    "en": "EN"
+  },
+  "role": {
+    "Reader": "Reader",
+    "Librarian": "Librarian",
+    "Admin": "Administrator"
+  },
+  "bookLanguage": {
+    "Lt": "Lithuanian",
+    "En": "English",
+    "Other": "Other"
+  },
+  "status": {
+    "wishlist": {
+      "Proposed": "Voting",
+      "Won": "Won",
+      "Ordered": "Ordered",
+      "InLibrary": "In the library"
+    },
+    "suggestion": {
+      "New": "New",
+      "AddedToWishlist": "Added to the list",
+      "Dismissed": "Dismissed"
+    },
+    "copy": {
+      "Available": "Available",
+      "Reserved": "Reserved",
+      "Borrowed": "Borrowed",
+      "Overdue": "Overdue",
+      "ReturnPending": "Awaiting confirmation",
+      "Lost": "Lost"
+    }
+  },
+  "errors": {
+    "users": {
+      "notFound": "User not found.",
+      "cannotChangeOwnRole": "You can't change your own role."
+    },
+    "books": {
+      "notFound": "Book not found.",
+      "inUse": "This book can't be deleted: it has copies or a wishlist book is linked to it.",
+      "isbnTaken": "A book with this ISBN is already in the catalog.",
+      "coverRequired": "Choose a cover: upload an image, give a link or take it from Google Books.",
+      "coverInvalid": "The cover must be a JPG, PNG or WebP image up to 2 MB, and a link must start with https://.",
+      "coverNotFound": "Google Books has no cover for this ISBN. Upload an image or give a link.",
+      "isbnNotFound": "Google Books found no book for this ISBN. Fill in the fields yourself.",
+      "lookupUnavailable": "Google Books can't be reached right now. Fill in the fields yourself or try later."
+    },
+    "categories": {
+      "notFound": "Category not found.",
+      "nameTaken": "A category with this name already exists.",
+      "inUse": "This category can't be deleted: it has books. Move them to another category first."
+    },
+    "branches": {
+      "notFound": "Branch not found."
+    },
+    "reservations": {
+      "noFreeCopy": "There are no free copies at this branch. You can join the queue.",
+      "copyTaken": "Another reader has just reserved the last free copy. You can join the queue.",
+      "notFound": "Reservation not found.",
+      "notActive": "This reservation is no longer active."
+    },
+    "queue": {
+      "copyAvailable": "There is a free copy at this branch, you can reserve it.",
+      "notHeldAtBranch": "This branch doesn't have this book.",
+      "notFound": "Queue place not found."
+    },
+    "holds": {
+      "overdue": "You have an overdue book. Return it, then you can borrow and reserve books again.",
+      "titleAlreadyHeld": "You already have this book: it is borrowed by you, reserved for you, or you are in its queue.",
+      "limitReached": "You have reached the maximum number of books (loans, reservations and queue places together)."
+    },
+    "copies": {
+      "notFound": "No copy with this code was found. Check the code.",
+      "inUse": "This copy can't be deleted: it has already been borrowed or reserved. If it is gone, mark it lost.",
+      "notLost": "This copy is not marked lost."
+    },
+    "loans": {
+      "copyNotAvailable": "This copy can't be borrowed now: it is borrowed or reserved for another reader.",
+      "otherCopyReserved": "Another copy of this book is reserved for you. You'll find the end of its code on \"My books\".",
+      "copyTaken": "Another reader has just taken this copy.",
+      "notYourLoan": "You haven't borrowed this copy.",
+      "alreadyReturned": "This copy has already been returned and is waiting for a librarian to confirm it.",
+      "notFound": "Loan not found.",
+      "notActive": "This loan has already been returned.",
+      "overdue": "An overdue loan can't be extended. Return the book.",
+      "extensionLimit": "A loan can be extended at most 2 times.",
+      "queueWaiting": "Another reader is waiting for this book, so the loan can't be extended.",
+      "notReturnPending": "This copy isn't waiting for return confirmation.",
+      "notOverdue": "This loan isn't overdue yet.",
+      "notMismatch": "Only a return not confirmed within 5 days can be marked lost."
+    },
+    "voting": {
+      "roundClosed": "Voting for this month has ended, results are coming soon.",
+      "itemNotOpen": "You can no longer vote for this book."
+    },
+    "wishlist": {
+      "notFound": "Wishlist book not found.",
+      "inUse": "This book can't be deleted: it already has votes. You can edit it.",
+      "statusNotAllowed": "This status can't be set. The status changes one step at a time: Won → Ordered → In the library."
+    },
+    "suggestions": {
+      "notFound": "Suggestion not found.",
+      "alreadyReviewed": "This suggestion has already been reviewed."
+    }
+  },
+  "api": {
+    "getBookCopies": "Couldn't load the copies.",
+    "lookupIsbn": "Couldn't look up the book by ISBN.",
+    "getAdminBook": "Couldn't load the book.",
+    "createBook": "Couldn't save the book.",
+    "updateBook": "Couldn't save the book.",
+    "deleteBook": "Couldn't delete the book.",
+    "addCopies": "Couldn't add the copies.",
+    "deleteCopy": "Couldn't delete the copy.",
+    "markCopyFound": "Couldn't mark the copy found.",
+    "getAdminCategories": "Couldn't load the categories.",
+    "createCategory": "Couldn't save the category.",
+    "updateCategory": "Couldn't save the category.",
+    "deleteCategory": "Couldn't delete the category.",
+    "getWishlist": "Couldn't load the wishlist.",
+    "createWishlistItem": "Couldn't add the book.",
+    "updateWishlistItem": "Couldn't save the book.",
+    "deleteWishlistItem": "Couldn't delete the book.",
+    "changeWishlistStatus": "Couldn't change the status.",
+    "getBooks": "Couldn't load the books.",
+    "getBook": "Couldn't load the book.",
+    "getBranches": "Couldn't load the branches.",
+    "getCategories": "Couldn't load the categories.",
+    "scanCopy": "Couldn't check the code.",
+    "getDashboard": "Couldn't load the home page.",
+    "borrow": "Couldn't borrow the book.",
+    "getMyLoans": "Couldn't load your loans.",
+    "extendLoan": "Couldn't extend the loan.",
+    "returnCopy": "Couldn't return the book.",
+    "getPendingReturns": "Couldn't load the returns.",
+    "confirmReturn": "Couldn't confirm the return.",
+    "markLost": "Couldn't mark it lost.",
+    "getOverdueLoans": "Couldn't load the overdue loans.",
+    "getMyReservations": "Couldn't load your reservations.",
+    "reserve": "Couldn't reserve the book.",
+    "cancelReservation": "Couldn't cancel the reservation.",
+    "joinQueue": "Couldn't join the queue.",
+    "leaveQueue": "Couldn't leave the queue.",
+    "createSuggestion": "Couldn't suggest the book.",
+    "getMySuggestions": "Couldn't load your suggestions.",
+    "getAllSuggestions": "Couldn't load the suggestions.",
+    "addSuggestionToWishlist": "Couldn't add the suggestion to the list.",
+    "dismissSuggestion": "Couldn't dismiss the suggestion.",
+    "getMe": "Couldn't load your profile.",
+    "getUsers": "Couldn't load the users.",
+    "updateUserRole": "Couldn't change the role.",
+    "getCurrentRound": "Couldn't load the voting.",
+    "vote": "Couldn't vote.",
+    "getWinners": "Couldn't load the winners."
+  }
+}

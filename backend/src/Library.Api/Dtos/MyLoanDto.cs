@@ -11,6 +11,7 @@ public record MyLoanDto(
     string CoverUrl,
     int BranchId,
     string BranchNameLt,
+    string BranchNameEn,
     DateTimeOffset DueAt,
     LoanStatus Status,
     bool IsOverdue,

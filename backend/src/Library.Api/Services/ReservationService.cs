@@ -11,7 +11,7 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, HoldRule
     private const int MaxReserveAttempts = 2;
 
     private static readonly Expression<Func<Reservation, ReservationDto>> _toDto = r => new ReservationDto(
-        r.Id, r.Copy.BookId, r.Copy.Book.Title, r.Copy.Book.CoverUrl, r.Copy.BranchId, r.Copy.Branch.NameLt, r.ExpiresAt,
+        r.Id, r.Copy.BookId, r.Copy.Book.Title, r.Copy.Book.CoverUrl, r.Copy.BranchId, r.Copy.Branch.NameLt, r.Copy.Branch.NameEn, r.ExpiresAt,
         r.Copy.Code.Substring(r.Copy.Code.Length - 4));
 
     public async Task<Result<ReservationDto>> ReserveAsync(Guid userId, int bookId, int branchId, CancellationToken ct)
@@ -214,7 +214,7 @@ public class ReservationService(LibraryDbContext db, TimeProvider time, HoldRule
     // joins are ordered by id, so two entries never share a position.
     private IQueryable<QueueEntryDto> ToQueueDtos(IQueryable<QueueEntry> entries) =>
         entries.AsNoTracking().Select(q => new QueueEntryDto(
-            q.Id, q.BookId, q.Book.Title, q.Book.CoverUrl, q.BranchId, q.Branch.NameLt,
+            q.Id, q.BookId, q.Book.Title, q.Book.CoverUrl, q.BranchId, q.Branch.NameLt, q.Branch.NameEn,
             db.QueueEntries.Count(o => o.BookId == q.BookId && o.BranchId == q.BranchId
                 && (o.CreatedAt < q.CreatedAt || (o.CreatedAt == q.CreatedAt && o.Id < q.Id))) + 1));
 
