@@ -173,6 +173,9 @@
     "manualInvalid": "Kodą sudaro 16 raidžių ir skaitmenų.",
     "submit": "Tęsti"
   },
+  "infoHint": {
+    "label": "Kaip tai veikia?"
+  },
   "suggestBookModal": {
     "title": "Pasiūlyti knygą",
     "intro": "Trūksta knygos? Bibliotekininkai peržiūri pasiūlymus ir tinkamus įtraukia į balsavimą. Pasiūlymo būseną matysite puslapyje „Mano knygos“.",

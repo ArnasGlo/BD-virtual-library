@@ -47,6 +47,11 @@
     color: var(--app-text-muted);
   }
 
+  /* A row of buttons wraps instead of widening the card. */
+  .table td :global(.mantine-Group-root) {
+    --group-wrap: wrap !important;
+  }
+
   .table td[data-empty],
   .table td:empty {
     display: none;

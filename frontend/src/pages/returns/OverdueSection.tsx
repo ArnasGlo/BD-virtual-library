@@ -18,6 +18,8 @@ import { formatCopyCode } from '../../components/copyCode.ts'
 import { formatDateTime } from '../../components/formatDateTime.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import MarkLostModal from './MarkLostModal.tsx'
+import InfoHint from '../../components/InfoHint.tsx'
+import responsive from '../../components/ResponsiveTable.module.css'
 import classes from './ReturnsPage.module.css'
 
 function OverdueSection() {
@@ -48,8 +50,11 @@ function OverdueSection() {
     content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
-      <Table.ScrollContainer minWidth={760}>
-        <Table verticalSpacing="md" className={classes.table}>
+      <Table.ScrollContainer minWidth={760} className={responsive.container}>
+        <Table
+          verticalSpacing="md"
+          className={`${classes.table} ${responsive.table}`}
+        >
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t('book')}</Table.Th>
@@ -66,14 +71,16 @@ function OverdueSection() {
                 <Table.Td>
                   <span className={classes.bookTitle}>{row.title}</span>
                 </Table.Td>
-                <Table.Td className={classes.code}>
+                <Table.Td className={classes.code} data-label={t('code')}>
                   {formatCopyCode(row.code)}
                 </Table.Td>
-                <Table.Td>{row.readerName}</Table.Td>
-                <Table.Td>
+                <Table.Td data-label={t('reader')}>{row.readerName}</Table.Td>
+                <Table.Td data-label={t('branch')}>
                   {localized(row.branchNameLt, row.branchNameEn)}
                 </Table.Td>
-                <Table.Td>{formatDateTime(row.dueAt)}</Table.Td>
+                <Table.Td data-label={t('dueAt')}>
+                  {formatDateTime(row.dueAt)}
+                </Table.Td>
                 <Table.Td>
                   <Group justify="flex-end">
                     <Button
@@ -98,12 +105,12 @@ function OverdueSection() {
 
   return (
     <section>
-      <Title order={2} size="h3" mt="xl" mb="sm">
-        {t('title')}
-      </Title>
-      <Text c="dimmed" mb="lg" className={classes.intro}>
-        {t('intro')}
-      </Text>
+      <Group gap={4} mt="xl" mb="lg">
+        <Title order={2} size="h3">
+          {t('title')}
+        </Title>
+        <InfoHint>{t('intro')}</InfoHint>
+      </Group>
       {content}
       <MarkLostModal
         key={lostRow?.loanId}

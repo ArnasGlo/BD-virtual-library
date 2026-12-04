@@ -34,6 +34,8 @@ import ConfirmActionModal from './ConfirmActionModal.tsx'
 import type { ConfirmAction } from './ConfirmActionModal.tsx'
 import InLibraryModal from './InLibraryModal.tsx'
 import WishlistItemModal from './WishlistItemModal.tsx'
+import InfoHint from '../../components/InfoHint.tsx'
+import responsive from '../../components/ResponsiveTable.module.css'
 import classes from './AdminPage.module.css'
 
 const emptyItem: WishlistItemInput = {
@@ -112,8 +114,11 @@ function WishlistTab() {
     content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
-      <Table.ScrollContainer minWidth={820}>
-        <Table verticalSpacing="md" className={classes.table}>
+      <Table.ScrollContainer minWidth={820} className={responsive.container}>
+        <Table
+          verticalSpacing="md"
+          className={`${classes.table} ${responsive.table}`}
+        >
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t('book')}</Table.Th>
@@ -162,10 +167,12 @@ function WishlistTab() {
                   )}
                 </Table.Td>
                 {/* Only Proposed items are in the open round. */}
-                <Table.Td>
+                <Table.Td data-label={t('votes')}>
                   {item.status === 'Proposed' ? item.votes : '–'}
                 </Table.Td>
-                <Table.Td>{formatDate(item.createdAt)}</Table.Td>
+                <Table.Td data-label={t('added')}>
+                  {formatDate(item.createdAt)}
+                </Table.Td>
                 <Table.Td>
                   <Group gap="xs" justify="flex-end" wrap="nowrap">
                     {item.status === 'Won' && (
@@ -231,10 +238,8 @@ function WishlistTab() {
 
   return (
     <>
-      <Group justify="space-between" align="flex-start" mb="lg">
-        <Text c="dimmed" className={classes.intro}>
-          {t('intro')}
-        </Text>
+      <Group justify="space-between" align="center" mb="lg">
+        <InfoHint>{t('intro')}</InfoHint>
         <Button onClick={() => openForm(null)}>{t('add')}</Button>
       </Group>
       {message && (

@@ -173,6 +173,9 @@
     "manualInvalid": "The code has 16 letters and digits.",
     "submit": "Continue"
   },
+  "infoHint": {
+    "label": "How does this work?"
+  },
   "suggestBookModal": {
     "title": "Suggest a book",
     "intro": "Missing a book? Librarians review suggestions and add suitable ones to the vote. You will see the status on the \"My books\" page.",
