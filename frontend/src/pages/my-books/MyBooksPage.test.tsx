@@ -105,7 +105,7 @@ test('lists reservations with the pickup day and queue places with the position'
   ).toHaveAttribute('href', '/books/30')
 
   const queued = row('Clean Code')
-  expect(queued).toHaveTextContent('Eilėje: 2')
+  expect(queued).toHaveTextContent('#2 eilėje')
   expect(
     within(queued).getByRole('button', { name: 'Palikti eilę' }),
   ).toBeInTheDocument()
@@ -150,7 +150,11 @@ test('a returned loan waits for the librarian, with no due date or button', asyn
 
   await screen.findByText('Dievų miškas')
   const waiting = row('Dievų miškas')
-  expect(waiting).toHaveTextContent('Grąžinta, laukia patvirtinimo')
+  expect(waiting).toHaveTextContent('Tikrinama')
+  // The short label, with its full meaning on hover.
+  expect(
+    within(waiting).getByTitle('Grąžinta, laukia bibliotekininko patvirtinimo'),
+  ).toHaveTextContent('Tikrinama')
   expect(waiting).not.toHaveTextContent('2026-12-26')
   expect(within(waiting).queryByRole('button')).not.toBeInTheDocument()
 })

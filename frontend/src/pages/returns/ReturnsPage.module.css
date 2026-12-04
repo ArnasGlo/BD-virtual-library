@@ -27,3 +27,9 @@
   font-family: var(--mantine-font-family-monospace);
   white-space: nowrap;
 }
+
+.mismatch {
+  display: flex;
+  width: fit-content;
+  margin-top: 4px;
+}

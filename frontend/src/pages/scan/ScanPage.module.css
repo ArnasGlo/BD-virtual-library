@@ -13,3 +13,7 @@
   width: 100px;
   height: 152px;
 }
+
+.state {
+  margin-top: var(--mantine-spacing-sm);
+}

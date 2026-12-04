@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 import {
   Alert,
   Anchor,
-  Badge,
   Button,
   Center,
   Group,
@@ -21,7 +20,8 @@ import {
 } from '../../api/suggestions.ts'
 import type { Suggestion } from '../../api/suggestions.ts'
 import { formatDate } from '../../components/formatDateTime.ts'
-import { suggestionStatusColors } from '../../components/statusColors.ts'
+import StatusBadge from '../../components/StatusBadge.tsx'
+import { suggestionStatusLooks } from '../../components/statusLooks.ts'
 import { useLabels } from '../../i18n/useLabels.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import ConfirmActionModal from './ConfirmActionModal.tsx'
@@ -139,12 +139,9 @@ function SuggestionsTab() {
                 <Table.Td>{suggestion.suggestedBy}</Table.Td>
                 <Table.Td>{formatDate(suggestion.createdAt)}</Table.Td>
                 <Table.Td>
-                  <Badge
-                    color={suggestionStatusColors[suggestion.status]}
-                    variant="light"
-                  >
+                  <StatusBadge {...suggestionStatusLooks[suggestion.status]}>
                     {labels.suggestionStatus(suggestion.status)}
-                  </Badge>
+                  </StatusBadge>
                 </Table.Td>
                 <Table.Td>
                   {/* Reviewed once: a reviewed suggestion only shows its status. */}

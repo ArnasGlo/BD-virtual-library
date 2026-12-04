@@ -3,7 +3,6 @@ import { useLocalized } from '../../i18n/useLocalized.ts'
 import {
   Alert,
   Anchor,
-  Badge,
   Button,
   Center,
   Loader,
@@ -12,6 +11,7 @@ import {
   Title,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
+import { MdPeople } from 'react-icons/md'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '../../api/client.ts'
@@ -21,6 +21,8 @@ import BookCover from '../../components/BookCover.tsx'
 import CopyCodeTail from '../../components/CopyCodeTail.tsx'
 import { formatDateTime } from '../../components/formatDateTime.ts'
 import { getMyHolds } from '../../components/myHolds.ts'
+import StatusBadge from '../../components/StatusBadge.tsx'
+import { copyStateLooks } from '../../components/statusLooks.ts'
 import { formatPickupDeadline } from '../../components/pickupDeadline.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import ConfirmHoldModal from './ConfirmHoldModal.tsx'
@@ -29,37 +31,34 @@ import type { CancellableRow, HoldRow } from './holdRows.ts'
 import classes from './MyBooksPage.module.css'
 import MySuggestions from './MySuggestions.tsx'
 
-function StatusBadge({ row }: { row: HoldRow }) {
+function HoldStatus({ row }: { row: HoldRow }) {
   const { t } = useTranslation(undefined, { keyPrefix: 'myBooksPage' })
   if (row.kind === 'reservation') {
     return (
-      <Badge color="brand" variant="light">
-        {t('reserved')}
-      </Badge>
+      <StatusBadge {...copyStateLooks.Reserved}>{t('reserved')}</StatusBadge>
     )
   }
   if (row.kind === 'queue') {
     return (
-      <Badge color="gray" variant="light">
+      <StatusBadge color="gray" icon={MdPeople}>
         {t('queued', { position: row.hold.position })}
-      </Badge>
+      </StatusBadge>
     )
   }
   if (row.hold.status !== 'Active') {
     return (
-      <Badge color="gray" variant="light">
+      <StatusBadge
+        {...copyStateLooks.ReturnPending}
+        title={t('returnPendingHint')}
+      >
         {t('returnPending')}
-      </Badge>
+      </StatusBadge>
     )
   }
   return row.hold.isOverdue ? (
-    <Badge color="red" variant="light">
-      {t('overdue')}
-    </Badge>
+    <StatusBadge {...copyStateLooks.Overdue}>{t('overdue')}</StatusBadge>
   ) : (
-    <Badge color="green" variant="light">
-      {t('borrowed')}
-    </Badge>
+    <StatusBadge {...copyStateLooks.Borrowed}>{t('borrowed')}</StatusBadge>
   )
 }
 
@@ -200,7 +199,7 @@ function MyBooksPage() {
                     {localized(row.hold.branchNameLt, row.hold.branchNameEn)}
                   </Table.Td>
                   <Table.Td>
-                    <StatusBadge row={row} />
+                    <HoldStatus row={row} />
                   </Table.Td>
                   <Table.Td>
                     {row.kind === 'reservation' ? (

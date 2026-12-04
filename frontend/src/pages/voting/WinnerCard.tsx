@@ -1,10 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { Anchor, Badge, Text } from '@mantine/core'
+import { Anchor, Text } from '@mantine/core'
 import { MdEmojiEvents } from 'react-icons/md'
 import { Link } from 'react-router'
 import type { VotingWinner } from '../../api/voting.ts'
 import BookCover from '../../components/BookCover.tsx'
-import { wishlistStatusColors } from '../../components/statusColors.ts'
+import StatusBadge from '../../components/StatusBadge.tsx'
+import { wishlistStatusLooks } from '../../components/statusLooks.ts'
 import { useLabels } from '../../i18n/useLabels.ts'
 import { roundTitle } from './round.ts'
 import classes from './VotingCard.module.css'
@@ -31,13 +32,12 @@ function WinnerCard({ winner }: WinnerCardProps) {
         <MdEmojiEvents aria-hidden="true" />
         {roundTitle(winner.month)}
       </Text>
-      <Badge
-        color={wishlistStatusColors[winner.status]}
-        variant="light"
+      <StatusBadge
+        {...wishlistStatusLooks[winner.status]}
         className={classes.winnerStatus}
       >
         {labels.wishlistStatus(winner.status)}
-      </Badge>
+      </StatusBadge>
       {winner.bookId !== null && (
         <Anchor
           component={Link}

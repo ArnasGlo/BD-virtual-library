@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 import { useLocalized } from '../../i18n/useLocalized.ts'
 import {
   Alert,
-  Badge,
   Button,
   Center,
   Group,
@@ -14,11 +13,12 @@ import {
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useState } from 'react'
-import { MdQrCodeScanner } from 'react-icons/md'
+import { MdQrCodeScanner, MdWarning } from 'react-icons/md'
 import { ApiError } from '../../api/client.ts'
 import { confirmReturn, getPendingReturns } from '../../api/loans.ts'
 import type { PendingReturn } from '../../api/loans.ts'
 import QrScanner from '../../components/QrScanner.tsx'
+import StatusBadge from '../../components/StatusBadge.tsx'
 import { formatCopyCode } from '../../components/copyCode.ts'
 import { formatDateTime } from '../../components/formatDateTime.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
@@ -121,9 +121,13 @@ function ReturnsPage() {
                 <Table.Td>
                   {formatDateTime(row.returnedAt)}
                   {row.isMismatch && (
-                    <Badge color="red" variant="light" mt={4} display="block">
+                    <StatusBadge
+                      color="red"
+                      icon={MdWarning}
+                      className={classes.mismatch}
+                    >
                       {t('mismatch')}
-                    </Badge>
+                    </StatusBadge>
                   )}
                 </Table.Td>
                 <Table.Td>

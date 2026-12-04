@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useLocalized } from '../../i18n/useLocalized.ts'
-import { Alert, Badge, Button, Group, Paper, Text, Title } from '@mantine/core'
+import { Alert, Button, Group, Paper, Text, Title } from '@mantine/core'
 import { useState } from 'react'
 import { ApiError } from '../../api/client.ts'
 import { scanCopy } from '../../api/copies.ts'
@@ -9,6 +9,8 @@ import { borrow, returnCopy } from '../../api/loans.ts'
 import type { Loan } from '../../api/loans.ts'
 import BookCover from '../../components/BookCover.tsx'
 import QrScanner from '../../components/QrScanner.tsx'
+import StatusBadge from '../../components/StatusBadge.tsx'
+import { copyStateLooks } from '../../components/statusLooks.ts'
 import { formatDateTime } from '../../components/formatDateTime.ts'
 import { useLabels } from '../../i18n/useLabels.ts'
 import classes from './ScanPage.module.css'
@@ -102,9 +104,12 @@ function ScanPage() {
                   {localized(step.copy.branchNameLt, step.copy.branchNameEn)}
                 </strong>
               </Text>
-              <Badge variant="light" mt="sm">
+              <StatusBadge
+                {...copyStateLooks[step.copy.state]}
+                className={classes.state}
+              >
                 {labels.copyState(step.copy.state)}
-              </Badge>
+              </StatusBadge>
             </div>
           </div>
           {step.copy.action === 'None' && (
