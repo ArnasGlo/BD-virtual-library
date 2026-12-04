@@ -18,6 +18,8 @@ import type { UserRole } from '../../api/users.ts'
 import { useLabels } from '../../i18n/useLabels.ts'
 import { useAuth } from '../../auth/useAuth.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
+import InfoHint from '../../components/InfoHint.tsx'
+import responsive from '../../components/ResponsiveTable.module.css'
 import classes from './AdminPage.module.css'
 
 const roles: UserRole[] = ['Reader', 'Librarian', 'Admin']
@@ -79,8 +81,11 @@ function UsersTab() {
   } else {
     content = (
       <>
-        <Table.ScrollContainer minWidth={640}>
-          <Table verticalSpacing="sm" className={classes.table}>
+        <Table.ScrollContainer minWidth={640} className={responsive.container}>
+          <Table
+            verticalSpacing="sm"
+            className={`${classes.table} ${responsive.table}`}
+          >
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>{t('name')}</Table.Th>
@@ -92,7 +97,7 @@ function UsersTab() {
               {data.items.map((u) => (
                 <Table.Tr key={u.id}>
                   <Table.Td>{u.displayName}</Table.Td>
-                  <Table.Td>{u.email}</Table.Td>
+                  <Table.Td data-label={t('email')}>{u.email}</Table.Td>
                   <Table.Td>
                     <Select
                       aria-label={t('roleOf', { name: u.displayName })}
@@ -131,9 +136,9 @@ function UsersTab() {
 
   return (
     <>
-      <Text c="dimmed" mb="lg" className={classes.intro}>
-        {t('intro')}
-      </Text>
+      <Group mb="sm">
+        <InfoHint>{t('intro')}</InfoHint>
+      </Group>
       <TextInput
         mb="lg"
         maw={420}

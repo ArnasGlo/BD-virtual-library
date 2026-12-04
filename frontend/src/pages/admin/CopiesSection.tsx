@@ -3,7 +3,6 @@ import { useLocalized } from '../../i18n/useLocalized.ts'
 import {
   Alert,
   Anchor,
-  Badge,
   Button,
   Center,
   Group,
@@ -30,11 +29,13 @@ import type { StaffCopy } from '../../api/adminBooks.ts'
 import { getBranches } from '../../api/branches.ts'
 import type { Branch } from '../../api/branches.ts'
 import { formatCopyCode } from '../../components/copyCode.ts'
-import { copyStateColors } from '../../components/statusColors.ts'
+import StatusBadge from '../../components/StatusBadge.tsx'
+import { copyStateLooks } from '../../components/statusLooks.ts'
 import { useLabels } from '../../i18n/useLabels.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import ConfirmActionModal from './ConfirmActionModal.tsx'
 import type { ConfirmAction } from './ConfirmActionModal.tsx'
+import responsive from '../../components/ResponsiveTable.module.css'
 import classes from './AdminPage.module.css'
 
 // Opens the label page with just these copies.
@@ -92,8 +93,11 @@ function CopiesSection({ bookId, onChanged }: CopiesSectionProps) {
     content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
-      <Table.ScrollContainer minWidth={640}>
-        <Table verticalSpacing="sm" className={classes.table}>
+      <Table.ScrollContainer minWidth={640} className={responsive.container}>
+        <Table
+          verticalSpacing="sm"
+          className={`${classes.table} ${responsive.table}`}
+        >
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t('branch')}</Table.Th>
@@ -110,11 +114,13 @@ function CopiesSection({ bookId, onChanged }: CopiesSectionProps) {
                   <Table.Td>
                     {localized(copy.branchNameLt, copy.branchNameEn)}
                   </Table.Td>
-                  <Table.Td className={classes.code}>{code}</Table.Td>
+                  <Table.Td className={classes.code} data-label={t('code')}>
+                    {code}
+                  </Table.Td>
                   <Table.Td>
-                    <Badge color={copyStateColors[copy.state]} variant="light">
+                    <StatusBadge {...copyStateLooks[copy.state]}>
                       {labels.copyState(copy.state)}
-                    </Badge>
+                    </StatusBadge>
                   </Table.Td>
                   <Table.Td>
                     <Group gap="xs" justify="flex-end" wrap="nowrap">

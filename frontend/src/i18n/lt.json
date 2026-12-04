@@ -173,9 +173,12 @@
     "manualInvalid": "Kodą sudaro 16 raidžių ir skaitmenų.",
     "submit": "Tęsti"
   },
+  "infoHint": {
+    "label": "Kaip tai veikia?"
+  },
   "suggestBookModal": {
     "title": "Pasiūlyti knygą",
-    "intro": "Trūksta knygos? Bibliotekininkai peržiūri pasiūlymus ir tinkamus įtraukia į balsavimą. Pasiūlymo būseną matysite puslapyje „Mano knygos“.",
+    "intro": "Bibliotekininkai peržiūrės pasiūlymą ir tinkamą įtrauks į balsavimą.",
     "bookTitle": "Pavadinimas",
     "author": "Autorius",
     "linkOrIsbn": "Nuoroda arba ISBN",
@@ -519,7 +522,7 @@
     "categories": "Mėgstamiausios kategorijos",
     "categoriesHint": "Paskolos per paskutinius 12 mėnesių",
     "books": "Knygos",
-    "empty": "Skaitymo statistika atsiras, kai pasiskolinsite ir grąžinsite pirmąją knygą."
+    "empty": "Statistika atsiras grąžinus pirmąją knygą."
   },
   "labelsPage": {
     "back": "Atgal į knygą",
@@ -534,7 +537,7 @@
   "myBooksPage": {
     "title": "Mano knygos",
     "loadFailed": "Nepavyko įkelti jūsų knygų",
-    "empty": "Neturite pasiskolintų ar rezervuotų knygų ir nelaukiate eilėje.",
+    "empty": "Kol kas knygų neturite.",
     "toCatalog": "Ieškoti knygų kataloge",
     "book": "Knyga",
     "branch": "Padalinys",
@@ -543,9 +546,9 @@
     "returnBy": "Grąžinti iki",
     "borrowed": "Paskolinta",
     "overdue": "Vėluoja",
-    "returnPending": "Grąžinta, laukia patvirtinimo",
+    "returnPending": "Laukia patvirtinimo",
     "reserved": "Rezervuota",
-    "queued": "Eilėje: {{position}}",
+    "queued": "#{{position}} eilėje",
     "extensionsLeft": "Liko pratęsimų: {{count}}",
     "extend": "Pratęsti",
     "extendFailed": "Nepavyko pratęsti",
@@ -556,7 +559,7 @@
     "title": "Mano pasiūlymai",
     "suggest": "Pasiūlyti knygą",
     "loadFailed": "Nepavyko įkelti pasiūlymų",
-    "empty": "Dar nieko nepasiūlėte. Trūksta knygos? Pasiūlykite ją: bibliotekininkai gali ją įtraukti į balsavimą.",
+    "empty": "Dar nieko nepasiūlėte.",
     "book": "Knyga",
     "suggestedOn": "Pasiūlyta",
     "status": "Būsena"
@@ -602,7 +605,7 @@
   },
   "scanPage": {
     "title": "Skenuoti QR",
-    "intro": "Nuskenuokite QR kodą ant knygos lipduko: galėsite knygą pasiskolinti arba grąžinti.",
+    "intro": "Nuskenuokite QR kodą ant knygos lipduko.",
     "failed": "Nepavyko",
     "branch": "Padalinys",
     "returnTo": "Grąžinkite į",
@@ -623,23 +626,19 @@
   },
   "votingPage": {
     "title": "Balsavimas: {{month}}",
-    "rules": "Turite vieną balsą šiame rate; jį galite pakeisti ar atšaukti iki {{end}} imtinai. Laimi daugiausiai balsų surinkusi knyga, o lygiųjų atveju – anksčiau pasiūlyta.",
+    "ruleOneVote": "1 balsas",
+    "ruleUntil": "Iki {{end}}",
+    "ruleTie": "Lygiosios: laimi anksčiau pasiūlyta",
+    "voteFor": "Balsuoti už „{{title}}“, balsų: {{count}}",
+    "withdrawFor": "Atšaukti balsą už „{{title}}“, balsų: {{count}}",
     "closed": "Balsavimas šiam mėnesiui baigtas, rezultatai netrukus.",
     "loadFailed": "Nepavyko įkelti balsavimo",
     "voteFailed": "Nepavyko balsuoti",
-    "empty": "Šiuo metu balsuoti nėra už ką. Trūksta knygos? Pasiūlykite ją.",
+    "empty": "Šiuo metu balsuoti nėra už ką.",
     "suggest": "Pasiūlyti knygą",
-    "suggested": "Ačiū! Pasiūlymą „{{title}}“ peržiūrės bibliotekininkai. Jo būseną matysite puslapyje „Mano knygos“.",
-    "book": "Knyga",
-    "votes": "Balsai",
-    "info": "Informacija",
+    "suggested": "Ačiū! „{{title}}“ išsiųsta bibliotekininkams. Būseną rasite „Mano knygose“.",
     "proposed": "Pasiūlyta {{date}}",
-    "myVote": "Jūsų balsas",
-    "vote": "Balsuoti",
-    "withdraw": "Atšaukti balsą",
     "winners": "Ankstesnių ratų laimėtojai",
-    "round": "Ratas",
-    "status": "Būsena",
     "toCatalog": "Žiūrėti kataloge"
   },
   "confirmHoldModal": {

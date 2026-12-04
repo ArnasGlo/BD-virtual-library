@@ -25,6 +25,8 @@ import type { AdminCategory, CategoryInput } from '../../api/adminCategories.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import ConfirmActionModal from './ConfirmActionModal.tsx'
 import type { ConfirmAction } from './ConfirmActionModal.tsx'
+import InfoHint from '../../components/InfoHint.tsx'
+import responsive from '../../components/ResponsiveTable.module.css'
 import classes from './AdminPage.module.css'
 
 type Editing = { category: AdminCategory | null; key: number }
@@ -82,8 +84,11 @@ function CategoriesTab() {
     content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
-      <Table.ScrollContainer minWidth={600}>
-        <Table verticalSpacing="sm" className={classes.table}>
+      <Table.ScrollContainer minWidth={600} className={responsive.container}>
+        <Table
+          verticalSpacing="sm"
+          className={`${classes.table} ${responsive.table}`}
+        >
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t('nameLt')}</Table.Th>
@@ -96,8 +101,10 @@ function CategoriesTab() {
             {data.map((category) => (
               <Table.Tr key={category.id}>
                 <Table.Td>{category.nameLt}</Table.Td>
-                <Table.Td>{category.nameEn}</Table.Td>
-                <Table.Td>{category.bookCount}</Table.Td>
+                <Table.Td data-label={t('nameEn')}>{category.nameEn}</Table.Td>
+                <Table.Td data-label={t('books')}>
+                  {category.bookCount}
+                </Table.Td>
                 <Table.Td>
                   <Group gap="xs" justify="flex-end" wrap="nowrap">
                     <Button
@@ -141,10 +148,8 @@ function CategoriesTab() {
 
   return (
     <>
-      <Group justify="space-between" align="flex-start" mb="lg">
-        <Text c="dimmed" className={classes.intro}>
-          {t('intro')}
-        </Text>
+      <Group justify="space-between" align="center" mb="lg">
+        <InfoHint>{t('intro')}</InfoHint>
         <Button onClick={() => openForm(null)}>{t('add')}</Button>
       </Group>
       {content}

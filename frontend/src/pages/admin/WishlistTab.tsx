@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 import {
   Alert,
   Anchor,
-  Badge,
   Button,
   Center,
   Group,
@@ -27,13 +26,16 @@ import type {
 import { ApiError } from '../../api/client.ts'
 import BookCover from '../../components/BookCover.tsx'
 import { formatDate } from '../../components/formatDateTime.ts'
-import { wishlistStatusColors } from '../../components/statusColors.ts'
+import StatusBadge from '../../components/StatusBadge.tsx'
+import { wishlistStatusLooks } from '../../components/statusLooks.ts'
 import { useLabels } from '../../i18n/useLabels.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import ConfirmActionModal from './ConfirmActionModal.tsx'
 import type { ConfirmAction } from './ConfirmActionModal.tsx'
 import InLibraryModal from './InLibraryModal.tsx'
 import WishlistItemModal from './WishlistItemModal.tsx'
+import InfoHint from '../../components/InfoHint.tsx'
+import responsive from '../../components/ResponsiveTable.module.css'
 import classes from './AdminPage.module.css'
 
 const emptyItem: WishlistItemInput = {
@@ -112,8 +114,11 @@ function WishlistTab() {
     content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
-      <Table.ScrollContainer minWidth={820}>
-        <Table verticalSpacing="md" className={classes.table}>
+      <Table.ScrollContainer minWidth={820} className={responsive.container}>
+        <Table
+          verticalSpacing="md"
+          className={`${classes.table} ${responsive.table}`}
+        >
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t('book')}</Table.Th>
@@ -146,12 +151,9 @@ function WishlistTab() {
                   </div>
                 </Table.Td>
                 <Table.Td>
-                  <Badge
-                    color={wishlistStatusColors[item.status]}
-                    variant="light"
-                  >
+                  <StatusBadge {...wishlistStatusLooks[item.status]}>
                     {labels.wishlistStatus(item.status)}
-                  </Badge>
+                  </StatusBadge>
                   {item.bookId !== null && (
                     <Anchor
                       component={Link}
@@ -165,10 +167,15 @@ function WishlistTab() {
                   )}
                 </Table.Td>
                 {/* Only Proposed items are in the open round. */}
-                <Table.Td>
+                <Table.Td
+                  data-label={t('votes')}
+                  data-empty={item.status !== 'Proposed' || undefined}
+                >
                   {item.status === 'Proposed' ? item.votes : '–'}
                 </Table.Td>
-                <Table.Td>{formatDate(item.createdAt)}</Table.Td>
+                <Table.Td data-label={t('added')}>
+                  {formatDate(item.createdAt)}
+                </Table.Td>
                 <Table.Td>
                   <Group gap="xs" justify="flex-end" wrap="nowrap">
                     {item.status === 'Won' && (
@@ -234,10 +241,8 @@ function WishlistTab() {
 
   return (
     <>
-      <Group justify="space-between" align="flex-start" mb="lg">
-        <Text c="dimmed" className={classes.intro}>
-          {t('intro')}
-        </Text>
+      <Group justify="space-between" align="center" mb="lg">
+        <InfoHint>{t('intro')}</InfoHint>
         <Button onClick={() => openForm(null)}>{t('add')}</Button>
       </Group>
       {message && (

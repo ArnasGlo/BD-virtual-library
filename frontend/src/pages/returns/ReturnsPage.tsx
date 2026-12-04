@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 import { useLocalized } from '../../i18n/useLocalized.ts'
 import {
   Alert,
-  Badge,
   Button,
   Center,
   Group,
@@ -14,16 +13,19 @@ import {
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
 import { useState } from 'react'
-import { MdQrCodeScanner } from 'react-icons/md'
+import { MdQrCodeScanner, MdWarning } from 'react-icons/md'
 import { ApiError } from '../../api/client.ts'
 import { confirmReturn, getPendingReturns } from '../../api/loans.ts'
 import type { PendingReturn } from '../../api/loans.ts'
 import QrScanner from '../../components/QrScanner.tsx'
+import StatusBadge from '../../components/StatusBadge.tsx'
 import { formatCopyCode } from '../../components/copyCode.ts'
 import { formatDateTime } from '../../components/formatDateTime.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import MarkLostModal from './MarkLostModal.tsx'
 import OverdueSection from './OverdueSection.tsx'
+import InfoHint from '../../components/InfoHint.tsx'
+import responsive from '../../components/ResponsiveTable.module.css'
 import classes from './ReturnsPage.module.css'
 
 // Staff page: confirm returns by scanning the book, or from the list; mark a mismatch or an overdue loan lost.
@@ -93,8 +95,11 @@ function ReturnsPage() {
     content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
-      <Table.ScrollContainer minWidth={760}>
-        <Table verticalSpacing="md" className={classes.table}>
+      <Table.ScrollContainer minWidth={760} className={responsive.container}>
+        <Table
+          verticalSpacing="md"
+          className={`${classes.table} ${responsive.table}`}
+        >
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t('book')}</Table.Th>
@@ -111,19 +116,23 @@ function ReturnsPage() {
                 <Table.Td>
                   <span className={classes.bookTitle}>{row.title}</span>
                 </Table.Td>
-                <Table.Td className={classes.code}>
+                <Table.Td className={classes.code} data-label={t('code')}>
                   {formatCopyCode(row.code)}
                 </Table.Td>
-                <Table.Td>{row.readerName}</Table.Td>
-                <Table.Td>
+                <Table.Td data-label={t('reader')}>{row.readerName}</Table.Td>
+                <Table.Td data-label={t('branch')}>
                   {localized(row.branchNameLt, row.branchNameEn)}
                 </Table.Td>
-                <Table.Td>
+                <Table.Td data-label={t('returnedAt')}>
                   {formatDateTime(row.returnedAt)}
                   {row.isMismatch && (
-                    <Badge color="red" variant="light" mt={4} display="block">
+                    <StatusBadge
+                      color="red"
+                      icon={MdWarning}
+                      className={classes.mismatch}
+                    >
                       {t('mismatch')}
-                    </Badge>
+                    </StatusBadge>
                   )}
                 </Table.Td>
                 <Table.Td>
@@ -160,12 +169,10 @@ function ReturnsPage() {
 
   return (
     <>
-      <Title order={1} mb="sm">
-        {t('title')}
-      </Title>
-      <Text c="dimmed" mb="lg" className={classes.intro}>
-        {t('intro')}
-      </Text>
+      <Group gap={4} mb="lg">
+        <Title order={1}>{t('title')}</Title>
+        <InfoHint>{t('intro')}</InfoHint>
+      </Group>
       <Button
         leftSection={<MdQrCodeScanner size={18} aria-hidden="true" />}
         variant={scanning ? 'default' : 'filled'}

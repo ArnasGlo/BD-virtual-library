@@ -20,6 +20,8 @@ import { getCategories } from '../../api/categories.ts'
 import BookCover from '../../components/BookCover.tsx'
 import { useLabels } from '../../i18n/useLabels.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
+import InfoHint from '../../components/InfoHint.tsx'
+import responsive from '../../components/ResponsiveTable.module.css'
 import classes from './AdminPage.module.css'
 
 const pageSize = 20
@@ -59,8 +61,11 @@ function BooksTab() {
   } else {
     content = (
       <>
-        <Table.ScrollContainer minWidth={720}>
-          <Table verticalSpacing="md" className={classes.table}>
+        <Table.ScrollContainer minWidth={720} className={responsive.container}>
+          <Table
+            verticalSpacing="md"
+            className={`${classes.table} ${responsive.table}`}
+          >
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>{t('book')}</Table.Th>
@@ -87,9 +92,13 @@ function BooksTab() {
                       </div>
                     </div>
                   </Table.Td>
-                  <Table.Td>{categoryName(book.categoryId)}</Table.Td>
-                  <Table.Td>{labels.bookLanguage(book.language)}</Table.Td>
-                  <Table.Td>{book.freeCopies}</Table.Td>
+                  <Table.Td data-label={t('category')}>
+                    {categoryName(book.categoryId)}
+                  </Table.Td>
+                  <Table.Td data-label={t('language')}>
+                    {labels.bookLanguage(book.language)}
+                  </Table.Td>
+                  <Table.Td data-label={t('free')}>{book.freeCopies}</Table.Td>
                   <Table.Td>
                     <Group justify="flex-end">
                       <Button
@@ -122,10 +131,8 @@ function BooksTab() {
 
   return (
     <>
-      <Group justify="space-between" align="flex-start" mb="lg">
-        <Text c="dimmed" className={classes.intro}>
-          {t('intro')}
-        </Text>
+      <Group justify="space-between" align="center" mb="lg">
+        <InfoHint>{t('intro')}</InfoHint>
         <Button component={Link} to="/admin/books/new">
           {t('add')}
         </Button>

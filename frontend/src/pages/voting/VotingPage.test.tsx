@@ -71,11 +71,18 @@ afterEach(() => {
   vi.resetAllMocks()
 })
 
-function row(title: string) {
-  return screen.getByRole('row', { name: new RegExp(title) })
+function card(title: string) {
+  return screen.getByRole('article', { name: title })
 }
 
-test('shows the round, the votes and which book has my vote', async () => {
+// The 👍 chip on a card; its name says what a click does.
+function chip(title: string) {
+  return within(card(title)).getByRole('button', {
+    name: /^(Balsuoti už|Atšaukti balsą už)/,
+  })
+}
+
+test('shows the round, the rules, the votes and which book has my vote', async () => {
   renderWithRouter(<VotingPage />)
 
   expect(
@@ -83,57 +90,53 @@ test('shows the round, the votes and which book has my vote', async () => {
       name: 'Balsavimas: 2026 m. lapkritis',
     }),
   ).toBeInTheDocument()
-  expect(screen.getByText(/iki 2026-11-30 imtinai/)).toBeInTheDocument()
-  expect(row('Project Hail Mary')).toHaveTextContent('3')
-  expect(row('Project Hail Mary')).toHaveTextContent('Pasiūlyta 2026-11-02')
+  expect(screen.getByText('1 balsas')).toBeInTheDocument()
+  expect(screen.getByText('Iki 2026-11-30')).toBeInTheDocument()
   expect(
-    within(row('Project Hail Mary')).getByRole('button', { name: 'Balsuoti' }),
+    screen.getByText('Lygiosios: laimi anksčiau pasiūlyta'),
   ).toBeInTheDocument()
-  expect(row('Petro imperatorė')).toHaveTextContent('Jūsų balsas')
-  expect(
-    within(row('Petro imperatorė')).queryByRole('button', { name: 'Balsuoti' }),
-  ).not.toBeInTheDocument()
+  expect(card('Project Hail Mary')).toHaveTextContent('Pasiūlyta 2026-11-02')
+  expect(chip('Project Hail Mary')).toHaveAccessibleName(
+    'Balsuoti už „Project Hail Mary“, balsų: 3',
+  )
+  expect(chip('Project Hail Mary')).toHaveAttribute('aria-pressed', 'false')
+  expect(chip('Petro imperatorė')).toHaveAccessibleName(
+    'Atšaukti balsą už „Petro imperatorė“, balsų: 1',
+  )
+  expect(chip('Petro imperatorė')).toHaveAttribute('aria-pressed', 'true')
 })
 
 test('voting moves my vote and both counts', async () => {
   renderWithRouter(<VotingPage />)
+  await screen.findByText('Project Hail Mary')
 
-  fireEvent.click(
-    within(await screenRow('Project Hail Mary')).getByRole('button', {
-      name: 'Balsuoti',
-    }),
-  )
+  fireEvent.click(chip('Project Hail Mary'))
 
   await waitFor(() =>
-    expect(row('Project Hail Mary')).toHaveTextContent('Jūsų balsas'),
+    expect(chip('Project Hail Mary')).toHaveAttribute('aria-pressed', 'true'),
   )
   expect(vote).toHaveBeenCalledWith(1)
-  expect(row('Project Hail Mary')).toHaveTextContent('4')
-  expect(
-    within(row('Petro imperatorė')).getByRole('button', { name: 'Balsuoti' }),
-  ).toBeInTheDocument()
-  expect(row('Petro imperatorė')).toHaveTextContent('0')
+  expect(withdrawVote).not.toHaveBeenCalled()
+  expect(chip('Project Hail Mary')).toHaveTextContent('4')
+  expect(chip('Petro imperatorė')).toHaveAttribute('aria-pressed', 'false')
+  expect(chip('Petro imperatorė')).toHaveTextContent('0')
 })
 
-test('withdrawing my vote lowers the count and lets me vote for that book again', async () => {
+test('clicking my own vote withdraws it and lets me vote for that book again', async () => {
   renderWithRouter(<VotingPage />)
+  await screen.findByText('Petro imperatorė')
 
-  fireEvent.click(
-    within(await screenRow('Petro imperatorė')).getByRole('button', {
-      name: 'Atšaukti balsą',
-    }),
-  )
+  fireEvent.click(chip('Petro imperatorė'))
 
   await waitFor(() =>
-    expect(
-      within(row('Petro imperatorė')).getByRole('button', {
-        name: 'Balsuoti',
-      }),
-    ).toBeInTheDocument(),
+    expect(chip('Petro imperatorė')).toHaveAccessibleName(
+      'Balsuoti už „Petro imperatorė“, balsų: 0',
+    ),
   )
   expect(withdrawVote).toHaveBeenCalled()
-  expect(row('Petro imperatorė')).toHaveTextContent('0')
-  expect(screen.queryByText('Jūsų balsas')).not.toBeInTheDocument()
+  expect(vote).not.toHaveBeenCalled()
+  expect(chip('Petro imperatorė')).toHaveAttribute('aria-pressed', 'false')
+  expect(chip('Project Hail Mary')).toHaveAttribute('aria-pressed', 'false')
 })
 
 test('a refused vote shows why and loads the round again', async () => {
@@ -141,12 +144,9 @@ test('a refused vote shows why and loads the round again', async () => {
     new ApiError(409, 'Balsavimas šiam mėnesiui baigtas, rezultatai netrukus.'),
   )
   renderWithRouter(<VotingPage />)
+  await screen.findByText('Project Hail Mary')
 
-  fireEvent.click(
-    within(await screenRow('Project Hail Mary')).getByRole('button', {
-      name: 'Balsuoti',
-    }),
-  )
+  fireEvent.click(chip('Project Hail Mary'))
 
   expect(await screen.findByText('Nepavyko balsuoti')).toBeInTheDocument()
   await waitFor(() => expect(getCurrentRound).toHaveBeenCalledTimes(2))
@@ -161,26 +161,25 @@ test('after month end, before the round is closed, voting is off', async () => {
       'Balsavimas šiam mėnesiui baigtas, rezultatai netrukus.',
     ),
   ).toBeInTheDocument()
-  expect(
-    screen.queryByRole('button', { name: 'Balsuoti' }),
-  ).not.toBeInTheDocument()
-  expect(
-    screen.queryByRole('button', { name: 'Atšaukti balsą' }),
-  ).not.toBeInTheDocument()
+  expect(chip('Project Hail Mary')).toBeDisabled()
+  expect(chip('Petro imperatorė')).toBeDisabled()
+  // The counts stay visible.
+  expect(chip('Project Hail Mary')).toHaveTextContent('3')
 })
 
 test('lists past winners with their status and a catalog link once in the library', async () => {
   renderWithRouter(<VotingPage />)
 
-  const inLibrary = await screenRow('Atomic Habits')
-  expect(inLibrary).toHaveTextContent('2026-10')
+  await screen.findByText('Atomic Habits')
+  const inLibrary = card('Atomic Habits')
+  expect(inLibrary).toHaveTextContent('2026 m. spalis')
   expect(inLibrary).toHaveTextContent('Bibliotekoje')
   expect(
     within(inLibrary).getByRole('link', { name: 'Žiūrėti kataloge' }),
   ).toHaveAttribute('href', '/books/42')
-  expect(row('Klara and the Sun')).toHaveTextContent('Užsakyta')
+  expect(card('Klara and the Sun')).toHaveTextContent('Užsakyta')
   expect(
-    within(row('Klara and the Sun')).queryByRole('link'),
+    within(card('Klara and the Sun')).queryByRole('link'),
   ).not.toBeInTheDocument()
 })
 
@@ -229,7 +228,7 @@ test('suggesting a book needs a title, sends the trimmed fields and thanks you',
   fireEvent.click(within(dialog).getByRole('button', { name: 'Pasiūlyti' }))
 
   expect(
-    await screen.findByText(/Ačiū! Pasiūlymą „Baltaragio malūnas“/),
+    await screen.findByText(/Ačiū! „Baltaragio malūnas“ išsiųsta/),
   ).toBeInTheDocument()
   expect(createSuggestion).toHaveBeenCalledWith({
     title: 'Baltaragio malūnas',
@@ -238,8 +237,3 @@ test('suggesting a book needs a title, sends the trimmed fields and thanks you',
     note: null,
   })
 })
-
-async function screenRow(title: string) {
-  await screen.findByText(title)
-  return row(title)
-}

@@ -3,7 +3,6 @@ import { useLocalized } from '../../i18n/useLocalized.ts'
 import {
   Alert,
   Anchor,
-  Badge,
   Button,
   Center,
   Loader,
@@ -12,6 +11,7 @@ import {
   Title,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
+import { MdLibraryBooks, MdPeople } from 'react-icons/md'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '../../api/client.ts'
@@ -20,46 +20,47 @@ import type { MyLoan } from '../../api/loans.ts'
 import BookCover from '../../components/BookCover.tsx'
 import CopyCodeTail from '../../components/CopyCodeTail.tsx'
 import { formatDateTime } from '../../components/formatDateTime.ts'
+import EmptyState from '../../components/EmptyState.tsx'
 import { getMyHolds } from '../../components/myHolds.ts'
+import StatusBadge from '../../components/StatusBadge.tsx'
+import { copyStateLooks } from '../../components/statusLooks.ts'
 import { formatPickupDeadline } from '../../components/pickupDeadline.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import ConfirmHoldModal from './ConfirmHoldModal.tsx'
 import { toRows, withLoan, withoutRow } from './holdRows.ts'
 import type { CancellableRow, HoldRow } from './holdRows.ts'
+import responsive from '../../components/ResponsiveTable.module.css'
 import classes from './MyBooksPage.module.css'
 import MySuggestions from './MySuggestions.tsx'
 
-function StatusBadge({ row }: { row: HoldRow }) {
+function HoldStatus({ row }: { row: HoldRow }) {
   const { t } = useTranslation(undefined, { keyPrefix: 'myBooksPage' })
   if (row.kind === 'reservation') {
     return (
-      <Badge color="brand" variant="light">
-        {t('reserved')}
-      </Badge>
+      <StatusBadge {...copyStateLooks.Reserved}>{t('reserved')}</StatusBadge>
     )
   }
   if (row.kind === 'queue') {
     return (
-      <Badge color="gray" variant="light">
+      <StatusBadge color="gray" icon={MdPeople}>
         {t('queued', { position: row.hold.position })}
-      </Badge>
+      </StatusBadge>
     )
   }
   if (row.hold.status !== 'Active') {
     return (
-      <Badge color="gray" variant="light">
+      <StatusBadge {...copyStateLooks.ReturnPending}>
         {t('returnPending')}
-      </Badge>
+      </StatusBadge>
     )
   }
   return row.hold.isOverdue ? (
-    <Badge color="red" variant="light">
-      {t('overdue')}
-    </Badge>
+    <StatusBadge {...copyStateLooks.Overdue}>{t('overdue')}</StatusBadge>
   ) : (
-    <Badge color="green" variant="light">
+    // Your own loan in good standing: green, unlike a borrowed copy in the staff list.
+    <StatusBadge color="green" icon={copyStateLooks.Borrowed.icon}>
       {t('borrowed')}
-    </Badge>
+    </StatusBadge>
   )
 }
 
@@ -153,7 +154,7 @@ function MyBooksPage() {
   } else if (toRows(mine).length === 0) {
     content = (
       <>
-        <Text c="dimmed">{t('empty')}</Text>
+        <EmptyState icon={MdLibraryBooks}>{t('empty')}</EmptyState>
         <Anchor component={Link} to="/catalog" mt="sm" display="inline-block">
           {t('toCatalog')}
         </Anchor>
@@ -167,8 +168,11 @@ function MyBooksPage() {
             {extendError}
           </Alert>
         )}
-        <Table.ScrollContainer minWidth={760}>
-          <Table verticalSpacing="md" className={classes.table}>
+        <Table.ScrollContainer minWidth={760} className={responsive.container}>
+          <Table
+            verticalSpacing="md"
+            className={`${classes.table} ${classes.holds} ${responsive.table}`}
+          >
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>{t('book')}</Table.Th>
@@ -196,13 +200,16 @@ function MyBooksPage() {
                       </span>
                     </Link>
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td data-label={t('branch')}>
                     {localized(row.hold.branchNameLt, row.hold.branchNameEn)}
                   </Table.Td>
-                  <Table.Td>
-                    <StatusBadge row={row} />
+                  <Table.Td className={classes.status}>
+                    <HoldStatus row={row} />
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td
+                    data-label={t('pickUpBy')}
+                    data-empty={row.kind !== 'reservation' || undefined}
+                  >
                     {row.kind === 'reservation' ? (
                       <>
                         {formatPickupDeadline(row.hold.expiresAt)}
@@ -212,7 +219,13 @@ function MyBooksPage() {
                       '—'
                     )}
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td
+                    data-label={t('returnBy')}
+                    data-empty={
+                      !(row.kind === 'loan' && row.hold.status === 'Active') ||
+                      undefined
+                    }
+                  >
                     {row.kind === 'loan' && row.hold.status === 'Active' ? (
                       <>
                         {formatDateTime(row.hold.dueAt)}

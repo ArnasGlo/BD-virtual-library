@@ -105,7 +105,7 @@ test('lists reservations with the pickup day and queue places with the position'
   ).toHaveAttribute('href', '/books/30')
 
   const queued = row('Clean Code')
-  expect(queued).toHaveTextContent('Eilėje: 2')
+  expect(queued).toHaveTextContent('#2 eilėje')
   expect(
     within(queued).getByRole('button', { name: 'Palikti eilę' }),
   ).toBeInTheDocument()
@@ -150,7 +150,8 @@ test('a returned loan waits for the librarian, with no due date or button', asyn
 
   await screen.findByText('Dievų miškas')
   const waiting = row('Dievų miškas')
-  expect(waiting).toHaveTextContent('Grąžinta, laukia patvirtinimo')
+  // The glossary's name for the state, the same one staff see.
+  expect(waiting).toHaveTextContent('Laukia patvirtinimo')
   expect(waiting).not.toHaveTextContent('2026-12-26')
   expect(within(waiting).queryByRole('button')).not.toBeInTheDocument()
 })
@@ -342,11 +343,7 @@ test('says when you hold nothing', async () => {
   })
   renderWithRouter(<MyBooksPage />)
 
-  expect(
-    await screen.findByText(
-      'Neturite pasiskolintų ar rezervuotų knygų ir nelaukiate eilėje.',
-    ),
-  ).toBeInTheDocument()
+  expect(await screen.findByText('Kol kas knygų neturite.')).toBeInTheDocument()
   expect(
     screen.getByRole('link', { name: 'Ieškoti knygų kataloge' }),
   ).toHaveAttribute('href', '/catalog')

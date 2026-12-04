@@ -12,7 +12,9 @@ import {
   Text,
   Textarea,
   TextInput,
+  useMantineTheme,
 } from '@mantine/core'
+import { useMediaQuery } from '@mantine/hooks'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { lookupIsbn } from '../../api/adminBooks.ts'
@@ -45,6 +47,9 @@ function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
   const { t } = useTranslation(undefined, { keyPrefix: 'bookForm' })
   const labels = useLabels()
   const localized = useLocalized()
+  const theme = useMantineTheme()
+  // Four cover options side by side don't fit a phone: stacked there.
+  const phone = useMediaQuery(`(width < ${theme.breakpoints.sm})`)
   const [isbn, setIsbn] = useState(book?.isbn ?? '')
   const [title, setTitle] = useState(book?.title ?? '')
   const [author, setAuthor] = useState(book?.author ?? '')
@@ -312,6 +317,7 @@ function BookForm({ book, categories, submitLabel, onSave }: BookFormProps) {
           <Group align="flex-start" wrap="nowrap">
             <Stack flex={1} gap="xs">
               <SegmentedControl
+                orientation={phone ? 'vertical' : 'horizontal'}
                 data={coverOptions}
                 value={coverKind}
                 onChange={(value) => {

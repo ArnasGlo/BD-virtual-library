@@ -1,32 +1,49 @@
-.table th {
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  color: var(--app-text-muted);
-}
-
-.table td {
-  font-size: 14px;
-  vertical-align: middle;
-}
-
-.book {
+/* Cover-sized, so it lines up with the first card's cover. */
+.addTile {
   display: flex;
-  gap: 16px;
+  flex-direction: column;
   align-items: center;
+  justify-content: center;
+  gap: 12px;
+  aspect-ratio: 170 / 259;
+  padding: 0 16px;
+  border-radius: var(--mantine-radius-md);
+  background: var(--app-brand);
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--app-surface);
 }
 
-.cover {
-  flex: none;
-  width: 40px;
-  height: 60px;
+.addTile:hover {
+  opacity: 0.92;
 }
 
-.table .votes {
-  font-size: 18px;
+.rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rule {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--app-fill-subtle);
+  font-size: 13px;
   font-weight: 600;
 }
 
-.actions {
-  text-align: right;
+.rule svg {
+  color: var(--app-brand);
+}
+
+.alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 24px 0;
 }

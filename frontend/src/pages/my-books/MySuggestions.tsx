@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import {
   Alert,
-  Badge,
   Button,
   Center,
   Group,
@@ -11,12 +10,16 @@ import {
   Title,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
+import { MdLightbulbOutline } from 'react-icons/md'
 import { getMySuggestions } from '../../api/suggestions.ts'
+import EmptyState from '../../components/EmptyState.tsx'
 import { formatDate } from '../../components/formatDateTime.ts'
-import { suggestionStatusColors } from '../../components/statusColors.ts'
+import StatusBadge from '../../components/StatusBadge.tsx'
+import { suggestionStatusLooks } from '../../components/statusLooks.ts'
 import { useLabels } from '../../i18n/useLabels.ts'
 import SuggestBookModal from '../../components/SuggestBookModal.tsx'
 import { useApiData } from '../../hooks/useApiData.ts'
+import responsive from '../../components/ResponsiveTable.module.css'
 import classes from './MyBooksPage.module.css'
 
 // Its own load, so a failure here doesn't hide your loans and reservations above.
@@ -43,11 +46,14 @@ function MySuggestions() {
       </Center>
     )
   } else if (data.length === 0) {
-    content = <Text c="dimmed">{t('empty')}</Text>
+    content = <EmptyState icon={MdLightbulbOutline}>{t('empty')}</EmptyState>
   } else {
     content = (
-      <Table.ScrollContainer minWidth={560}>
-        <Table verticalSpacing="md" className={classes.table}>
+      <Table.ScrollContainer minWidth={560} className={responsive.container}>
+        <Table
+          verticalSpacing="md"
+          className={`${classes.table} ${responsive.table}`}
+        >
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t('book')}</Table.Th>
@@ -66,14 +72,13 @@ function MySuggestions() {
                     </Text>
                   )}
                 </Table.Td>
-                <Table.Td>{formatDate(suggestion.createdAt)}</Table.Td>
+                <Table.Td data-label={t('suggestedOn')}>
+                  {formatDate(suggestion.createdAt)}
+                </Table.Td>
                 <Table.Td>
-                  <Badge
-                    color={suggestionStatusColors[suggestion.status]}
-                    variant="light"
-                  >
+                  <StatusBadge {...suggestionStatusLooks[suggestion.status]}>
                     {labels.suggestionStatus(suggestion.status)}
-                  </Badge>
+                  </StatusBadge>
                 </Table.Td>
               </Table.Tr>
             ))}

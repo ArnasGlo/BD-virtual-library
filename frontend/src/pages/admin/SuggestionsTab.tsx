@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 import {
   Alert,
   Anchor,
-  Badge,
   Button,
   Center,
   Group,
@@ -21,12 +20,15 @@ import {
 } from '../../api/suggestions.ts'
 import type { Suggestion } from '../../api/suggestions.ts'
 import { formatDate } from '../../components/formatDateTime.ts'
-import { suggestionStatusColors } from '../../components/statusColors.ts'
+import StatusBadge from '../../components/StatusBadge.tsx'
+import { suggestionStatusLooks } from '../../components/statusLooks.ts'
 import { useLabels } from '../../i18n/useLabels.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import ConfirmActionModal from './ConfirmActionModal.tsx'
 import { isbnFrom } from './isbn.ts'
 import WishlistItemModal from './WishlistItemModal.tsx'
+import InfoHint from '../../components/InfoHint.tsx'
+import responsive from '../../components/ResponsiveTable.module.css'
 import classes from './AdminPage.module.css'
 
 // Only web links become links: the field is free text from a reader.
@@ -93,8 +95,11 @@ function SuggestionsTab() {
     content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
-      <Table.ScrollContainer minWidth={820}>
-        <Table verticalSpacing="md" className={classes.table}>
+      <Table.ScrollContainer minWidth={820} className={responsive.container}>
+        <Table
+          verticalSpacing="md"
+          className={`${classes.table} ${responsive.table}`}
+        >
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t('suggestion')}</Table.Th>
@@ -136,15 +141,16 @@ function SuggestionsTab() {
                     </Text>
                   )}
                 </Table.Td>
-                <Table.Td>{suggestion.suggestedBy}</Table.Td>
-                <Table.Td>{formatDate(suggestion.createdAt)}</Table.Td>
+                <Table.Td data-label={t('suggestedBy')}>
+                  {suggestion.suggestedBy}
+                </Table.Td>
+                <Table.Td data-label={t('suggestedOn')}>
+                  {formatDate(suggestion.createdAt)}
+                </Table.Td>
                 <Table.Td>
-                  <Badge
-                    color={suggestionStatusColors[suggestion.status]}
-                    variant="light"
-                  >
+                  <StatusBadge {...suggestionStatusLooks[suggestion.status]}>
                     {labels.suggestionStatus(suggestion.status)}
-                  </Badge>
+                  </StatusBadge>
                 </Table.Td>
                 <Table.Td>
                   {/* Reviewed once: a reviewed suggestion only shows its status. */}
@@ -184,9 +190,9 @@ function SuggestionsTab() {
   const suggestion = adding.suggestion
   return (
     <>
-      <Text c="dimmed" mb="lg" className={classes.intro}>
-        {t('intro')}
-      </Text>
+      <Group mb="sm">
+        <InfoHint>{t('intro')}</InfoHint>
+      </Group>
       {message && (
         <Alert
           color="green"

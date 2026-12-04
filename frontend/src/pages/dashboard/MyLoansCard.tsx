@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { Alert, Anchor, Badge, Skeleton, Text } from '@mantine/core'
+import { Alert, Anchor, Skeleton, Text } from '@mantine/core'
 import { Link } from 'react-router'
 import { getMyLoans } from '../../api/loans.ts'
 import BookCover from '../../components/BookCover.tsx'
+import StatusBadge from '../../components/StatusBadge.tsx'
+import { copyStateLooks } from '../../components/statusLooks.ts'
 import { formatDate } from '../../components/formatDateTime.ts'
 import { useApiData } from '../../hooks/useApiData.ts'
 import classes from './Dashboard.module.css'
@@ -48,9 +50,9 @@ function MyLoansCard() {
               </Text>
             </div>
             {loan.isOverdue && (
-              <Badge color="red" variant="light">
+              <StatusBadge {...copyStateLooks.Overdue}>
                 {t('overdue')}
-              </Badge>
+              </StatusBadge>
             )}
           </li>
         ))}
