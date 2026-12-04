@@ -100,7 +100,10 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
         return await GetLoanDtoAsync(loan.Id, ct);
     }
 
-    public async Task<Result<LoanDto>> ReturnAsync(Guid userId, string code, CancellationToken ct)
+    public Task<Result<LoanDto>> ReturnAsync(Guid userId, string code, CancellationToken ct) =>
+        ReturnAsync(userId, code, retried: false, ct);
+
+    private async Task<Result<LoanDto>> ReturnAsync(Guid userId, string code, bool retried, CancellationToken ct)
     {
         var normalized = CopyCode.Normalize(code);
         var copy = await db.Copies.SingleOrDefaultAsync(c => c.Code == normalized, ct);
@@ -132,11 +135,29 @@ public class LoanService(LibraryDbContext db, TimeProvider time, HoldRules holds
         }
         catch (DbUpdateException e) when (HoldRules.IsLostRace(e))
         {
-            // A double click: the other request returned it first.
-            return new ServiceError(ErrorKind.Conflict, MessageKeys.AlreadyReturned);
+            // Either a double click (the other request returned it first) or the overdue job changed the copy in
+            // between. One retry on fresh data tells them apart: a double click then finds the loan returned.
+            if (retried)
+            {
+                return new ServiceError(ErrorKind.Conflict, MessageKeys.AlreadyReturned);
+            }
+
+            db.ChangeTracker.Clear();
+            return await ReturnAsync(userId, code, retried: true, ct);
         }
 
         return await GetLoanDtoAsync(loan.Id, ct);
+    }
+
+    // One set-based update, so a second run finds nothing left to change (NFR8). Only Borrowed copies: a returned,
+    // lost or already overdue copy keeps its state.
+    public async Task<int> MarkOverdueAsync(CancellationToken ct)
+    {
+        var now = time.GetUtcNow();
+        return await db.Copies
+            .Where(c => c.State == CopyState.Borrowed
+                && db.Loans.Any(l => l.CopyId == c.Id && l.Status == LoanStatus.Active && l.DueAt < now))
+            .ExecuteUpdateAsync(s => s.SetProperty(c => c.State, CopyState.Overdue), ct);
     }
 
     // Two extends that overlap both read the same due date and write the same new one, so they count once. A second

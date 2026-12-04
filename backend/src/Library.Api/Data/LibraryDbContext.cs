@@ -17,7 +17,6 @@ public class LibraryDbContext(DbContextOptions<LibraryDbContext> options) : DbCo
     public DbSet<WishlistItem> WishlistItems => Set<WishlistItem>();
     public DbSet<Vote> Votes => Set<Vote>();
     public DbSet<BookSuggestion> BookSuggestions => Set<BookSuggestion>();
-    public DbSet<Notification> Notifications => Set<Notification>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder) =>
         // Readable values in the DB, and adding an enum member can't silently shift stored numbers.

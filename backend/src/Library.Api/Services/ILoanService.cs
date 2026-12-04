@@ -16,4 +16,7 @@ public interface ILoanService
     Task<List<PendingReturnDto>> GetPendingAsync(CancellationToken ct);
     Task<List<OverdueLoanDto>> GetOverdueAsync(CancellationToken ct);
     Task<Result> MarkLostAsync(int loanId, CancellationToken ct);
+
+    // Background job: a borrowed copy whose loan is past its due date becomes Overdue. Returns how many changed.
+    Task<int> MarkOverdueAsync(CancellationToken ct);
 }

@@ -4,6 +4,7 @@ using Library.Api.Data.Models;
 using Library.Api.Dtos;
 using Library.Api.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Library.Api.Tests;
 
@@ -297,6 +298,66 @@ public class LoanTests
         var response = await ReturnAsync(reader, book.NorthCodes[0]);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    // ---- Overdue state (background job) ----
+
+    [Fact]
+    public async Task MarkOverdue_LoanPastItsDueDate_MarksTheCopyOverdueOnce()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        await BorrowOkAsync(NewReader(), book.NorthCodes[0]);
+        _factory.Clock.Advance(TimeSpan.FromDays(30) + TimeSpan.FromMinutes(1));
+
+        var first = await MarkOverdueAsync();
+        var second = await MarkOverdueAsync();
+
+        Assert.True(first >= 1);
+        Assert.Equal(0, second);
+        Assert.Equal(CopyState.Overdue, (await ScanOkAsync(NewReader(), book.NorthCodes[0])).State);
+    }
+
+    [Fact]
+    public async Task MarkOverdue_LoanNotYetDue_LeavesTheCopyBorrowed()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        await BorrowOkAsync(NewReader(), book.NorthCodes[0]);
+        _factory.Clock.Advance(TimeSpan.FromDays(30) - TimeSpan.FromMinutes(1));
+
+        await MarkOverdueAsync();
+
+        Assert.Equal(CopyState.Borrowed, (await ScanOkAsync(NewReader(), book.NorthCodes[0])).State);
+    }
+
+    [Fact]
+    public async Task MarkOverdue_ReturnedLoanPastItsDueDate_StaysReturnPending()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var reader = NewReader();
+        await BorrowOkAsync(reader, book.NorthCodes[0]);
+        Assert.Equal(HttpStatusCode.OK, (await ReturnAsync(reader, book.NorthCodes[0])).StatusCode);
+        _factory.Clock.Advance(TimeSpan.FromDays(40));
+
+        await MarkOverdueAsync();
+
+        Assert.Equal(CopyState.ReturnPending, (await ScanOkAsync(NewReader(), book.NorthCodes[0])).State);
+    }
+
+    [Fact]
+    public async Task Return_CopyMarkedOverdue_IsOfferedAndWaitsForConfirmation()
+    {
+        var book = await AddBookAsync(copiesAtNorth: 1);
+        var reader = NewReader();
+        await BorrowOkAsync(reader, book.NorthCodes[0]);
+        _factory.Clock.Advance(TimeSpan.FromDays(40));
+        await MarkOverdueAsync();
+
+        var scan = await ScanOkAsync(reader, book.NorthCodes[0]);
+        var response = await ReturnAsync(reader, book.NorthCodes[0]);
+
+        Assert.Equal((CopyState.Overdue, CopyAction.Return), (scan.State, scan.Action));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(CopyState.ReturnPending, (await ScanOkAsync(NewReader(), book.NorthCodes[0])).State);
     }
 
     [Fact]
@@ -726,6 +787,13 @@ public class LoanTests
     }
 
     private HttpClient NewReader() => _factory.CreateClientAs($"test-{Guid.NewGuid()}");
+
+    // Runs the same method the background job runs, at the fake clock's time.
+    private async Task<int> MarkOverdueAsync()
+    {
+        using var scope = _factory.Services.CreateScope();
+        return await scope.ServiceProvider.GetRequiredService<ILoanService>().MarkOverdueAsync(CancellationToken.None);
+    }
 
     private HttpClient LibrarianClient() => _factory.CreateClientAs(Librarian);
 
