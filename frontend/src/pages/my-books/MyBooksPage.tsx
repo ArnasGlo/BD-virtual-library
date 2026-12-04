@@ -28,6 +28,7 @@ import { useApiData } from '../../hooks/useApiData.ts'
 import ConfirmHoldModal from './ConfirmHoldModal.tsx'
 import { toRows, withLoan, withoutRow } from './holdRows.ts'
 import type { CancellableRow, HoldRow } from './holdRows.ts'
+import responsive from '../../components/ResponsiveTable.module.css'
 import classes from './MyBooksPage.module.css'
 import MySuggestions from './MySuggestions.tsx'
 
@@ -166,8 +167,11 @@ function MyBooksPage() {
             {extendError}
           </Alert>
         )}
-        <Table.ScrollContainer minWidth={760}>
-          <Table verticalSpacing="md" className={classes.table}>
+        <Table.ScrollContainer minWidth={760} className={responsive.container}>
+          <Table
+            verticalSpacing="md"
+            className={`${classes.table} ${classes.holds} ${responsive.table}`}
+          >
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>{t('book')}</Table.Th>
@@ -195,13 +199,16 @@ function MyBooksPage() {
                       </span>
                     </Link>
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td data-label={t('branch')}>
                     {localized(row.hold.branchNameLt, row.hold.branchNameEn)}
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td className={classes.status}>
                     <HoldStatus row={row} />
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td
+                    data-label={t('pickUpBy')}
+                    data-empty={row.kind !== 'reservation' || undefined}
+                  >
                     {row.kind === 'reservation' ? (
                       <>
                         {formatPickupDeadline(row.hold.expiresAt)}
@@ -211,7 +218,13 @@ function MyBooksPage() {
                       '—'
                     )}
                   </Table.Td>
-                  <Table.Td>
+                  <Table.Td
+                    data-label={t('returnBy')}
+                    data-empty={
+                      !(row.kind === 'loan' && row.hold.status === 'Active') ||
+                      undefined
+                    }
+                  >
                     {row.kind === 'loan' && row.hold.status === 'Active' ? (
                       <>
                         {formatDateTime(row.hold.dueAt)}

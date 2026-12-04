@@ -17,6 +17,7 @@ import { suggestionStatusLooks } from '../../components/statusLooks.ts'
 import { useLabels } from '../../i18n/useLabels.ts'
 import SuggestBookModal from '../../components/SuggestBookModal.tsx'
 import { useApiData } from '../../hooks/useApiData.ts'
+import responsive from '../../components/ResponsiveTable.module.css'
 import classes from './MyBooksPage.module.css'
 
 // Its own load, so a failure here doesn't hide your loans and reservations above.
@@ -46,8 +47,11 @@ function MySuggestions() {
     content = <Text c="dimmed">{t('empty')}</Text>
   } else {
     content = (
-      <Table.ScrollContainer minWidth={560}>
-        <Table verticalSpacing="md" className={classes.table}>
+      <Table.ScrollContainer minWidth={560} className={responsive.container}>
+        <Table
+          verticalSpacing="md"
+          className={`${classes.table} ${responsive.table}`}
+        >
           <Table.Thead>
             <Table.Tr>
               <Table.Th>{t('book')}</Table.Th>
@@ -66,7 +70,9 @@ function MySuggestions() {
                     </Text>
                   )}
                 </Table.Td>
-                <Table.Td>{formatDate(suggestion.createdAt)}</Table.Td>
+                <Table.Td data-label={t('suggestedOn')}>
+                  {formatDate(suggestion.createdAt)}
+                </Table.Td>
                 <Table.Td>
                   <StatusBadge {...suggestionStatusLooks[suggestion.status]}>
                     {labels.suggestionStatus(suggestion.status)}

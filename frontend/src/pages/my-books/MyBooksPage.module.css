@@ -35,3 +35,19 @@
 .actions {
   text-align: right;
 }
+
+/* Phone cards: the cover stays on the left and the rest lines up beside it (cover 48px + 16px gap). */
+@media (width < $mantine-breakpoint-sm) {
+  .holds td + td {
+    padding-left: 64px;
+  }
+
+  /* What's going on with the book first, right under its title. */
+  .holds td:first-child {
+    order: -2;
+  }
+
+  .holds .status {
+    order: -1;
+  }
+}
