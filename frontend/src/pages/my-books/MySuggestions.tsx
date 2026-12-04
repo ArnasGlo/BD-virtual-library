@@ -10,7 +10,9 @@ import {
   Title,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
+import { MdLightbulbOutline } from 'react-icons/md'
 import { getMySuggestions } from '../../api/suggestions.ts'
+import EmptyState from '../../components/EmptyState.tsx'
 import { formatDate } from '../../components/formatDateTime.ts'
 import StatusBadge from '../../components/StatusBadge.tsx'
 import { suggestionStatusLooks } from '../../components/statusLooks.ts'
@@ -44,7 +46,7 @@ function MySuggestions() {
       </Center>
     )
   } else if (data.length === 0) {
-    content = <Text c="dimmed">{t('empty')}</Text>
+    content = <EmptyState icon={MdLightbulbOutline}>{t('empty')}</EmptyState>
   } else {
     content = (
       <Table.ScrollContainer minWidth={560} className={responsive.container}>

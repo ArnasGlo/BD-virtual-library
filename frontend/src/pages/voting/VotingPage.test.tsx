@@ -228,7 +228,7 @@ test('suggesting a book needs a title, sends the trimmed fields and thanks you',
   fireEvent.click(within(dialog).getByRole('button', { name: 'Pasiūlyti' }))
 
   expect(
-    await screen.findByText(/Ačiū! Pasiūlymą „Baltaragio malūnas“/),
+    await screen.findByText(/Ačiū! „Baltaragio malūnas“ išsiųsta/),
   ).toBeInTheDocument()
   expect(createSuggestion).toHaveBeenCalledWith({
     title: 'Baltaragio malūnas',

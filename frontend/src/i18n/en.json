@@ -178,7 +178,7 @@
   },
   "suggestBookModal": {
     "title": "Suggest a book",
-    "intro": "Missing a book? Librarians review suggestions and add suitable ones to the vote. You will see the status on the \"My books\" page.",
+    "intro": "Librarians will review it and add good ones to the vote.",
     "bookTitle": "Title",
     "author": "Author",
     "linkOrIsbn": "Link or ISBN",
@@ -522,7 +522,7 @@
     "categories": "Favourite categories",
     "categoriesHint": "Loans over the last 12 months",
     "books": "Books",
-    "empty": "Reading statistics appear once you borrow and return your first book."
+    "empty": "Stats appear after your first returned book."
   },
   "labelsPage": {
     "back": "Back to the book",
@@ -537,7 +537,7 @@
   "myBooksPage": {
     "title": "My books",
     "loadFailed": "Could not load your books",
-    "empty": "You have no borrowed or reserved books and are not in any queue.",
+    "empty": "No books yet.",
     "toCatalog": "Find books in the catalog",
     "book": "Book",
     "branch": "Branch",
@@ -560,7 +560,7 @@
     "title": "My suggestions",
     "suggest": "Suggest a book",
     "loadFailed": "Could not load suggestions",
-    "empty": "You haven't suggested anything yet. Missing a book? Suggest it: librarians can add it to the vote.",
+    "empty": "You haven't suggested anything yet.",
     "book": "Book",
     "suggestedOn": "Suggested",
     "status": "Status"
@@ -606,7 +606,7 @@
   },
   "scanPage": {
     "title": "Scan QR",
-    "intro": "Scan the QR code on the book's label to borrow or return it.",
+    "intro": "Scan the QR code on the book's label.",
     "failed": "Failed",
     "branch": "Branch",
     "returnTo": "Return to",
@@ -635,9 +635,9 @@
     "closed": "Voting for this month is over, results coming soon.",
     "loadFailed": "Could not load the vote",
     "voteFailed": "Could not vote",
-    "empty": "There is nothing to vote for right now. Missing a book? Suggest it.",
+    "empty": "Nothing to vote for right now.",
     "suggest": "Suggest a book",
-    "suggested": "Thank you! Librarians will review the suggestion \"{{title}}\". You will see its status on the \"My books\" page.",
+    "suggested": "Thanks! \"{{title}}\" was sent to the librarians. Its status is on \"My books\".",
     "proposed": "Suggested {{date}}",
     "winners": "Winners of earlier rounds",
     "toCatalog": "View in catalog"

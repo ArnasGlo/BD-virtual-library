@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import {
   Alert,
+  Box,
   Center,
   Loader,
   SimpleGrid,
-  Text,
   Title,
   UnstyledButton,
 } from '@mantine/core'
@@ -19,6 +19,7 @@ import {
   withdrawVote,
 } from '../../api/voting.ts'
 import type { VotingRound, VotingWinner } from '../../api/voting.ts'
+import EmptyState from '../../components/EmptyState.tsx'
 import SuggestBookModal from '../../components/SuggestBookModal.tsx'
 import { useApiData } from '../../hooks/useApiData.ts'
 import { roundEnd, roundTitle, withVote } from './round.ts'
@@ -147,9 +148,9 @@ function VotingPage() {
         })}
       </SimpleGrid>
       {round.items.length === 0 && (
-        <Text c="dimmed" mt="lg">
-          {t('empty')}
-        </Text>
+        <Box mt="lg">
+          <EmptyState icon={MdHowToVote}>{t('empty')}</EmptyState>
+        </Box>
       )}
 
       {winners.length > 0 && (

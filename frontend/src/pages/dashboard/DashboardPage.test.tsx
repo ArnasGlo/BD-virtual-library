@@ -190,9 +190,7 @@ test('without any reading yet, says when the charts will appear', async () => {
 
   renderWithRouter(<DashboardPage />)
 
-  expect(
-    await screen.findByText(/Skaitymo statistika atsiras/),
-  ).toBeInTheDocument()
+  expect(await screen.findByText(/Statistika atsiras/)).toBeInTheDocument()
   expect(
     screen.queryByRole('region', { name: 'Perskaitytos knygos' }),
   ).not.toBeInTheDocument()

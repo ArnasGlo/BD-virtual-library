@@ -346,11 +346,7 @@ test('says when you hold nothing', async () => {
   })
   renderWithRouter(<MyBooksPage />)
 
-  expect(
-    await screen.findByText(
-      'Neturite pasiskolintų ar rezervuotų knygų ir nelaukiate eilėje.',
-    ),
-  ).toBeInTheDocument()
+  expect(await screen.findByText('Kol kas knygų neturite.')).toBeInTheDocument()
   expect(
     screen.getByRole('link', { name: 'Ieškoti knygų kataloge' }),
   ).toHaveAttribute('href', '/catalog')

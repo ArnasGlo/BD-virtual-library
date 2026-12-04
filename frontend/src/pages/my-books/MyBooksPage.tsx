@@ -11,7 +11,7 @@ import {
   Title,
 } from '@mantine/core'
 import { useDisclosure } from '@mantine/hooks'
-import { MdPeople } from 'react-icons/md'
+import { MdLibraryBooks, MdPeople } from 'react-icons/md'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from '../../api/client.ts'
@@ -20,6 +20,7 @@ import type { MyLoan } from '../../api/loans.ts'
 import BookCover from '../../components/BookCover.tsx'
 import CopyCodeTail from '../../components/CopyCodeTail.tsx'
 import { formatDateTime } from '../../components/formatDateTime.ts'
+import EmptyState from '../../components/EmptyState.tsx'
 import { getMyHolds } from '../../components/myHolds.ts'
 import StatusBadge from '../../components/StatusBadge.tsx'
 import { copyStateLooks } from '../../components/statusLooks.ts'
@@ -153,7 +154,7 @@ function MyBooksPage() {
   } else if (toRows(mine).length === 0) {
     content = (
       <>
-        <Text c="dimmed">{t('empty')}</Text>
+        <EmptyState icon={MdLibraryBooks}>{t('empty')}</EmptyState>
         <Anchor component={Link} to="/catalog" mt="sm" display="inline-block">
           {t('toCatalog')}
         </Anchor>
