@@ -150,11 +150,8 @@ test('a returned loan waits for the librarian, with no due date or button', asyn
 
   await screen.findByText('Dievų miškas')
   const waiting = row('Dievų miškas')
-  expect(waiting).toHaveTextContent('Tikrinama')
-  // The short label, with its full meaning on hover.
-  expect(
-    within(waiting).getByTitle('Grąžinta, laukia bibliotekininko patvirtinimo'),
-  ).toHaveTextContent('Tikrinama')
+  // The glossary's name for the state, the same one staff see.
+  expect(waiting).toHaveTextContent('Laukia patvirtinimo')
   expect(waiting).not.toHaveTextContent('2026-12-26')
   expect(within(waiting).queryByRole('button')).not.toBeInTheDocument()
 })

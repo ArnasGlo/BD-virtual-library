@@ -167,7 +167,10 @@ function WishlistTab() {
                   )}
                 </Table.Td>
                 {/* Only Proposed items are in the open round. */}
-                <Table.Td data-label={t('votes')}>
+                <Table.Td
+                  data-label={t('votes')}
+                  data-empty={item.status !== 'Proposed' || undefined}
+                >
                   {item.status === 'Proposed' ? item.votes : '–'}
                 </Table.Td>
                 <Table.Td data-label={t('added')}>

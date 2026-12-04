@@ -49,10 +49,7 @@ function HoldStatus({ row }: { row: HoldRow }) {
   }
   if (row.hold.status !== 'Active') {
     return (
-      <StatusBadge
-        {...copyStateLooks.ReturnPending}
-        title={t('returnPendingHint')}
-      >
+      <StatusBadge {...copyStateLooks.ReturnPending}>
         {t('returnPending')}
       </StatusBadge>
     )
@@ -60,7 +57,10 @@ function HoldStatus({ row }: { row: HoldRow }) {
   return row.hold.isOverdue ? (
     <StatusBadge {...copyStateLooks.Overdue}>{t('overdue')}</StatusBadge>
   ) : (
-    <StatusBadge {...copyStateLooks.Borrowed}>{t('borrowed')}</StatusBadge>
+    // Your own loan in good standing: green, unlike a borrowed copy in the staff list.
+    <StatusBadge color="green" icon={copyStateLooks.Borrowed.icon}>
+      {t('borrowed')}
+    </StatusBadge>
   )
 }
 
